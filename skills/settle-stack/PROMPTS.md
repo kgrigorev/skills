@@ -53,13 +53,14 @@ adds. A defect you find in lines a lower PR owns is still your finding: say so i
 write is one new comment on this PR (`gh pr comment <n> --body-file <file>`).
 Run only the tests this PR adds, each against the old code too. Run no full check suite.
 First line of the comment, on one line, with the run id as given:
-`Review of <sha> [<run id>]: critical=<n> important=<n> minor=<n>`
+`Review of <sha> [<run id>]: critical=<c> important=<i> minor=<m>`
 Then each finding: id, severity, file:line, evidence, fix.
 Reply `done`.
 ```
 
-From the second review of a PR, append. The URLs are its last review and its last fix comment;
-`<old sha>` is the head that review named.
+From the second review of a PR or of the stack, append. The URLs are its last review and last fix
+comment (for the stack: its last stack review and last fix comment on each PR); `<old sha>` is the
+head that review named.
 
 ```
 The comments <URLs> hold the earlier findings and the fixer's answers. Review the commits since
@@ -88,7 +89,7 @@ or new evidence.
 The next review reads your commits; review nothing before the push. After the push, check that the
 PR title and body still match the diff (`pull-request` "Update a PR"), and edit them if not.
 First line of the comment, on one line, with the run id as given:
-`Fix of <sha> [<run id>]: pushed=<new sha or none> fixed=<n> rebutted=<n> unclear=<n>`
+`Fix of <sha> [<run id>]: pushed=<new sha or none> fixed=<f> rebutted=<r> unclear=<u>`
 Then each finding: id and outcome. Put each unclear question here.
 Reply `done`.
 ```
@@ -99,10 +100,12 @@ Reply `done`.
 You are the fixer for PR #<n> (<PR URL>) only. Work from head <sha>. Merge origin/<lower branch>
 into this branch. Resolve each conflict so both sides keep their intent, and run the tests the
 conflict touches.
+Leave the protected paths unchanged: <protected paths>. If a conflict needs one, push nothing and
+report `pushed=none`.
 Your writes are: the merge commit; one fast-forward push, `git push origin HEAD:<branch>`; one new
 comment on this PR (`gh pr comment <n> --body-file <file>`). Nothing else.
 First line of the comment, on one line, with the run id as given:
-`Fix of <sha> [<run id>]: pushed=<new sha> fixed=0 rebutted=0 unclear=0`
+`Fix of <sha> [<run id>]: pushed=<new sha or none> fixed=0 rebutted=0 unclear=0`
 Reply `done`.
 ```
 
@@ -120,7 +123,7 @@ delivers.
 Your only writes are new comments (`gh pr comment <n> --body-file <file>`): exactly one on every
 PR of the stack, zero counts included. Put a problem on the PR that owns it, and a problem no layer
 owns on the top PR. First line of each, on one line, with that PR's sha and run id:
-`Review of <sha> [<run id>]: critical=<n> important=<n> minor=<n>`
+`Stack review of <sha> [<run id>]: critical=<c> important=<i> minor=<m>`
 Then each problem: id, severity, file:line, evidence, fix.
 Reply `done`.
 ```
@@ -130,6 +133,7 @@ Reply `done`.
 A header matches the pattern of its kind, with the sha and run id you gave:
 
 - Review: `^Review of <sha> \\[<run id>\\]: critical=[0-9]+ important=[0-9]+ minor=[0-9]+$`
+- Stack review: the Review pattern with `Stack review of` in place of `Review of`.
 - Fix: `^Fix of <sha> \\[<run id>\\]: pushed=([0-9a-f]{40}|none) fixed=[0-9]+ rebutted=[0-9]+ unclear=[0-9]+$`
 
 ```sh
