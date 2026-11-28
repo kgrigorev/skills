@@ -6,10 +6,10 @@ description: Use when asked to settle, babysit, or review and merge a stack of o
 # Settle a stack
 
 You coordinate; fresh subagents review and fix, each in its own worktree. Each posts one PR comment
-whose first line is a header carrying its run id. You read those headers, never the findings, and
-keep one table of your own: per PR its last review, last stack review and last fix, each with head,
-counts and URL. After a restart the table is gone: begin again at step 1. Only you start a merge up,
-retarget and merge. Without a harness that starts subagents in worktrees, say so and stop.
+whose first line is a header with its run id. Read the headers, never the findings. Keep one table:
+per PR its last review, last stack review and last fix, each with head, counts and URL. After a
+restart, begin again at step 1. Only you start a merge up, retarget and merge. Without a harness
+that starts subagents in worktrees, say so and stop.
 
 **Limits.** Every subagent holds your `gh` and git rights, so the write lists in the prompts are
 rules, not barriers. A steered subagent can still push, post as you, copy a sibling's run id into a
@@ -20,8 +20,7 @@ branches get no CI secrets, or give subagents a narrow token. A header's counts 
 own claim.
 
 Read `pull-request` first (`STACKS.md`, `GITHUB.md`): it owns merge-up, checks and the merge. Read
-[`PROMPTS.md`](PROMPTS.md) before you start a subagent: it holds the prompts, the headers and how to
-read one.
+[`PROMPTS.md`](PROMPTS.md) before you start a subagent.
 
 ## 1. Stack
 
@@ -56,20 +55,18 @@ important=0.
 **Address.** Until settled, take each PR whose last review reported critical or important above 0,
 bottom up and one at a time. Pin it, start a Fixer with that sha and the URL of its last review,
 and read its fix header. After the Fixer stops, run `git fetch origin` and pin again. If the head
-moved, run
-`git diff -z --name-only --no-renames <old head>..<new head>`; a protected path
+moved, run `git diff -z --name-only --no-renames <old head>..<new head>`; a protected path
 (`PROMPTS.md` "Protected paths") stops the run for the owner. The header counts as missing when the
 head moved and `pushed` differs, or when it says `pushed=none` with `fixed` above 0 and the head did
-not move. An `unclear` answer, which includes a finding that needs another PR's lines, cannot
-improve by looping: finish the pass, then stop and give the owner each comment URL.
+not move. After an `unclear` answer, finish the pass, then stop and give the owner each comment URL.
 
 **Merge up.** After each fixer, bottom up, merge the branch below into each layer above and push
 (`STACKS.md` "Build a stack"), in your own worktree on a detached head. A conflict goes once to a
 Merger: after it stops, run `git fetch origin`, read its fix header and run the file diff as for a
 Fixer, and stop for the owner on a protected path or on a layer that still lacks the branch below. A
-rejected push means fetch and merge once; a second failure stops the run for the owner. A linked stack merges up
-with `gh stack checkout <PR>`, `gh stack rebase --no-trunk` and `gh stack submit` (`GITHUB.md`
-"Build a stack"): ask the owner before the first. A rebase conflict means
+rejected push means fetch and merge once; a second failure stops the run for the owner. A linked
+stack merges up with `gh stack checkout <PR>`, `gh stack rebase --no-trunk` and `gh stack submit`
+(`GITHUB.md` "Build a stack"): ask the owner before the first. A rebase conflict means
 `gh stack rebase --abort` and a stop for the owner; every rebased PR gets a fresh review. Done when
 each layer holds the branch below (`git merge-base --is-ancestor`).
 
@@ -83,14 +80,13 @@ merge nothing, and give the owner each PR's counts and comment URL.
 
 ## 3. Whole stack
 
-Start one Whole-stack reviewer for problems between PRs only. It posts one `Stack review` comment on
-every PR, zero counts included. Read each as in Review: a missing header gets one fresh retry, then
-stops the run. A PR whose stack review reports critical or important above 0 goes through Address
-(one extra pass, with the URL of its stack review) and Merge up. If any PR did, review each PR that
-needs one, except a PR whose head did not move and whose finding came from a stack review, and run
-the Whole-stack reviewer once more with the second-review text. A PR whose review or stack review
-then reports critical or important above 0 stops the run. Then run `git fetch origin` and the repo's
-check command on the top branch with no other suite running.
+Start one Whole-stack reviewer. Read each PR's `Stack review` header as in Review. A PR whose stack
+review reports critical or important above 0 goes through Address (one extra pass, with the URL of
+its stack review) and Merge up. If any PR did, review each PR that needs one, except a PR whose head
+did not move and whose finding came from a stack review, and run the Whole-stack reviewer once more
+with the second-review text. A PR whose review or stack review then reports critical or important
+above 0 stops the run. Then run `git fetch origin` and the repo's check command on the top branch
+with no other suite running.
 
 Done when the stack is settled again, each PR's last stack review names its current head and reports
 critical=0 and important=0, and the check is green; otherwise merge nothing and report.
@@ -109,7 +105,7 @@ that:
 
 A refusal stops the run with its message; `--admin` options and clearing a required check need the
 owner's word. Merge as `pull-request` says, and repeat the tree check before each layer you merge
-yourself. If a landing stops midway, report the PRs merged and the PRs still open.
+yourself. If a landing stops midway, report which PRs merged and which stay open.
 
 Done when every PR is `MERGED` and the default branch's tree equals the tree of the top head its last
 review named (`GITHUB.md` "Merge a stack"). Report each PR's final counts and comment URL.

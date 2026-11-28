@@ -2,11 +2,11 @@
 
 Fill every `<...>` before you send a prompt. Each subagent works on a detached head
 (`git fetch origin`, then `git switch --detach <sha>`). Give each launch its own run id:
-`uuidgen | tr A-Z a-z`. A run id tells launches apart.
+`uuidgen | tr A-Z a-z`.
 
 The first sentence of the Reviewer, Fixer and Whole-stack prompts calls a skill
-(`requesting-code-review`, `receiving-code-review`) with the owner's wording, adapted to the comment
-channel. A harness without those skills drops that sentence; the rest stands alone.
+(`requesting-code-review`, `receiving-code-review`). A harness without those skills drops that
+sentence; the rest stands alone.
 
 ## Severity
 
@@ -17,14 +17,12 @@ channel. A harness without those skills drops that sentence; the rest stands alo
 - **Minor:** naming, style, taste.
 
 The counts in a review header are the findings still open: Critical or Important findings neither
-fixed and verified nor covered by a rebuttal that a reviewer accepted. Minor counts every Minor
-finding.
+fixed and verified nor covered by a rebuttal a reviewer accepted. Minor counts every Minor finding.
 
 ## Protected paths
 
 `.github/`, `.githooks/`, `.husky/`, anything under `scripts/`, and `Makefile`, `mise*.toml`,
 `.tool-versions`, `package.json` and lockfiles. A fixer leaves them unchanged; tests may change.
-The list is a tripwire, not a guarantee.
 
 ## Shared rules
 
@@ -66,17 +64,16 @@ head that review named.
 The comments <URLs> hold the earlier findings and the fixer's answers. Review the commits since
 <old sha>, and ignore commits that arrived by merging the branch below; if <old sha> is not an
 ancestor of <sha>, review fresh and take the earlier findings from the comments. Mark each earlier
-finding fixed or still open. Replay each rebuttal by re-deriving its claim yourself, then accept it
-(closed) or reject it (open). List every still-open finding in full (id, file:line, evidence, fix)
-and each rejected rebuttal with your reason, so the fixer needs only your comment.
+finding fixed or still open. Replay each rebuttal: re-derive its claim, then accept it (closed) or
+reject it (open). List every still-open finding in full (id, file:line, evidence, fix) and each
+rejected rebuttal with your reason.
 ```
 
 ## Fixer
 
 ```
 /receiving-code-review evaluate the feedback at <comment URL> and address it.
-You are the fixer for PR #<n> (<PR URL>) only. Work from head <sha>. Act on the findings in that
-comment.
+You are the fixer for PR #<n> (<PR URL>) only. Work from head <sha>.
 Your writes are: commits on this branch; one fast-forward push, `git push origin HEAD:<branch>`;
 one new comment on this PR (`gh pr comment <n> --body-file <file>`); a title and body edit of this
 PR. Nothing else: no force-push, merge, approve, retarget, close, branch delete, or edit of an
@@ -86,8 +83,8 @@ lines, ends as unclear.
 Each Critical and Important finding ends as fixed, rebutted (with evidence a reviewer can replay)
 or unclear. Minor findings may stay. A finding a reviewer rejected after your rebuttal gets a fix
 or new evidence.
-The next review reads your commits; review nothing before the push. After the push, check that the
-PR title and body still match the diff (`pull-request` "Update a PR"), and edit them if not.
+Review nothing before the push. After the push, edit the PR title and body if they no longer match
+the diff (`pull-request` "Update a PR").
 First line of the comment, on one line, with the run id as given:
 `Fix of <sha> [<run id>]: pushed=<new sha or none> fixed=<f> rebutted=<r> unclear=<u>`
 Then each finding: id and outcome. Put each unclear question here.
@@ -113,8 +110,8 @@ Reply `done`.
 
 ```
 /requesting-code-review thoroughly and critically review the stack <top PR URL> as a whole.
-You are the reviewer of the stack, for problems between PRs only; each PR already had its own
-review. Pinned heads and run ids: <PR number: sha: run id, one per line>. Range:
+You are the reviewer of the stack, for problems between PRs only. Pinned heads and run ids:
+<PR number: sha: run id, one per line>. Range:
 `git diff $(git merge-base origin/<default> <top sha>)..<top sha>`; leave vendored files out with
 `':!<path>'`.
 Look for a layer that assumes a stub a higher layer replaced, a test that still expects it, names
