@@ -55,18 +55,19 @@ important=0.
 
 **Address.** Until settled, take each PR whose last review reported critical or important above 0,
 bottom up and one at a time. Pin it, start a Fixer with that sha and the URL of its last review,
-and read its fix header. After the Fixer stops, pin again. If the head moved, run
+and read its fix header. After the Fixer stops, run `git fetch origin` and pin again. If the head
+moved, run
 `git diff -z --name-only --no-renames <old head>..<new head>`; a protected path
 (`PROMPTS.md` "Protected paths") stops the run for the owner. The header counts as missing when the
 head moved and `pushed` differs, or when it says `pushed=none` with `fixed` above 0 and the head did
 not move. An `unclear` answer, which includes a finding that needs another PR's lines, cannot
 improve by looping: finish the pass, then stop and give the owner each comment URL.
 
-**Merge up.** After each fixer, run `git fetch origin`, then bottom up merge the branch below into
-each layer above and push (`STACKS.md` "Build a stack"), in your own worktree on a detached head. A
-conflict goes once to a Merger: read its fix header and run the file diff as for a Fixer, and stop
-for the owner on a protected path or on a layer that still lacks the branch below. A rejected push
-means fetch and merge once; a second failure stops the run for the owner. A linked stack merges up
+**Merge up.** After each fixer, bottom up, merge the branch below into each layer above and push
+(`STACKS.md` "Build a stack"), in your own worktree on a detached head. A conflict goes once to a
+Merger: after it stops, run `git fetch origin`, read its fix header and run the file diff as for a
+Fixer, and stop for the owner on a protected path or on a layer that still lacks the branch below. A
+rejected push means fetch and merge once; a second failure stops the run for the owner. A linked stack merges up
 with `gh stack checkout <PR>`, `gh stack rebase --no-trunk` and `gh stack submit` (`GITHUB.md`
 "Build a stack"): ask the owner before the first. A rebase conflict means
 `gh stack rebase --abort` and a stop for the owner; every rebased PR gets a fresh review. Done when
@@ -83,13 +84,16 @@ merge nothing, and give the owner each PR's counts and comment URL.
 ## 3. Whole stack
 
 Start one Whole-stack reviewer for problems between PRs only. It posts one `Stack review` comment on
-every PR, zero counts included. Take each PR above 0 through Address (one extra pass, with the URL of
-its stack review) and Merge up. After that pass, review each PR that needs one and run the
-Whole-stack reviewer once more; a PR whose review or stack review is then above 0 stops the run. Then
-run `git fetch origin` and the repo's check command on the top branch with no other suite running.
+every PR, zero counts included. Read each as in Review: a missing header gets one fresh retry, then
+stops the run. A PR whose stack review reports critical or important above 0 goes through Address
+(one extra pass, with the URL of its stack review) and Merge up. If any PR did, review each PR that
+needs one, except a PR whose head did not move and whose finding came from a stack review, and run
+the Whole-stack reviewer once more with the second-review text. A PR whose review or stack review
+then reports critical or important above 0 stops the run. Then run `git fetch origin` and the repo's
+check command on the top branch with no other suite running.
 
-Done when the stack is settled again, every PR's last stack review reads 0 and the check is green;
-otherwise merge nothing and report.
+Done when the stack is settled again, each PR's last stack review names its current head and reports
+critical=0 and important=0, and the check is green; otherwise merge nothing and report.
 
 ## 4. Merge
 

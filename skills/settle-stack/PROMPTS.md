@@ -2,7 +2,7 @@
 
 Fill every `<...>` before you send a prompt. Each subagent works on a detached head
 (`git fetch origin`, then `git switch --detach <sha>`). Give each launch its own run id:
-`uuidgen | tr A-Z a-z`. A run id tells launches apart; it is not a secret.
+`uuidgen | tr A-Z a-z`. A run id tells launches apart.
 
 The first sentence of the Reviewer, Fixer and Whole-stack prompts calls a skill
 (`requesting-code-review`, `receiving-code-review`) with the owner's wording, adapted to the comment
@@ -147,4 +147,4 @@ gh api repos/{owner}/{repo}/issues/<n>/comments --paginate --jq '.[]
 
 - `<n>` is the PR. The launch's result is the one row returned; no row, or more than one, is a
   missing header.
-- Take every head from `git ls-remote`, never from a header, and take comment URLs from this output.
+- Take comment URLs from this output.
