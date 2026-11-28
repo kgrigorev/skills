@@ -106,6 +106,22 @@ pass `--open`, and assigns no one. Fix each PR with
 `gh pr edit <number> --add-assignee @me --title "<title>" --body-file -`; a layer's number is
 `gh pr view <branch> --json number -q .number`.
 
+To insert a layer between two PRs of a stack GitHub has linked, unlink the stack, move the PR
+above, and link it again. `gh stack modify` is an interactive TUI only, and `gh stack submit`
+cannot change a base inside a linked stack (GitHub answers HTTP 422 "PullRequest.base is
+invalid").
+
+1. Cut the new branch from the layer below and commit the layer there. Merge it into each branch
+   above, bottom up, then push every changed branch.
+2. Read the stack number from the bottom PR with the query in "Merge a stack", then run
+   `gh stack unstack <stack number>`.
+3. Point the PR above at the new branch: `gh pr edit <PR above> --base <new branch>`.
+4. Run `gh stack link <PR or branch> ...` with every layer, bottom to top; it opens a PR for a
+   branch that has none. Fix that PR's title, body and assignee as above.
+5. Restore local tracking, which `unstack` removes: `gh stack init <b1> <b2> ...`, bottom to top.
+
+Done when the stack query prints a number and `gh stack view` lists every layer in order.
+
 Without `gh stack`: cut each branch from the one below and open its PR with
 `--base <branch below>`. After changing a lower layer, merge it into each branch above as in
 STACKS.md "Build a stack".
