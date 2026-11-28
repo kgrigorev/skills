@@ -1,69 +1,73 @@
 ---
 name: settle-stack
-description: Use when a stack of open PRs for one ticket needs independent agent reviews, fixes and a clean merge, and the owner does not read each layer. Triggers - settle, babysit, or review and merge a PR stack. Skip for one PR and for building a stack.
+description: Use when asked to settle, babysit, or review and merge a stack of open GitHub PRs that agents built for one ticket. Skip for a single PR and for building a stack.
 ---
 
 # Settle a stack
 
-You coordinate. Reviewers and fixers are fresh subagents; you keep their short replies, not their
-reports. Read the `pull-request` skill first (`STACKS.md` and the platform file) and the repo's PR
-doc: they own merge-up, checks and the merge method.
+You coordinate; fresh subagents review and fix, each in its own worktree. Each posts one PR
+comment whose first line is a header, and replies with the comment's URL. You read the headers
+and nothing else, so the PRs hold the ledger and a restarted coordinator rebuilds it. Only you
+merge up, retarget and merge.
 
-## 1. Order the stack
+Read `pull-request` first (`STACKS.md`, `GITHUB.md`): it owns merge-up, checks and the merge.
+[`PROMPTS.md`](PROMPTS.md) holds the prompts, the headers and the severity labels.
 
-`gh pr list --state open --json number,url,baseRefName,headRefName`; follow base branches up from
-the default branch. Done when you hold the PR URLs bottom to top, each based on the one below.
-A broken chain stops you: report it.
+## 1. Stack
 
-## 2. Round
+The owner names the top PR. Walk down with `gh pr list --head <base> --state open` until a PR's
+base is the default branch. Stop and report on a PR that is not open, is a draft, comes from a
+fork (`isCrossRepository`) or is not yours (`author.login` against `gh api user -q .login`); on a
+second PR on one base; and on a stack of one. A GitHub-linked stack (`GITHUB.md` "Merge a stack")
+changes by rebase: ask the owner before the first fix push. Note now any required check that never
+started or a `REVIEW_REQUIRED` decision (`GITHUB.md` "Checks and reviews"): the merge cannot pass
+either.
 
-Run review, address and merge up. Repeat until a round is clean (step 3), for at most 3 rounds,
-then run one last review.
+Done when you hold the PRs bottom to top, each based on the one below.
 
-**Review.** One fresh `general-purpose` subagent per PR, in parallel, each in its own worktree:
+## 2. Loop
 
-```
-/requesting-code-review thoroughly and critically review <PR URL> as a whole. Provide your
-detailed feedback on the PR. Post it as one PR comment (`gh pr comment <n> --body-file -`)
-with no tool or model names. Reply with the comment URL and the count of Critical and
-Important findings.
-```
+**Review.** Pin every PR's head (`headRefOid`) and start one reviewer per PR that needs one, in
+parallel; wait for all. A PR needs one in round 1, when its head differs from the head its latest
+review names, and when its latest fix header says `rebutted`. Check each reply (`PROMPTS.md` "Read
+a header"); a failed check gets one fresh retry, then the PR counts as unreviewed and open.
 
-From round 2, review only PRs whose head moved since their last clean review, and append:
-`Earlier feedback and replies are comments on the PR. Review the commits since <sha>, the head
-that PR's last review saw. Replay each rebuttal's evidence and say if you accept it (finding
-closed) or reject it (finding open).`
+**Settled** means every PR's latest review header names its current head and shows open Critical 0
+and open Important 0. A rebuttal stays open until a fresh reviewer accepts it.
 
-**Address.** For each PR with an open Critical or Important finding, bottom up, one at a time,
-a fresh subagent in its own worktree:
+**Address.** Until settled, give each PR with open findings, bottom up and one at a time, a fresh
+fixer and the review comment URLs. A finding routed to a lower PR (`routed #N` in the fix header)
+goes to #N's fixer in the next pass. An `unclear` answer cannot improve by looping: finish the
+pass, then stop and ask the owner.
 
-```
-/receiving-code-review evaluate the feedback on <PR URL> and address it. Push fixes to that
-PR's branch only. Post one PR comment that lists each finding as fixed, rebutted (with
-evidence a reviewer can replay), deferred, or belonging to a lower PR (say which).
-```
+**Merge up.** After each fixer, merge its branch into every branch above it, bottom up, in your
+own worktree on detached heads, and push (`STACKS.md` "Build a stack"). A conflict goes to a fresh
+fixer for the upper branch; a rejected push means fetch and merge; force-push is the owner's call.
 
-The next round's review covers the pushed commits, so the fixer starts no reviewer. Pass a
-finding that belongs to a lower PR to that PR's fixer. After each fixer, merge its branch into
-the one above, push, and go on (`STACKS.md` "Build a stack"). Done when every PR with an open
-finding has a reply and every PR contains the branch below it.
+This loop replaces the pre-push review in `pull-request` "Update a PR": the next review reads
+every pushed fix.
 
-## 3. Settled
+Run at most three address passes, each followed by a review. Done when the stack is settled. A
+finding still open after the third review stops the run: merge nothing, and report each open
+finding with its PR and comment URL.
 
-A round is clean when its reviewers leave no Critical or Important finding open. A fresh reviewer
-rules on each rebuttal; you do not. Stop at the first clean round. Findings still open after the
-last review: merge nothing, and report each open finding with its PR to the owner.
+## 3. Whole stack
 
-## 4. Whole stack
+Start one fresh reviewer for problems between PRs only; it comments on the PR that owns each. Fix
+them as in Address and Merge up, review the moved heads once, then run the repo's check command on
+the top branch with no other suite running.
 
-One fresh reviewer, for problems between PRs only (`STACKS.md` "Review a stack"), who posts each
-problem as a comment on the PR that owns it. Fix each problem in that layer with the address
-step, and merge up. Then one fresh reviewer
-checks only those fix commits. Done when that check finds nothing open and the repo's check
-command is green on the top branch; otherwise merge nothing and report.
+Done when the stack is settled again and the check is green; otherwise merge nothing and report.
 
-## 5. Merge
+## 4. Merge
 
-Merge as `pull-request` says (its platform file, or the repo's PR doc). Done when the platform
-shows every PR as merged. Report the PRs merged, the rebuttals accepted and the Minor findings
-left.
+Merge only when the request asked for it; otherwise say the stack is ready and stop. Before each
+merge, check that `headRefOid` still equals the head the PR's latest review names (else review
+again), its required checks are green and its `reviewDecision` is not `REVIEW_REQUIRED`. A failed,
+pending or never-started required check, a missing review or a refusal stops the run with its
+message; `--admin` options and clearing a required check need the owner's word. Merge as
+`pull-request` says.
+
+Done when every PR is `MERGED` and the default branch's tree equals the top branch's tree
+(`GITHUB.md` "Merge a stack"). Report the PRs merged, the rebuttals accepted, and the Minor counts
+with their comment URLs.
