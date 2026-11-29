@@ -86,8 +86,12 @@ the merges since <old sha> only. If <old sha> is not an ancestor of <sha>, revie
 the earlier findings from the comments. Mark each earlier finding fixed or still open. Replay each
 rebuttal: re-derive its claim, then accept it (closed) or
 reject it (open). List every still-open finding in full (id, file:line, evidence, fix) and each
-rejected rebuttal with your reason.
+rejected rebuttal with your reason. A new finding on a line that `git diff <old sha> <sha>` leaves
+unchanged is Minor, unless the changes since <old sha> caused it (a regression): say which.
 ```
+
+That rule lets a stack settle: each fresh reviewer finds new edge cases in old lines, and those
+would otherwise use up the address passes.
 
 Append this too when a lone PR took in commits of the default branch since `<old sha>`, however
 they arrived: `git merge-base origin/<default> <old sha>` and
@@ -121,7 +125,7 @@ Important finding you did not rebut as unclear and give below the header the sta
 After the push, edit the PR title and body if they no longer match the diff (`pull-request`
 "Update a PR").
 First line of the comment, on one line, with the run id as given:
-`Fix of <sha> [<run id>]: pushed=<new sha or none> fixed=<f> rebutted=<r> unclear=<u>`
+`Fix of <sha> [<run id>]: pushed=<full 40-character sha or none> fixed=<f> rebutted=<r> unclear=<u>`
 Then each finding: id and outcome. Put each unclear question here.
 Reply `done`.
 ```
@@ -142,7 +146,7 @@ Right before the push, run `gh pr view <n> --json state -q .state`: push only wh
 `OPEN`; otherwise push nothing and report `pushed=none` with `unclear=0`. Below the header, say
 why nothing was pushed: the protected path, your question, or the state it printed.
 First line of the comment, on one line, with the run id as given:
-`Fix of <sha> [<run id>]: pushed=<new sha or none> fixed=0 rebutted=0 unclear=<u>`
+`Fix of <sha> [<run id>]: pushed=<full 40-character sha or none> fixed=0 rebutted=0 unclear=<u>`
 Reply `done`.
 ```
 

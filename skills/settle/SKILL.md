@@ -77,19 +77,23 @@ step.
 
 **Merge up.** A stack of one PR has no layer above: go straight on. After each fixer, bottom up,
 merge the branch below into each layer above and push (`STACKS.md` "Build a stack"), in a worktree
-you add for it (`PROMPTS.md` "Worktrees"). On a conflict, run `git merge --abort` there; the
-conflict then goes once to a Merger, with the prompt as written: you have read no finding, so add
-no advice on how to resolve. After it stops, run `git fetch origin`, read its fix header and run
-the file diff as for a Fixer, and stop for the owner, with its comment URL, on a protected path or
-on a layer that still lacks the branch below; an owner's answer to its question earns one more
-Merger. A rejected push means fetch and merge once; a second failure stops the run for the owner.
+you add for it (`PROMPTS.md` "Worktrees"). A conflict is mechanical when no file that
+`git diff --name-only --diff-filter=U` lists is a protected path (`PROMPTS.md` "Protected paths")
+and each side's lines can stay whole. Resolve a mechanical conflict yourself as `PROMPTS.md`
+"Merger" tells a Merger to, run the tests the conflict touches, commit and push: the moved head
+gets a fresh review. On another conflict, run `git merge --abort` there; it then goes once to a
+Merger, with the prompt as written: you have read no finding, so add no advice on how to resolve.
+After it stops, run `git fetch origin`, read its fix header and run the file diff as for a Fixer,
+and stop for the owner, with its comment URL, on a protected path or on a layer that still lacks
+the branch below; an owner's answer to its question earns one more Merger. A rejected push means fetch and merge once; a second failure stops the run for the owner.
 A linked stack merges up with
 `gh stack checkout <PR>`, `gh stack rebase --no-trunk` and `gh stack submit` (`GITHUB.md` "Build a
 stack"): ask the owner before the first. After the checkout, fast-forward each local stack branch to
 its remote (`git fetch origin <branch>:<branch>`, or `git merge --ff-only origin/<branch>` for the
 checked-out one): `submit` force-pushes local branches, so a stale one erases a Fixer's push. A
-branch that will not fast-forward holds commits the remote lacks: stop for the owner. A rebase
-conflict means `gh stack rebase --abort` and a stop for the owner; every rebased PR gets a fresh
+branch that will not fast-forward holds commits the remote lacks: stop for the owner. Resolve a
+mechanical rebase conflict as above, then `git add` it and run `gh stack rebase --continue`;
+another means `gh stack rebase --abort` and a stop for the owner. Every rebased PR gets a fresh
 review. Before each push of your own, here and in step 3, read the `state` of every PR whose branch
 the push moves (`gh stack submit` moves them all): push only while each is `OPEN`, otherwise stop
 for the owner. Done when each layer holds the branch below (`git merge-base --is-ancestor`).
@@ -117,10 +121,11 @@ branch, so the branch must hold the default branch's tip: run `git fetch origin`
 `git merge-base --is-ancestor origin/<default> origin/<branch>`. On a failure, merge the default
 branch into the PR branch and push as Merge up does for a layer, with the default branch as the
 branch below, then go back to step 2: the new head needs a review, and `PROMPTS.md` "Reviewer" adds
-the default-branch text to it. A conflict stops the run for the owner, after `git merge --abort`
-and with no Merger: the protected-path check would count the default branch's own changes. When the
-owner tells you to resolve it, merge again, resolve it yourself as `PROMPTS.md` "Merger" tells a
-Merger to, run the tests the conflict touches, and push; it counts as one of the two merges below.
+the default-branch text to it. Resolve a mechanical conflict (Merge up) yourself. Another conflict
+stops the run for the owner, after `git merge --abort` and with no Merger: the protected-path check
+would count the default branch's own changes. When the owner tells you to resolve it, merge again,
+resolve it yourself as `PROMPTS.md` "Merger" tells a Merger to, run the tests the conflict touches,
+and push; it counts as one of the two merges below.
 Edit the PR title and body where they no longer match `git diff origin/<default>...HEAD`, then go
 back to step 2 as after a clean merge. Merge the default branch in at most twice per run; a third
 failure of the test stops the run for the owner with the PR's counts and comment URL. The address
