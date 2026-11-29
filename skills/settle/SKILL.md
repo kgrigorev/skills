@@ -73,11 +73,13 @@ stop and give the owner each comment URL. When the owner answers, add the answer
 prompt as an `Owner decision:` line (`PROMPTS.md` "Shared rules") and go on with the next step.
 
 **Merge up.** A stack of one PR has no layer above: go straight on. After each fixer, bottom up,
-merge the branch below into each layer above and push (`STACKS.md` "Build a stack"), in your own
-worktree on a detached head. A conflict goes once to a Merger: after it stops, run
-`git fetch origin`, read its fix header and run the file diff as for a Fixer, and stop for the owner
-on a protected path or on a layer that still lacks the branch below. A rejected push means fetch and
-merge once; a second failure stops the run for the owner. A linked stack merges up with
+merge the branch below into each layer above and push (`STACKS.md` "Build a stack"), in a worktree
+you add for it (`git worktree add --detach <path> <sha>`). A conflict goes once to a Merger, with
+the prompt as written: you have read no finding, so add no advice on how to resolve. After it stops,
+run `git fetch origin`, read its fix header and run the file diff as for a Fixer, and stop for the
+owner, with its comment URL, on a protected path or on a layer that still lacks the branch below; an
+owner's answer to its question earns one more Merger. A rejected push means fetch and merge once; a
+second failure stops the run for the owner. A linked stack merges up with
 `gh stack checkout <PR>`, `gh stack rebase --no-trunk` and `gh stack submit` (`GITHUB.md` "Build a
 stack"): ask the owner before the first. A rebase conflict means `gh stack rebase --abort` and a
 stop for the owner; every rebased PR gets a fresh review. Done when each layer holds the branch
@@ -134,12 +136,13 @@ that:
   back to step 3.
 
 A refusal stops the run with its message; `--admin` options and clearing a required check need the
-owner's word. Merge as `pull-request` says, and repeat the tree check before each layer you merge
+owner's word. Before the first merge, note the sha of `origin/<default>` for the last check below.
+Merge as `pull-request` says, and repeat the tree check before each layer you merge
 yourself. A stack of one PR merges by `GITHUB.md` "Merge a PR" with `--match-head-commit <the head
 its last review named>` added. With a merge queue (`GITHUB.md` "Merge queue") keep the flag on
 `gh pr merge`; the `merge-async` fallback is sent no head sha, so repeat the head check right before
 it. If a landing stops midway, report which PRs merged and which stay open.
 
-Done when every PR is `MERGED` and the default branch's tree equals the tree of the top head its
-last review named (`GITHUB.md` "Merge a stack"); another tree means the default branch moved during
+Done when every PR is `MERGED` and the default branch passes the tree check of `GITHUB.md` "Merge a
+stack", with the top head its last review named; another tree means the default branch moved during
 the merge, so report that to the owner. Report each PR's final counts and comment URL.
