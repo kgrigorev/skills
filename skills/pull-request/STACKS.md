@@ -10,12 +10,13 @@ commands for each step are in the platform file ([`GITHUB.md`](GITHUB.md) or
 Fewer, fuller layers review faster: each layer adds a wait between approval and merge. Count the
 whole change as in SKILL.md "Open a PR", over `origin/<default branch>...<top branch>`, and pick
 the stack by its size; the line count decides the tier. The **ceiling** is the repo's own size
-limit when it names one, else 300 lines (SKILL.md "Open a PR"):
+limit when it names one, else 300 lines (SKILL.md "Open a PR"). The tier bounds are multiples of
+the ceiling; at 300 lines they are 600 and 1,500:
 
-- **Focused** (up to about 600 changed lines, usually one capability): 1 to 3 layers. Grow a
+- **Focused** (up to about twice the ceiling, usually one capability): 1 to 3 layers. Grow a
   layer up to the ceiling to stay within 3. Split for a concern, never just to add a layer.
-- **Large** (about 600 to 1,500 lines): up to 5 layers. Grow layers toward the ceiling before you
-  add another.
+- **Large** (about two to five times the ceiling): up to 5 layers. Grow layers toward the
+  ceiling before you add another.
 - **Too big** (it cannot fit in 5 layers within the budget): the work was cut too big. Split it
   into smaller pieces, in this order, and take the first that fits:
   1. Pieces that do not depend on each other go out as separate PRs or stacks against the

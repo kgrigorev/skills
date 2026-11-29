@@ -115,8 +115,7 @@ pass `--open`, and assigns no one. Fix each PR with
 
 To insert a layer between two PRs of a stack GitHub has linked, unlink the stack, move the PR
 above, and link it again. `gh stack modify` is an interactive TUI only, and `gh stack submit`
-cannot change a base inside a linked stack (GitHub answers HTTP 422 "PullRequest.base is
-invalid").
+cannot change a base inside a linked stack (it warns "cannot update while stacked").
 
 1. Check every layer with the query in "Merge queue": `state` is `OPEN`, `isInMergeQueue` is
    `false` and `autoMergeRequest` is `null`. `gh stack link` refuses any other PR, so the stack
@@ -134,7 +133,7 @@ invalid").
    layer's PR if `link` opened one, and the branches above that now hold the new layer's commits.
 5. Restore local tracking: `gh stack init <b1> <b2> ...`, bottom to top, with the same `--base`.
    It checks out the top branch, so start with a clean tree. When it says a branch already exists
-   in a stack, run `gh stack unstack --local` on a branch of that stack, then `init` again.
+   in a stack, check out a branch of that stack, run `gh stack unstack --local`, then `init` again.
 
 Done when the stack query prints the same number for every layer's PR, each PR's
 `baseRefName` is the branch below it, the new PR is ready with its title, body and assignee, and
