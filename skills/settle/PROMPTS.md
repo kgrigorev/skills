@@ -82,9 +82,9 @@ they arrived: `git merge-base origin/<default> <old sha>` and
 `git merge-base origin/<default> <sha>` print different commits.
 
 ```
-A commit since <old sha> merges the default branch in. Leave its lines unreviewed, and check that
-the lines this PR adds still agree with them: each file, heading, command, name and rule this PR
-relies on still exists and still says what this PR needs.
+The commits since <old sha> bring in commits of the default branch. Leave their lines unreviewed,
+and check that the lines this PR adds still agree with them: each file, heading, command, name and
+rule this PR relies on still exists and still says what this PR needs.
 ```
 
 ## Fixer
@@ -101,8 +101,10 @@ lines, ends as unclear.
 Each Critical and Important finding ends as fixed, rebutted (with evidence a reviewer can replay)
 or unclear. Minor findings may stay. A finding a reviewer rejected after your rebuttal gets a fix
 or new evidence.
-Review nothing before the push. After the push, edit the PR title and body if they no longer match
-the diff (`pull-request` "Update a PR").
+Review nothing before the push. Right before it, run `gh pr view <n> --json state -q .state`: push
+only when it prints `OPEN`; otherwise push nothing, report `pushed=none` and end each finding as
+unclear. After the push, edit the PR title and body if they no longer match the diff
+(`pull-request` "Update a PR").
 First line of the comment, on one line, with the run id as given:
 `Fix of <sha> [<run id>]: pushed=<new sha or none> fixed=<f> rebutted=<r> unclear=<u>`
 Then each finding: id and outcome. Put each unclear question here.
@@ -119,6 +121,8 @@ Leave the protected paths unchanged: <protected paths>. If a conflict needs one,
 report `pushed=none`.
 Your writes are: the merge commit; one fast-forward push, `git push origin HEAD:<branch>`; one new
 comment on this PR (`gh pr comment <n> --body-file <file>`). Nothing else.
+Right before the push, run `gh pr view <n> --json state -q .state`: push only when it prints
+`OPEN`; otherwise push nothing and report `pushed=none`.
 First line of the comment, on one line, with the run id as given:
 `Fix of <sha> [<run id>]: pushed=<new sha or none> fixed=0 rebutted=0 unclear=0`
 Reply `done`.
