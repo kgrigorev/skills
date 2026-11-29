@@ -39,7 +39,9 @@ and report on:
 - an open PR based on the named PR's head: the named PR settles only with the stack above it, so
   give that PR's URL and ask whether the owner meant that stack.
 
-For two PRs or more, check whether GitHub linked the stack (`GITHUB.md` "Merge a stack").
+Check whether GitHub linked the stack, with the query in `GITHUB.md` "Merge a stack" on the bottom
+PR. A lone PR that prints a stack number stops the run for the owner: GitHub holds a stack this walk
+did not find.
 
 Done when you hold the PRs bottom to top, the bottom one based on the default branch and each other
 one on the PR below.
@@ -133,7 +135,9 @@ that:
 A refusal stops the run with its message; `--admin` options and clearing a required check need the
 owner's word. Merge as `pull-request` says, and repeat the tree check before each layer you merge
 yourself. A stack of one PR merges by `GITHUB.md` "Merge a PR" with
-`--match-head-commit <the head its last review named>` added. If a landing stops midway, report
+`--match-head-commit <the head its last review named>` added. With a merge queue (`GITHUB.md`
+"Merge queue") keep the flag on `gh pr merge`; the `merge-async` fallback is sent no head sha, so
+repeat the head check right before it. If a landing stops midway, report
 which PRs merged and which stay open.
 
 Done when every PR is `MERGED` and the default branch's tree equals the tree of the top head its
