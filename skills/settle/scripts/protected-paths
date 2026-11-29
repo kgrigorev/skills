@@ -1,15 +1,22 @@
 #!/bin/sh
 # Lists the protected paths that differ between two commits, one per line.
 # Usage: protected-paths <old head> <new head>
-# Exit status: 0 none differs; 1 it listed at least one; 2 a usage error or an unknown commit.
+# Exit status: 0 none differs; 1 it listed at least one; 2 a usage error, an unknown commit or a
+# failed comparison.
 set -eu
 [ "$#" -eq 2 ] || { echo 'Usage: protected-paths <old head> <new head>' >&2; exit 2; }
 for rev in "$1" "$2"; do
   git rev-parse -q --verify "$rev^{commit}" >/dev/null ||
     { echo "protected-paths: $rev is not a commit here" >&2; exit 2; }
 done
-hits=$(git diff -z --name-only --no-renames "$1" "$2" -- | tr '\0' '\n' | grep -E \
-  '^(\.github|\.githooks|\.husky)/|(^|/)scripts/|(^|/)(Makefile|package\.json|\.tool-versions|mise[^/]*\.(toml|lock)|[^/]*\.lock|[^/]*-lock\.(json|yaml|yml)|go\.sum)$') || [ "$?" -eq 1 ]
+list=$(mktemp "${TMPDIR:-/tmp}/protected-paths.XXXXXX")
+trap 'rm -f "$list"' EXIT
+git diff -z --name-only --no-renames "$1" "$2" -- >"$list" ||
+  { echo "protected-paths: git could not compare $1 and $2" >&2; exit 2; }
+status=0
+hits=$(tr '\0' '\n' <"$list" | grep -E \
+  '^(\.github|\.githooks|\.husky)/|(^|/)scripts/|(^|/)(Makefile|package\.json|\.tool-versions|mise[^/]*\.(toml|lock)|[^/]*\.lock|[^/]*-lock\.(json|yaml|yml)|go\.sum)$') || status=$?
+[ "$status" -le 1 ] || { echo 'protected-paths: grep failed' >&2; exit 2; }
 [ -n "$hits" ] || exit 0
 printf '%s\n' "$hits"
 exit 1

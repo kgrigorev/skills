@@ -5,6 +5,9 @@
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 bin=$here/../../skills/settle/scripts
+for script in read-header pin protected-paths; do
+  [ -x "$bin/$script" ] || { echo "missing script: $bin/$script" >&2; exit 1; }
+done
 for tool in git jq; do command -v "$tool" >/dev/null || { echo "missing required tool: $tool" >&2; exit 1; }; done
 root=$(mktemp -d "${TMPDIR:-/tmp}/test-settle-scripts.XXXXXX")
 trap '[ -n "${KEEP:-}" ] || rm -rf "$root"' EXIT
@@ -22,6 +25,10 @@ cat >"$root/bin/gh" <<'GH'
 #!/bin/sh
 set -eu
 printf '%s\n' "$*" >>"$FAKE/calls"
+# $FAKE/fail names a word of the call that fails, as gh does without a network.
+if [ -f "$FAKE/fail" ]; then
+  case " $* " in *"$(cat "$FAKE/fail")"*) echo 'fake gh: error connecting' >&2; exit 1 ;; esac
+fi
 case "$1 $2" in
   'api user') cat "$FAKE/login" ;;
   'api repos/{owner}/{repo}/issues/'*)
@@ -43,15 +50,20 @@ export PATH="$root/bin:$PATH"
 
 failed=0
 # expect <name> <wanted exit status> <wanted stdout> <command...>
+# A failure that prints nothing on stdout must say why on stderr, in the script's own words.
 expect() {
   name=$1 want_status=$2 want_out=$3
   shift 3
   status=0
   out=$("$@" 2>"$root/stderr") || status=$?
-  if [ "$status" = "$want_status" ] && [ "$out" = "$want_out" ]; then
+  said=yes
+  if [ "$want_status" != 0 ] && [ -z "$want_out" ]; then
+    grep -qE '^(read-header|pin|protected-paths): |^Usage: ' "$root/stderr" || said=no
+  fi
+  if [ "$status" = "$want_status" ] && [ "$out" = "$want_out" ] && [ "$said" = yes ]; then
     echo "ok   $name"
   else
-    echo "FAIL $name: exit $status, stdout '$out' (wanted exit $want_status, stdout '$want_out')"
+    echo "FAIL $name: exit $status, stdout '$out', own message: $said (wanted exit $want_status, stdout '$want_out')"
     sed 's/^/     /' "$root/stderr"
     failed=1
   fi
@@ -154,7 +166,37 @@ expect 'a pattern in place of the sha is refused' 2 '' "$bin/read-header" 61 Rev
 expect 'a pattern in place of the run id is refused' 2 '' "$bin/read-header" 61 Review "$sha" '.*'
 expect 'an unknown kind is refused' 2 '' "$bin/read-header" 61 'Review|Fix' "$sha" "$run"
 expect 'a PR number with other characters is refused' 2 '' "$bin/read-header" '61/../62' Review "$sha" "$run"
+expect 'a sha with one other character is refused' 2 '' "$bin/read-header" 61 Review "${sha%?}." "$run"
+expect 'a short sha is refused' 2 '' "$bin/read-header" 61 Review "${sha%??????????}" "$run"
+expect 'an empty run id is refused' 2 '' "$bin/read-header" 61 Review "$sha" ''
+expect 'a missing argument is refused' 2 '' "$bin/read-header" 61 Review "$sha"
 [ ! -s "$FAKE/calls" ] || { echo 'FAIL refused arguments still reached gh'; failed=1; }
+
+fresh header-login-underscore
+echo first_last >"$FAKE/login"
+comments "$FAKE/page1.json" first_last "$review"
+expect 'a login with an underscore is read' 0 "https://example.test/page1-1$tab$review" \
+  "$bin/read-header" 61 Review "$sha" "$run"
+
+fresh header-login-bot
+echo 'helper[bot]' >"$FAKE/login"
+comments "$FAKE/page1.json" 'helper[bot]' "$review"
+expect 'a bot login is read' 0 "https://example.test/page1-1$tab$review" "$bin/read-header" 61 Review "$sha" "$run"
+
+fresh header-login-odd
+echo 'me" or true or "' >"$FAKE/login"
+comments "$FAKE/page1.json" other-user "$review"
+expect 'a login that would change the filter is refused' 2 '' "$bin/read-header" 61 Review "$sha" "$run"
+
+fresh header-user-fails
+echo ' user ' >"$FAKE/fail"
+comments "$FAKE/page1.json" me "$review"
+expect 'a failed login read is an error, not a missing header' 2 '' "$bin/read-header" 61 Review "$sha" "$run"
+
+fresh header-comments-fail
+echo '/comments ' >"$FAKE/fail"
+comments "$FAKE/page1.json" me "$review"
+expect 'a failed comments read is an error, not a missing header' 2 '' "$bin/read-header" 61 Review "$sha" "$run"
 
 # pin: a bare origin with one branch, and a clone to run in.
 git init -q --bare -b main "$root/origin.git"
@@ -165,6 +207,7 @@ old=$(git -C "$root/work" rev-parse HEAD)
 git -C "$root/work" commit -q --allow-empty -m two
 git -C "$root/work" push -q origin HEAD:refs/heads/feature
 new=$(git -C "$root/work" rev-parse HEAD)
+git -C "$root/work" push -q origin "$old:refs/heads/x/refs/heads/feature" "$old:refs/tags/feature"
 export SETTLE_PIN_SLEEP=0
 cd "$root/work"
 
@@ -181,6 +224,22 @@ fresh pin-missing
 printf '%s\n' "$new" >"$FAKE/heads"
 expect 'pin fails on a branch origin lacks' 1 '' "$bin/pin" 61 gone
 [ ! -s "$FAKE/calls" ] || { echo 'FAIL pin asked GitHub about a branch origin lacks'; failed=1; }
+
+fresh pin-view-fails
+printf '%s\n' "$new" >"$FAKE/heads"
+echo ' view ' >"$FAKE/fail"
+expect 'pin reports a failed head read as an error' 2 '' "$bin/pin" 61 feature
+
+fresh pin-usage
+expect 'pin refuses a missing branch argument' 2 '' "$bin/pin" 61
+expect 'pin refuses a PR number with other characters' 2 '' "$bin/pin" 6x feature
+[ ! -s "$FAKE/calls" ] || { echo 'FAIL pin with bad arguments still reached gh'; failed=1; }
+
+fresh pin-no-origin
+mkdir "$root/empty"
+cd "$root/empty"
+expect 'pin reports a failed origin read as an error' 2 '' "$bin/pin" 61 feature
+cd "$root/work"
 
 # protected-paths: one commit per case on top of a base.
 git init -q -b main "$root/paths"
@@ -204,7 +263,7 @@ tip=$(change README.md docs/guide.md notscripts/run Makefile.md tests/thing.sh l
 expect 'ordinary paths are not listed' 0 '' "$bin/protected-paths" "$base" "$tip"
 for path in scripts/check sub/scripts/run .github/workflows/ci.yml .githooks/commit-msg .husky/pre-commit \
   Makefile sub/Makefile package.json sub/package.json .tool-versions mise.toml mise.local.toml mise.lock \
-  Cargo.lock package-lock.json sub/pnpm-lock.yaml go.sum; do
+  Cargo.lock package-lock.json sub/pnpm-lock.yaml sub/pnpm-lock.yml go.sum 'scripts/we"ird'; do
   tip=$(change README.md "$path")
   expect "$path is listed" 1 "$path" "$bin/protected-paths" "$base" "$tip"
 done
@@ -215,6 +274,10 @@ expect 'a protected file moved away is listed' 1 scripts/check "$bin/protected-p
 expect 'an unknown commit is an error, not a pass' 2 '' \
   "$bin/protected-paths" "$base" 1111111111111111111111111111111111111111
 expect 'a missing argument is an error' 2 '' "$bin/protected-paths" "$base"
+expect 'a tree in place of a commit is refused' 2 '' "$bin/protected-paths" "$base" "$tip^{tree}"
+tip=$(change scripts/check)
+rm -f "$(git rev-parse --git-dir)/objects/$(git rev-parse "$tip^{tree}" | sed 's|^..|&/|')"
+expect 'a commit git cannot read is an error, not a pass' 2 '' "$bin/protected-paths" "$base" "$tip"
 
 [ "$failed" -eq 0 ] || { printf '\nSome settle script tests failed.\n'; exit 1; }
 printf '\nAll settle script tests passed.\n'

@@ -25,10 +25,10 @@ worktree you keep and each process still running from one.
 
 `.github/`, `.githooks/`, `.husky/`, any `scripts/` directory, and `Makefile`, `mise*.toml`,
 `.tool-versions`, `package.json` and lockfiles (`*.lock`, `*-lock.json`, `go.sum`). A fixer leaves
-them unchanged; tests may change. To check a push, run
-[`scripts/protected-paths`](scripts/protected-paths) `<old head> <new head>` in a checkout that
-holds both commits: it lists each protected path the push changed and exits 1, and any path it lists
-stops the run for the owner. Exit status 2 means it could not compare: stop too.
+them unchanged; tests may change. To check a push, run this skill's
+[`scripts/protected-paths`](scripts/protected-paths) `<old head> <new head>`, by its full path, in
+a checkout that holds both commits. Exit status 0 means the push changed none. It lists each one the
+push changed and exits 1, and exits 2 when it could not compare: both stop the run for the owner.
 
 ## Shared rules
 
@@ -167,7 +167,8 @@ Reply `done`.
 
 ## Read a header
 
-Run [`scripts/read-header`](scripts/read-header)
-`<pr number> <Review|Stack review|Fix> <sha> <run id>` in a checkout of the repo, with the sha and
-run id you gave the launch. It prints the launch's result, one row of comment URL and header, and
-exits 1 on a missing header: no row, or more than one. Take comment URLs from this output.
+Run this skill's [`scripts/read-header`](scripts/read-header)
+`<pr number> <Review|Stack review|Fix> <sha> <run id>`, by its full path, in a checkout of the repo,
+with the sha and run id you gave the launch. Exit status 0 comes with the launch's result, one row
+of comment URL and header. Status 1 is a missing header: no row, or more than one. Status 2 is a
+failed call: stop for the owner. Take comment URLs from this output.

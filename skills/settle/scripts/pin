@@ -9,12 +9,13 @@ set -eu
 pr=$1 branch=$2
 case $pr in '' | *[!0-9]*) echo 'Usage: pin <pr number> <branch>' >&2; exit 2 ;; esac
 tries=${SETTLE_PIN_TRIES:-13} pause=${SETTLE_PIN_SLEEP:-5}
-refs=$(git ls-remote origin "refs/heads/$branch") || exit 2
-sha=$(printf '%s\n' "$refs" | cut -f1)
+refs=$(git ls-remote origin "refs/heads/$branch") || { echo 'pin: git could not read origin' >&2; exit 2; }
+sha=$(printf '%s\n' "$refs" | awk -v ref="refs/heads/$branch" '$2 == ref { print $1 }')
 [ -n "$sha" ] || { echo "pin: origin has no branch $branch" >&2; exit 1; }
 n=1
 while :; do
-  head=$(gh pr view "$pr" --json headRefOid -q .headRefOid) || exit 2
+  head=$(gh pr view "$pr" --json headRefOid -q .headRefOid) ||
+    { echo "pin: gh could not read the head of PR $pr" >&2; exit 2; }
   [ "$head" != "$sha" ] || { printf '%s\n' "$sha"; exit 0; }
   [ "$n" -lt "$tries" ] || break
   n=$((n + 1))

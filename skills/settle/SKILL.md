@@ -48,9 +48,10 @@ one on the PR below.
 
 ## 2. Loop
 
-**Pin.** To pin a branch, run [`scripts/pin`](scripts/pin) `<pr number> <branch>`: it prints the
-branch's sha on origin once GitHub reports that sha as the PR's head, and waits up to a minute. A
-failure stops the run for the owner.
+**Pin.** To pin a branch, run this skill's [`scripts/pin`](scripts/pin) `<pr number> <branch>` by
+its full path, in a checkout of the repo: it prints the branch's sha on origin once GitHub reports
+that sha as the PR's head, and waits up to a minute. Another exit status than 0 stops the run for
+the owner.
 
 **Review.** First run `git fetch origin`, then `git merge-base --is-ancestor origin/<lower>
 origin/<upper>` for each pair; a failure sends you to Merge up. Pin each PR, and read its `state`,
@@ -67,10 +68,11 @@ important=0.
 **Address.** Until settled, take each PR whose last review reported critical or important above 0,
 bottom up and one at a time. Pin it, start a Fixer with that sha and the URL of its last review,
 and read its fix header. After the Fixer stops, run `git fetch origin` and pin again. If the head
-moved, run the check in `PROMPTS.md` "Protected paths": any output stops the run for the owner. The
-header counts as missing when the head moved and `pushed` differs, or when it says `pushed=none`
-with `fixed` above 0 and the head did not move. After an `unclear` answer, finish the pass, then
-stop and give the owner each comment URL. When the owner answers, add the answer to each later
+moved, run the check in `PROMPTS.md` "Protected paths": another exit status than 0 stops the run for
+the owner. The header counts as missing when the head moved and `pushed` differs, or when it says
+`pushed=none` with `fixed` above 0 and the head did not move. After an `unclear` answer, finish the
+pass, then stop and give the owner each comment URL. When the owner answers, add the answer to each
+later
 prompt as an `Owner decision:` line (`PROMPTS.md` "Shared rules") and go on with the next step.
 
 **Merge up.** A stack of one PR has no layer above: go straight on. After each fixer, bottom up,
@@ -117,12 +119,12 @@ branch into the PR branch and push as Merge up does for a layer, with the defaul
 branch below, then go back to step 2: the new head needs a review, and `PROMPTS.md` "Reviewer" adds
 the default-branch text to it. A conflict stops the run for the owner, after `git merge --abort`
 and with no Merger: the protected-path check would count the default branch's own changes. When the
-owner tells you to resolve it, merge again and resolve it yourself by the Merger's rule: keep every
-statement, check and test of either side that is still true of the merged code. Then read the PR
-title and body against `git diff origin/<default>...HEAD` and edit them where they no longer match.
-Merge the default branch in at most twice per run; a third failure of the test stops the run for the
-owner with the PR's counts and comment URL. The address passes of step 2 count on across a return:
-with none left, a review above 0 stops the run.
+owner tells you to resolve it, merge again, resolve it yourself as `PROMPTS.md` "Merger" tells a
+Merger to, run the tests the conflict touches, and push; it counts as one of the two merges below.
+Edit the PR title and body where they no longer match `git diff origin/<default>...HEAD`, then go
+back to step 2 as after a clean merge. Merge the default branch in at most twice per run; a third
+failure of the test stops the run for the owner with the PR's counts and comment URL. The address
+passes of step 2 count on across a return: with none left, a review above 0 stops the run.
 
 Then run the repo's check command on the top branch with no other suite running; for two PRs or
 more, run `git fetch origin` first.
