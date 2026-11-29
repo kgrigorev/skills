@@ -25,13 +25,10 @@ worktree you keep and each process still running from one.
 
 `.github/`, `.githooks/`, `.husky/`, any `scripts/` directory, and `Makefile`, `mise*.toml`,
 `.tool-versions`, `package.json` and lockfiles (`*.lock`, `*-lock.json`, `go.sum`). A fixer leaves
-them unchanged; tests may change. To check a push, list its changed paths; any output stops the run
-for the owner:
-
-```sh
-git diff -z --name-only --no-renames <old head>..<new head> | tr '\0' '\n' | grep -E \
-  '^(\.github|\.githooks|\.husky)/|(^|/)scripts/|(^|/)(Makefile|package\.json|\.tool-versions|mise[^/]*\.(toml|lock)|[^/]*\.lock|[^/]*-lock\.(json|yaml|yml)|go\.sum)$'
-```
+them unchanged; tests may change. To check a push, run this skill's
+[`scripts/protected-paths`](scripts/protected-paths) `<old head> <new head>`, by its full path, in
+a checkout that holds both commits. Exit status 0 means the push changed none. It lists each one the
+push changed and exits 1, and exits 2 when it could not compare: both stop the run for the owner.
 
 ## Shared rules
 
@@ -170,22 +167,8 @@ Reply `done`.
 
 ## Read a header
 
-```sh
-# read_header <pr number> <Review|Stack review|Fix> <sha> <run id>
-read_header() {
-  case $2 in
-    Fix) fields='pushed=([0-9a-f]{40}|none) fixed=[0-9]+ rebutted=[0-9]+ unclear=[0-9]+' ;;
-    *) fields='critical=[0-9]+ important=[0-9]+ minor=[0-9]+' ;;
-  esac
-  me=$(gh api user -q .login)
-  gh api "repos/{owner}/{repo}/issues/$1/comments" --paginate --jq '.[]
-    | select(.user.login == "'"$me"'")
-    | {url: .html_url, h: (.body | split("\n")[0])}
-    | select(.h | test("^'"$2"' of '"$3"' \\['"$4"'\\]: '"$fields"'$"))
-    | [.url, .h] | @tsv'
-}
-```
-
-- The sha and run id are the ones you gave the launch. The launch's result is the one row
-  returned; no row, or more than one, is a missing header.
-- Take comment URLs from this output.
+Run this skill's [`scripts/read-header`](scripts/read-header)
+`<pr number> <Review|Stack review|Fix> <sha> <run id>`, by its full path, in a checkout of the repo,
+with the sha and run id you gave the launch. Exit status 0 comes with the launch's result, one row
+of comment URL and header. Status 1 is a missing header: no row, or more than one. Status 2 is a
+failed call: stop for the owner. Take comment URLs from this output.

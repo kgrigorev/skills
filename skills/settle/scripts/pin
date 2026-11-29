@@ -1,0 +1,25 @@
+#!/bin/sh
+# Prints the sha of origin's <branch> once GitHub reports it as the head of the PR.
+# Usage: pin <pr number> <branch>
+# Exit status: 0 pinned; 1 the branch is missing on origin, or GitHub did not report the sha
+# within a minute; 2 a usage error or a failed git or gh call.
+# SETTLE_PIN_TRIES (13) and SETTLE_PIN_SLEEP (5 seconds) set how often and how far apart it reads.
+set -eu
+[ "$#" -eq 2 ] || { echo 'Usage: pin <pr number> <branch>' >&2; exit 2; }
+pr=$1 branch=$2
+case $pr in '' | *[!0-9]*) echo 'Usage: pin <pr number> <branch>' >&2; exit 2 ;; esac
+tries=${SETTLE_PIN_TRIES:-13} pause=${SETTLE_PIN_SLEEP:-5}
+refs=$(git ls-remote origin "refs/heads/$branch") || { echo 'pin: git could not read origin' >&2; exit 2; }
+sha=$(printf '%s\n' "$refs" | awk -v ref="refs/heads/$branch" '$2 == ref { print $1 }')
+[ -n "$sha" ] || { echo "pin: origin has no branch $branch" >&2; exit 1; }
+n=1
+while :; do
+  head=$(gh pr view "$pr" --json headRefOid -q .headRefOid) ||
+    { echo "pin: gh could not read the head of PR $pr" >&2; exit 2; }
+  [ "$head" != "$sha" ] || { printf '%s\n' "$sha"; exit 0; }
+  [ "$n" -lt "$tries" ] || break
+  n=$((n + 1))
+  sleep "$pause"
+done
+echo "pin: PR $pr reports head $head, origin's $branch is $sha" >&2
+exit 1
