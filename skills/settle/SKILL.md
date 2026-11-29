@@ -48,17 +48,18 @@ one on the PR below.
 
 ## 2. Loop
 
-**Pin.** To pin a branch, take its sha from `git ls-remote origin refs/heads/<branch>` and wait up
-to a minute for `gh pr view --json headRefOid` to report it; if it never does, stop for the owner.
+**Pin.** To pin a branch, run [`scripts/pin`](scripts/pin) `<pr number> <branch>`: it prints the
+branch's sha on origin once GitHub reports that sha as the PR's head, and waits up to a minute. A
+failure stops the run for the owner.
 
 **Review.** First run `git fetch origin`, then `git merge-base --is-ancestor origin/<lower>
 origin/<upper>` for each pair; a failure sends you to Merge up. Pin each PR, and read its `state`,
 `isDraft` and `baseRefName`; stop if one changed in a way you did not make. Start one Reviewer per
 PR that needs one, in parallel, and wait for all. A PR needs one the first time, when its head
 differs from the head its last review named, and when its last Fixer reported `rebutted` above 0 and
-no review came since. Accept a result only from a header that `read_header` (`PROMPTS.md` "Read a
-header") returns. A missing header gets one fresh retry after the first subagent stopped, then
-stops the run.
+no review came since. Accept a result only from a header that `scripts/read-header` (`PROMPTS.md`
+"Read a header") returns. A missing header gets one fresh retry after the first subagent stopped,
+then stops the run.
 
 **Settled** means every PR's last review named its current head and reported critical=0 and
 important=0.
@@ -115,11 +116,13 @@ branch, so the branch must hold the default branch's tip: run `git fetch origin`
 branch into the PR branch and push as Merge up does for a layer, with the default branch as the
 branch below, then go back to step 2: the new head needs a review, and `PROMPTS.md` "Reviewer" adds
 the default-branch text to it. A conflict stops the run for the owner, after `git merge --abort`
-and with no Merger: the protected-path check would count the default branch's own changes. Merge
-the default branch in at
-most twice per run; a third failure of the test stops the run for the owner with the PR's counts and
-comment URL. The address passes of step 2 count on across a return: with none left, a review above 0
-stops the run.
+and with no Merger: the protected-path check would count the default branch's own changes. When the
+owner tells you to resolve it, merge again and resolve it yourself by the Merger's rule: keep every
+statement, check and test of either side that is still true of the merged code. Then read the PR
+title and body against `git diff origin/<default>...HEAD` and edit them where they no longer match.
+Merge the default branch in at most twice per run; a third failure of the test stops the run for the
+owner with the PR's counts and comment URL. The address passes of step 2 count on across a return:
+with none left, a review above 0 stops the run.
 
 Then run the repo's check command on the top branch with no other suite running; for two PRs or
 more, run `git fetch origin` first.

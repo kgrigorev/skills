@@ -1,0 +1,35 @@
+#!/bin/sh
+# Prints the one comment of yours on a PR whose first line is the header of a settle subagent's
+# run, as "<comment URL><TAB><header>".
+# Usage: read-header <pr number> <Review|Stack review|Fix> <sha> <run id>
+# Exit status: 0 one comment matched; 1 none or more than one did (a missing header); 2 a usage
+# error or a failed gh call.
+set -eu
+usage() {
+  echo 'Usage: read-header <pr number> <Review|Stack review|Fix> <40-digit sha> <run id>' >&2
+  exit 2
+}
+[ "$#" -eq 4 ] || usage
+pr=$1 kind=$2 sha=$3 run=$4
+case $pr in '' | *[!0-9]*) usage ;; esac
+case $kind in
+  Fix) fields='pushed=([0-9a-f]{40}|none) fixed=[0-9]+ rebutted=[0-9]+ unclear=[0-9]+' ;;
+  Review | 'Stack review') fields='critical=[0-9]+ important=[0-9]+ minor=[0-9]+' ;;
+  *) usage ;;
+esac
+case $sha in *[!0-9a-f]*) usage ;; esac
+[ "${#sha}" -eq 40 ] || usage
+case $run in '' | *[!0-9a-f-]*) usage ;; esac
+me=$(gh api user -q .login) || exit 2
+case $me in '' | *[!A-Za-z0-9-]*) echo "read-header: unexpected login '$me'" >&2; exit 2 ;; esac
+rows=$(gh api "repos/{owner}/{repo}/issues/$pr/comments" --paginate --jq '.[]
+  | select(.user.login == "'"$me"'")
+  | {url: .html_url, h: (.body | split("\n")[0])}
+  | select(.h | test("^'"$kind"' of '"$sha"' \\['"$run"'\\]: '"$fields"'$"))
+  | [.url, .h] | @tsv') || exit 2
+count=$(printf '%s\n' "$rows" | grep -c . || true)
+if [ "$count" -ne 1 ]; then
+  echo "read-header: $count comments on PR $pr carry the $kind header of $sha [$run]" >&2
+  exit 1
+fi
+printf '%s\n' "$rows"

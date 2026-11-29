@@ -1,0 +1,220 @@
+#!/bin/sh
+# Tests skills/settle/scripts/{read-header,pin,protected-paths} against a stand-in gh and real git
+# repositories. Needs git and jq.
+# Usage: tests/settle/scripts   (KEEP=1 keeps the temporary directory)
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+bin=$here/../../skills/settle/scripts
+for tool in git jq; do command -v "$tool" >/dev/null || { echo "missing required tool: $tool" >&2; exit 1; }; done
+root=$(mktemp -d "${TMPDIR:-/tmp}/test-settle-scripts.XXXXXX")
+trap '[ -n "${KEEP:-}" ] || rm -rf "$root"' EXIT
+trap 'exit 130' HUP INT TERM
+export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com
+export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+
+# The stand-in gh. `api user` prints $FAKE/login. The comments read runs its --jq filter over
+# $FAKE/page1.json, and with --paginate over each $FAKE/page*.json in turn, as gh does per page.
+# `pr view` prints the first line of $FAKE/heads
+# and drops it while more lines follow, so a list of heads plays GitHub's stale reads.
+mkdir "$root/bin"
+cat >"$root/bin/gh" <<'GH'
+#!/bin/sh
+set -eu
+printf '%s\n' "$*" >>"$FAKE/calls"
+case "$1 $2" in
+  'api user') cat "$FAKE/login" ;;
+  'api repos/{owner}/{repo}/issues/'*)
+    filter='' pages=$FAKE/page1.json
+    while [ "$#" -gt 0 ]; do
+      [ "$1" != --jq ] || filter=$2
+      [ "$1" != --paginate ] || pages=$(echo "$FAKE"/page*.json)
+      shift
+    done
+    for page in $pages; do jq -r "$filter" "$page"; done ;;
+  'pr view')
+    sed -n 1p "$FAKE/heads"
+    [ "$(wc -l <"$FAKE/heads")" -le 1 ] || { sed 1d "$FAKE/heads" >"$FAKE/heads.new"; mv "$FAKE/heads.new" "$FAKE/heads"; } ;;
+  *) echo "fake gh: unexpected call: $*" >&2; exit 64 ;;
+esac
+GH
+chmod +x "$root/bin/gh"
+export PATH="$root/bin:$PATH"
+
+failed=0
+# expect <name> <wanted exit status> <wanted stdout> <command...>
+expect() {
+  name=$1 want_status=$2 want_out=$3
+  shift 3
+  status=0
+  out=$("$@" 2>"$root/stderr") || status=$?
+  if [ "$status" = "$want_status" ] && [ "$out" = "$want_out" ]; then
+    echo "ok   $name"
+  else
+    echo "FAIL $name: exit $status, stdout '$out' (wanted exit $want_status, stdout '$want_out')"
+    sed 's/^/     /' "$root/stderr"
+    failed=1
+  fi
+}
+
+sha=0123456789abcdef0123456789abcdef01234567
+other=89abcdef0123456789abcdef0123456789abcdef
+run=6ebfeed3-dff7-4553-8059-c5f310c2fe9b
+tab=$(printf '\t')
+review="Review of $sha [$run]: critical=0 important=1 minor=2"
+stack="Stack review of $sha [$run]: critical=0 important=0 minor=0"
+fix="Fix of $sha [$run]: pushed=$other fixed=1 rebutted=0 unclear=0"
+
+# comments <page file> <login> <body>...: writes one page of comments, numbered from the file name.
+comments() {
+  page=$1
+  shift
+  n=0
+  : >"$root/rows"
+  while [ "$#" -gt 0 ]; do
+    n=$((n + 1))
+    jq -n --arg login "$1" --arg body "$2" --arg url "https://example.test/$(basename "$page" .json)-$n" \
+      '{user: {login: $login}, html_url: $url, body: $body}' >>"$root/rows"
+    shift 2
+  done
+  jq -s . "$root/rows" >"$page"
+}
+fresh() {
+  FAKE=$root/fake.$1
+  export FAKE
+  mkdir "$FAKE"
+  echo me >"$FAKE/login"
+  : >"$FAKE/calls"
+}
+nl='
+'
+
+fresh header-found
+comments "$FAKE/page1.json" me 'unrelated' me "$review${nl}F1 Important ..." other-user 'hello'
+expect 'a header on the first line is returned with its URL' 0 "https://example.test/page1-2$tab$review" \
+  "$bin/read-header" 61 Review "$sha" "$run"
+
+fresh header-second-page
+comments "$FAKE/page1.json" me 'unrelated'
+comments "$FAKE/page2.json" me "$fix"
+expect 'a header on a later page is found' 0 "https://example.test/page2-1$tab$fix" \
+  "$bin/read-header" 61 Fix "$sha" "$run"
+
+fresh header-none
+comments "$FAKE/page1.json" me 'unrelated'
+expect 'no matching comment is a missing header' 1 '' "$bin/read-header" 61 Review "$sha" "$run"
+
+fresh header-twice
+comments "$FAKE/page1.json" me "$review" me "$review"
+expect 'two matching comments are a missing header' 1 '' "$bin/read-header" 61 Review "$sha" "$run"
+
+fresh header-foreign
+comments "$FAKE/page1.json" other-user "$review"
+expect "another account's header is ignored" 1 '' "$bin/read-header" 61 Review "$sha" "$run"
+
+fresh header-buried
+comments "$FAKE/page1.json" me "Quoting a sibling:$nl$review"
+expect 'a header below the first line is ignored' 1 '' "$bin/read-header" 61 Review "$sha" "$run"
+
+fresh header-prefixed
+comments "$FAKE/page1.json" me "> $review"
+expect 'a quoted header is ignored' 1 '' "$bin/read-header" 61 Review "$sha" "$run"
+
+fresh header-other-run
+comments "$FAKE/page1.json" me "Review of $sha [00000000-0000-0000-0000-000000000000]: critical=0 important=0 minor=0"
+expect "a sibling's run id is ignored" 1 '' "$bin/read-header" 61 Review "$sha" "$run"
+
+fresh header-other-sha
+comments "$FAKE/page1.json" me "Review of $other [$run]: critical=0 important=0 minor=0"
+expect 'a header of another head is ignored' 1 '' "$bin/read-header" 61 Review "$sha" "$run"
+
+fresh header-trailing
+comments "$FAKE/page1.json" me "$review and more"
+expect 'text after the counts spoils the header' 1 '' "$bin/read-header" 61 Review "$sha" "$run"
+
+fresh header-kinds
+comments "$FAKE/page1.json" me "$stack" me "$fix"
+expect 'a stack review is not a review' 1 '' "$bin/read-header" 61 Review "$sha" "$run"
+expect 'a stack review is read by its own kind' 0 "https://example.test/page1-1$tab$stack" \
+  "$bin/read-header" 61 'Stack review' "$sha" "$run"
+
+fresh header-fix-none
+comments "$FAKE/page1.json" me "Fix of $sha [$run]: pushed=none fixed=0 rebutted=1 unclear=2"
+expect 'a fix that pushed nothing is read' 0 \
+  "https://example.test/page1-1${tab}Fix of $sha [$run]: pushed=none fixed=0 rebutted=1 unclear=2" \
+  "$bin/read-header" 61 Fix "$sha" "$run"
+
+fresh header-fix-short
+comments "$FAKE/page1.json" me "Fix of $sha [$run]: pushed=89abcde fixed=1 rebutted=0 unclear=0"
+expect 'a fix naming a short sha is a missing header' 1 '' "$bin/read-header" 61 Fix "$sha" "$run"
+
+fresh header-args
+comments "$FAKE/page1.json" me "$review"
+expect 'a pattern in place of the sha is refused' 2 '' "$bin/read-header" 61 Review '.*' "$run"
+expect 'a pattern in place of the run id is refused' 2 '' "$bin/read-header" 61 Review "$sha" '.*'
+expect 'an unknown kind is refused' 2 '' "$bin/read-header" 61 'Review|Fix' "$sha" "$run"
+expect 'a PR number with other characters is refused' 2 '' "$bin/read-header" '61/../62' Review "$sha" "$run"
+[ ! -s "$FAKE/calls" ] || { echo 'FAIL refused arguments still reached gh'; failed=1; }
+
+# pin: a bare origin with one branch, and a clone to run in.
+git init -q --bare -b main "$root/origin.git"
+git clone -q "$root/origin.git" "$root/work" 2>/dev/null
+git -C "$root/work" commit -q --allow-empty -m one
+git -C "$root/work" push -q origin HEAD:refs/heads/feature
+old=$(git -C "$root/work" rev-parse HEAD)
+git -C "$root/work" commit -q --allow-empty -m two
+git -C "$root/work" push -q origin HEAD:refs/heads/feature
+new=$(git -C "$root/work" rev-parse HEAD)
+export SETTLE_PIN_SLEEP=0
+cd "$root/work"
+
+fresh pin-stale
+printf '%s\n' "$old" "$old" "$new" >"$FAKE/heads"
+expect 'pin waits through stale reads of the head' 0 "$new" "$bin/pin" 61 feature
+
+fresh pin-never
+printf '%s\n' "$old" >"$FAKE/heads"
+expect 'pin gives up when GitHub keeps the old head' 1 '' env SETTLE_PIN_TRIES=3 "$bin/pin" 61 feature
+[ "$(grep -c '^pr view' "$FAKE/calls")" = 3 ] || { echo 'FAIL pin did not read the head 3 times'; failed=1; }
+
+fresh pin-missing
+printf '%s\n' "$new" >"$FAKE/heads"
+expect 'pin fails on a branch origin lacks' 1 '' "$bin/pin" 61 gone
+[ ! -s "$FAKE/calls" ] || { echo 'FAIL pin asked GitHub about a branch origin lacks'; failed=1; }
+
+# protected-paths: one commit per case on top of a base.
+git init -q -b main "$root/paths"
+cd "$root/paths"
+mkdir -p scripts docs
+echo x >scripts/check
+echo x >README.md
+git add . && git commit -q -m base
+base=$(git rev-parse HEAD)
+# change <path>...: commits a change to each path on top of base and prints the commit.
+change() {
+  git checkout -q --detach "$base"
+  for path in "$@"; do
+    mkdir -p "$(dirname "$path")"
+    echo changed >>"$path"
+  done
+  git add -A && git commit -q -m change
+  git rev-parse HEAD
+}
+tip=$(change README.md docs/guide.md notscripts/run Makefile.md tests/thing.sh locked.txt)
+expect 'ordinary paths are not listed' 0 '' "$bin/protected-paths" "$base" "$tip"
+for path in scripts/check sub/scripts/run .github/workflows/ci.yml .githooks/commit-msg .husky/pre-commit \
+  Makefile sub/Makefile package.json sub/package.json .tool-versions mise.toml mise.local.toml mise.lock \
+  Cargo.lock package-lock.json sub/pnpm-lock.yaml go.sum; do
+  tip=$(change README.md "$path")
+  expect "$path is listed" 1 "$path" "$bin/protected-paths" "$base" "$tip"
+done
+git checkout -q --detach "$base"
+mkdir -p docs
+git mv scripts/check docs/check && git commit -q -m move
+expect 'a protected file moved away is listed' 1 scripts/check "$bin/protected-paths" "$base" "$(git rev-parse HEAD)"
+expect 'an unknown commit is an error, not a pass' 2 '' \
+  "$bin/protected-paths" "$base" 1111111111111111111111111111111111111111
+expect 'a missing argument is an error' 2 '' "$bin/protected-paths" "$base"
+
+[ "$failed" -eq 0 ] || { printf '\nSome settle script tests failed.\n'; exit 1; }
+printf '\nAll settle script tests passed.\n'

@@ -25,13 +25,10 @@ worktree you keep and each process still running from one.
 
 `.github/`, `.githooks/`, `.husky/`, any `scripts/` directory, and `Makefile`, `mise*.toml`,
 `.tool-versions`, `package.json` and lockfiles (`*.lock`, `*-lock.json`, `go.sum`). A fixer leaves
-them unchanged; tests may change. To check a push, list its changed paths; any output stops the run
-for the owner:
-
-```sh
-git diff -z --name-only --no-renames <old head>..<new head> | tr '\0' '\n' | grep -E \
-  '^(\.github|\.githooks|\.husky)/|(^|/)scripts/|(^|/)(Makefile|package\.json|\.tool-versions|mise[^/]*\.(toml|lock)|[^/]*\.lock|[^/]*-lock\.(json|yaml|yml)|go\.sum)$'
-```
+them unchanged; tests may change. To check a push, run
+[`scripts/protected-paths`](scripts/protected-paths) `<old head> <new head>` in a checkout that
+holds both commits: it lists each protected path the push changed and exits 1, and any path it lists
+stops the run for the owner. Exit status 2 means it could not compare: stop too.
 
 ## Shared rules
 
@@ -170,22 +167,7 @@ Reply `done`.
 
 ## Read a header
 
-```sh
-# read_header <pr number> <Review|Stack review|Fix> <sha> <run id>
-read_header() {
-  case $2 in
-    Fix) fields='pushed=([0-9a-f]{40}|none) fixed=[0-9]+ rebutted=[0-9]+ unclear=[0-9]+' ;;
-    *) fields='critical=[0-9]+ important=[0-9]+ minor=[0-9]+' ;;
-  esac
-  me=$(gh api user -q .login)
-  gh api "repos/{owner}/{repo}/issues/$1/comments" --paginate --jq '.[]
-    | select(.user.login == "'"$me"'")
-    | {url: .html_url, h: (.body | split("\n")[0])}
-    | select(.h | test("^'"$2"' of '"$3"' \\['"$4"'\\]: '"$fields"'$"))
-    | [.url, .h] | @tsv'
-}
-```
-
-- The sha and run id are the ones you gave the launch. The launch's result is the one row
-  returned; no row, or more than one, is a missing header.
-- Take comment URLs from this output.
+Run [`scripts/read-header`](scripts/read-header)
+`<pr number> <Review|Stack review|Fix> <sha> <run id>` in a checkout of the repo, with the sha and
+run id you gave the launch. It prints the launch's result, one row of comment URL and header, and
+exits 1 on a missing header: no row, or more than one. Take comment URLs from this output.
