@@ -97,10 +97,10 @@ they arrived: `git merge-base origin/<default> <old sha>` and
 `git merge-base origin/<default> <sha>` print different commits.
 
 ```
-A commit since <old sha> merges the default branch in. Leave the lines it brings in unreviewed (a
-hand resolution is reviewed as above), and check that the lines this PR adds still agree with
-them: each file, heading, command, name and rule this PR
-relies on still exists and still says what this PR needs.
+The commits since <old sha> bring in commits of the default branch, by a merge or a rebase. Leave
+the lines they bring in unreviewed (a hand resolution is reviewed as above), and check that the
+lines this PR adds still agree with them: each file, heading, command, name and rule this PR relies
+on still exists and still says what this PR needs.
 ```
 
 ## Fixer
@@ -142,8 +142,8 @@ report `pushed=none`.
 Your writes are: the merge commit; one fast-forward push, `git push origin HEAD:<branch>`; one new
 comment on this PR (`gh pr comment <n> --body-file <file>`). Nothing else.
 Right before the push, run `gh pr view <n> --json state -q .state`: push only when it prints
-`OPEN`; otherwise push nothing and report `pushed=none`. Below the header, say why nothing was
-pushed: the protected path, or the PR's state.
+`OPEN`; otherwise push nothing and report `pushed=none` with `unclear=0`. Below the header, say
+why nothing was pushed: the protected path, your question, or the state it printed.
 First line of the comment, on one line, with the run id as given:
 `Fix of <sha> [<run id>]: pushed=<new sha or none> fixed=0 rebutted=0 unclear=<u>`
 Reply `done`.
