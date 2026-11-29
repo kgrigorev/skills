@@ -86,12 +86,13 @@ the merges since <old sha> only. If <old sha> is not an ancestor of <sha>, revie
 the earlier findings from the comments. Mark each earlier finding fixed or still open. Replay each
 rebuttal: re-derive its claim, then accept it (closed) or
 reject it (open). List every still-open finding in full (id, file:line, evidence, fix) and each
-rejected rebuttal with your reason. A new finding on a line that `git diff <old sha> <sha>` leaves
-unchanged is Minor, unless the changes since <old sha> caused it (a regression): say which.
+rejected rebuttal with your reason. A new Important finding on a line that
+`git diff <old sha> <sha>` leaves unchanged counts as Minor, unless the changes since <old sha>
+caused it (a regression): say which. A Critical finding counts as Critical on any line.
 ```
 
 That rule lets a stack settle: each fresh reviewer finds new edge cases in old lines, and those
-would otherwise use up the address passes.
+would otherwise use up the address passes. A late Critical still stops the merge.
 
 Append this too when a lone PR took in commits of the default branch since `<old sha>`, however
 they arrived: `git merge-base origin/<default> <old sha>` and
