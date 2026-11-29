@@ -77,6 +77,15 @@ reject it (open). List every still-open finding in full (id, file:line, evidence
 rejected rebuttal with your reason.
 ```
 
+For the review that follows a merge of the default branch into a lone PR (`SKILL.md` step 3), append
+this too:
+
+```
+A commit since <old sha> merges the default branch in. Leave its lines unreviewed, and check that
+the lines this PR adds still agree with them: each file, heading, command, name and rule this PR
+relies on still exists and still says what this PR needs.
+```
+
 ## Fixer
 
 ```
