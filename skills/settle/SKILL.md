@@ -82,9 +82,12 @@ on a layer that still lacks the branch below; an owner's answer to its question 
 Merger. A rejected push means fetch and merge once; a second failure stops the run for the owner.
 A linked stack merges up with
 `gh stack checkout <PR>`, `gh stack rebase --no-trunk` and `gh stack submit` (`GITHUB.md` "Build a
-stack"): ask the owner before the first. A rebase conflict means `gh stack rebase --abort` and a
-stop for the owner; every rebased PR gets a fresh review. Done when each layer holds the branch
-below (`git merge-base --is-ancestor`).
+stack"): ask the owner before the first. After the checkout, fast-forward each local stack branch to
+its remote (`git fetch origin <branch>:<branch>`, or `git merge --ff-only origin/<branch>` for the
+checked-out one): `submit` force-pushes local branches, so a stale one erases a Fixer's push. A
+branch that will not fast-forward holds commits the remote lacks: stop for the owner. A rebase
+conflict means `gh stack rebase --abort` and a stop for the owner; every rebased PR gets a fresh
+review. Done when each layer holds the branch below (`git merge-base --is-ancestor`).
 
 This loop replaces the pre-push review in `pull-request` "Update a PR" and the "last reply lists
 each finding" rule in `STACKS.md` "Review a stack": the next review reads every pushed fix, and the
