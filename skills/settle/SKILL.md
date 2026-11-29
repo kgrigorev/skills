@@ -16,7 +16,8 @@ where a stack of one PR differs.
 rules, not barriers. A steered subagent can still push, post as you, copy a sibling's run id into a
 forged header, edit the title and body that become the squash message, or run code (reviewers' tests
 and the check run here). CI runs on a push before any check here, `gh stack merge` cannot pin the
-reviewed head, and a push between your last check and a merge can still land. Use a repo whose PR
+reviewed head, and a push between your last check and a merge can still land in a stack or through
+a merge queue; a lone PR merged directly is pinned to its reviewed head. Use a repo whose PR
 branches get no CI secrets, or give subagents a narrow token. A header's counts are the reviewer's
 own claim.
 
@@ -102,14 +103,18 @@ A stack of one PR starts no Whole-stack reviewer. Its merge lands the branch on 
 branch, so the branch must hold the default branch's tip: run `git fetch origin` and
 `git merge-base --is-ancestor origin/<default> origin/<branch>`. On a failure, merge the default
 branch into the PR branch and push as Merge up does for a layer, with the default branch as the
-branch below, then go back to step 2: the new head needs a review.
+branch below, then go back to step 2: the new head needs a review. A conflict stops the run for the
+owner, with no Merger: the protected-path check would count the default branch's own changes.
+Merge the default branch in at most twice per run; a third failure of the test stops the run for
+the owner with the PR's counts and comment URL. The address passes of step 2 count on across a
+return: with none left, a review above 0 stops the run.
 
-Then run `git fetch origin` and the repo's check command on the top branch with no other suite
-running.
+Then run the repo's check command on the top branch with no other suite running; for two PRs or
+more, run `git fetch origin` first.
 
-Done when the stack is settled, the check is green and, for two PRs or more, each PR's last stack
-review names its current head and reports critical=0 and important=0, or, for one PR, its branch
-holds the default branch's tip; otherwise merge nothing and report.
+Done when the stack is settled and the check is green, and also: for two PRs or more, each PR's
+last stack review names its current head and reports critical=0 and important=0; for one PR, its
+branch holds the default branch's tip. Otherwise merge nothing and report.
 
 ## 4. Merge
 
