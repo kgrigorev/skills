@@ -77,8 +77,9 @@ reject it (open). List every still-open finding in full (id, file:line, evidence
 rejected rebuttal with your reason.
 ```
 
-For the review that follows a merge of the default branch into a lone PR (`SKILL.md` step 3), append
-this too:
+Append this too when a lone PR took in commits of the default branch since `<old sha>`, however
+they arrived: `git merge-base origin/<default> <old sha>` and
+`git merge-base origin/<default> <sha>` print different commits.
 
 ```
 A commit since <old sha> merges the default branch in. Leave its lines unreviewed, and check that

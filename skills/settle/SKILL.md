@@ -79,9 +79,9 @@ worktree on a detached head. A conflict goes once to a Merger: after it stops, r
 on a protected path or on a layer that still lacks the branch below. A rejected push means fetch and
 merge once; a second failure stops the run for the owner. A linked stack merges up with
 `gh stack checkout <PR>`, `gh stack rebase --no-trunk` and `gh stack submit` (`GITHUB.md` "Build a
-stack"): ask the owner before the first. A rebase conflict means
-`gh stack rebase --abort` and a stop for the owner; every rebased PR gets a fresh review. Done when
-each layer holds the branch below (`git merge-base --is-ancestor`).
+stack"): ask the owner before the first. A rebase conflict means `gh stack rebase --abort` and a
+stop for the owner; every rebased PR gets a fresh review. Done when each layer holds the branch
+below (`git merge-base --is-ancestor`).
 
 This loop replaces the pre-push review in `pull-request` "Update a PR" and the "last reply lists
 each finding" rule in `STACKS.md` "Review a stack": the next review reads every pushed fix, and the
@@ -105,12 +105,12 @@ A stack of one PR starts no Whole-stack reviewer. Its merge lands the branch on 
 branch, so the branch must hold the default branch's tip: run `git fetch origin` and
 `git merge-base --is-ancestor origin/<default> origin/<branch>`. On a failure, merge the default
 branch into the PR branch and push as Merge up does for a layer, with the default branch as the
-branch below, then go back to step 2: the new head needs a review, with the default-branch text of
-`PROMPTS.md` "Reviewer" appended. A conflict stops the run for the owner, with no Merger: the
-protected-path check would count the default branch's own changes.
-Merge the default branch in at most twice per run; a third failure of the test stops the run for
-the owner with the PR's counts and comment URL. The address passes of step 2 count on across a
-return: with none left, a review above 0 stops the run.
+branch below, then go back to step 2: the new head needs a review, and `PROMPTS.md` "Reviewer" adds
+the default-branch text to it. A conflict stops the run for the owner, with no Merger: the
+protected-path check would count the default branch's own changes. Merge the default branch in at
+most twice per run; a third failure of the test stops the run for the owner with the PR's counts and
+comment URL. The address passes of step 2 count on across a return: with none left, a review above 0
+stops the run.
 
 Then run the repo's check command on the top branch with no other suite running; for two PRs or
 more, run `git fetch origin` first.
@@ -135,11 +135,10 @@ that:
 
 A refusal stops the run with its message; `--admin` options and clearing a required check need the
 owner's word. Merge as `pull-request` says, and repeat the tree check before each layer you merge
-yourself. A stack of one PR merges by `GITHUB.md` "Merge a PR" with
-`--match-head-commit <the head its last review named>` added. With a merge queue (`GITHUB.md`
-"Merge queue") keep the flag on `gh pr merge`; the `merge-async` fallback is sent no head sha, so
-repeat the head check right before it. If a landing stops midway, report which PRs merged and which
-stay open.
+yourself. A stack of one PR merges by `GITHUB.md` "Merge a PR" with `--match-head-commit <the head
+its last review named>` added. With a merge queue (`GITHUB.md` "Merge queue") keep the flag on
+`gh pr merge`; the `merge-async` fallback is sent no head sha, so repeat the head check right before
+it. If a landing stops midway, report which PRs merged and which stay open.
 
 Done when every PR is `MERGED` and the default branch's tree equals the tree of the top head its
 last review named (`GITHUB.md` "Merge a stack"); another tree means the default branch moved during
