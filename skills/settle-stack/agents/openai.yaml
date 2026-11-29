@@ -1,3 +1,0 @@
-interface:
-  display_name: "Settle stack"
-  short_description: "Review, fix and merge a stack of GitHub PRs with independent agents"

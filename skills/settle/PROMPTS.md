@@ -77,6 +77,16 @@ reject it (open). List every still-open finding in full (id, file:line, evidence
 rejected rebuttal with your reason.
 ```
 
+Append this too when a lone PR took in commits of the default branch since `<old sha>`, however
+they arrived: `git merge-base origin/<default> <old sha>` and
+`git merge-base origin/<default> <sha>` print different commits.
+
+```
+A commit since <old sha> merges the default branch in. Leave its lines unreviewed, and check that
+the lines this PR adds still agree with them: each file, heading, command, name and rule this PR
+relies on still exists and still says what this PR needs.
+```
+
 ## Fixer
 
 ```
