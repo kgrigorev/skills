@@ -9,15 +9,15 @@ commands for each step are in the platform file ([`GITHUB.md`](GITHUB.md) or
 
 Fewer, fuller layers review faster: each layer adds a wait between approval and merge. Count the
 whole change as in SKILL.md "Open a PR", over `origin/<default branch>...<top branch>`, and pick
-the stack by its size; the line count decides the tier:
+the stack by its size; the line count decides the tier. The **ceiling** is the repo's own size
+limit when it names one, else 300 lines (SKILL.md "Open a PR"):
 
 - **Focused** (up to about 600 changed lines, usually one capability): 1 to 3 layers. Grow a
-  layer up to the 300-line ceiling to stay within 3. Split for a concern, never just to add a
-  layer.
-- **Large** (about 600 to 1,500 lines): up to 5 layers. Grow layers toward 300 before you add
-  another.
-- **Too big** (it cannot fit in 5 layers of at most 300 lines plus their own tests): the work was
-  cut too big. Split it into smaller pieces, in this order, and take the first that fits:
+  layer up to the ceiling to stay within 3. Split for a concern, never just to add a layer.
+- **Large** (about 600 to 1,500 lines): up to 5 layers. Grow layers toward the ceiling before you
+  add another.
+- **Too big** (it cannot fit in 5 layers within the budget): the work was cut too big. Split it
+  into smaller pieces, in this order, and take the first that fits:
   1. Pieces that do not depend on each other go out as separate PRs or stacks against the
      default branch.
   2. Dependent pieces go out as sequential stacks: land the foundation stack first, then start
@@ -37,9 +37,10 @@ Slice by dependency: each layer builds and passes the checks on its own. Cut lay
 - a schema, data or config migration
 - the wiring or switch that turns the feature on, at the top
 
-Tests stay in the layer with the code they cover. A mechanical-bulk layer counts as a layer, and
-its lines are exempt from the budget as in SKILL.md. Done when the stack fits its size, every
-seam is one of these boundaries, and each layer builds and passes the checks on its own.
+Tests stay in the layer with the code they cover. A mechanical-bulk layer counts as a layer. Its
+lines are exempt from the budget only when the count in use leaves them out, as the `git diff`
+count in SKILL.md does. Done when the stack fits its size, every seam is one of these
+boundaries, and each layer builds and passes the checks on its own.
 
 ## Build a stack
 

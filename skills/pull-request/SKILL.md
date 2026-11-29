@@ -22,16 +22,16 @@ every `gh` and `glab` command.
 
 ## Open a PR
 
-1. **Scope.** One concern. When the repo has its own line counter or size limit (named in its
-   `AGENTS.md`, its scripts or its CI size job), count with its counter and keep to its limit.
-   Otherwise aim for about 200 changed lines and at most about 20 files, and count with
-   `git diff --stat -C --diff-filter=d origin/<base>...HEAD`, where the base is the default
-   branch, or the branch below in a stack: added plus deleted lines, tests included. Pure
-   deletions (`--diff-filter=d`), moves and copies (`-C`) already count as zero; leave generated
-   files and lockfiles out with `':!<path>'` pathspecs. A PR may grow to 300 lines to keep one
-   concern whole; only its own tests take it past 300. Split a PR that spreads over several
-   unrelated directories, whatever its size. For bigger work read [`STACKS.md`](STACKS.md) and
-   split it. Done when each PR is one concern within the budget.
+1. **Scope.** One concern. The budget is the repo's own line counter and size limit when it
+   names them (in its `AGENTS.md`, its scripts or its CI size job). For what it does not name,
+   use these: aim for about 200 changed lines and at most about 20 files; a PR may grow to 300
+   lines to keep one concern whole, and only its own tests take it past 300. Without a repo
+   counter, count with `git diff --stat -C --diff-filter=d origin/<base>...HEAD`, where the base
+   is the default branch, or the branch below in a stack: added plus deleted lines, tests
+   included. Pure deletions (`--diff-filter=d`), moves and copies (`-C`) already count as zero;
+   leave generated files and lockfiles out with `':!<path>'` pathspecs. Split a PR that spreads
+   over several unrelated directories, whatever its size. For bigger work read
+   [`STACKS.md`](STACKS.md) and split it. Done when each PR is one concern within the budget.
 2. **Template.** Read the repo's PR template now, even if you read it earlier; the platform file
    says where it lives. It is the format. Fill its slots in order and add no sections. Without a
    template, write three short paragraphs of prose:
