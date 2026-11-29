@@ -73,11 +73,14 @@ stop and give the owner each comment URL. When the owner answers, add the answer
 prompt as an `Owner decision:` line (`PROMPTS.md` "Shared rules") and go on with the next step.
 
 **Merge up.** A stack of one PR has no layer above: go straight on. After each fixer, bottom up,
-merge the branch below into each layer above and push (`STACKS.md` "Build a stack"), in your own
-worktree on a detached head. A conflict goes once to a Merger: after it stops, run
-`git fetch origin`, read its fix header and run the file diff as for a Fixer, and stop for the owner
-on a protected path or on a layer that still lacks the branch below. A rejected push means fetch and
-merge once; a second failure stops the run for the owner. A linked stack merges up with
+merge the branch below into each layer above and push (`STACKS.md` "Build a stack"), in a worktree
+you add for it (`PROMPTS.md` "Worktrees"). On a conflict, run `git merge --abort` there; the
+conflict then goes once to a Merger, with the prompt as written: you have read no finding, so add
+no advice on how to resolve. After it stops, run `git fetch origin`, read its fix header and run
+the file diff as for a Fixer, and stop for the owner, with its comment URL, on a protected path or
+on a layer that still lacks the branch below; an owner's answer to its question earns one more
+Merger. A rejected push means fetch and merge once; a second failure stops the run for the owner.
+A linked stack merges up with
 `gh stack checkout <PR>`, `gh stack rebase --no-trunk` and `gh stack submit` (`GITHUB.md` "Build a
 stack"): ask the owner before the first. After the checkout, fast-forward each local stack branch to
 its remote (`git fetch origin <branch>:<branch>`, or `git merge --ff-only origin/<branch>` for the
@@ -109,8 +112,9 @@ branch, so the branch must hold the default branch's tip: run `git fetch origin`
 `git merge-base --is-ancestor origin/<default> origin/<branch>`. On a failure, merge the default
 branch into the PR branch and push as Merge up does for a layer, with the default branch as the
 branch below, then go back to step 2: the new head needs a review, and `PROMPTS.md` "Reviewer" adds
-the default-branch text to it. A conflict stops the run for the owner, with no Merger: the
-protected-path check would count the default branch's own changes. Merge the default branch in at
+the default-branch text to it. A conflict stops the run for the owner, after `git merge --abort`
+and with no Merger: the protected-path check would count the default branch's own changes. Merge
+the default branch in at
 most twice per run; a third failure of the test stops the run for the owner with the PR's counts and
 comment URL. The address passes of step 2 count on across a return: with none left, a review above 0
 stops the run.
@@ -137,12 +141,14 @@ that:
   back to step 3.
 
 A refusal stops the run with its message; `--admin` options and clearing a required check need the
-owner's word. Merge as `pull-request` says, and repeat the tree check before each layer you merge
+owner's word. Before the first merge, note the sha of `origin/<default>` for the last check below.
+Merge as `pull-request` says, and repeat the tree check before each layer you merge
 yourself. A stack of one PR merges by `GITHUB.md` "Merge a PR" with `--match-head-commit <the head
 its last review named>` added. With a merge queue (`GITHUB.md` "Merge queue") keep the flag on
 `gh pr merge`; the `merge-async` fallback is sent no head sha, so repeat the head check right before
 it. If a landing stops midway, report which PRs merged and which stay open.
 
-Done when every PR is `MERGED` and the default branch's tree equals the tree of the top head its
-last review named (`GITHUB.md` "Merge a stack"); another tree means the default branch moved during
-the merge, so report that to the owner. Report each PR's final counts and comment URL.
+Done when every PR is `MERGED` and the default branch passes the tree check of `GITHUB.md` "Merge a
+stack", with the top head its last review named; another tree means the default branch moved during
+or after the merge, or the landing is wrong, so report both hashes to the owner. Report each PR's
+final counts and comment URL.
