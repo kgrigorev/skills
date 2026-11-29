@@ -9,7 +9,8 @@ for rev in "$1" "$2"; do
   git rev-parse -q --verify "$rev^{commit}" >/dev/null ||
     { echo "protected-paths: $rev is not a commit here" >&2; exit 2; }
 done
-list=$(mktemp "${TMPDIR:-/tmp}/protected-paths.XXXXXX")
+list=$(mktemp "${TMPDIR:-/tmp}/protected-paths.XXXXXX") ||
+  { echo 'protected-paths: mktemp failed' >&2; exit 2; }
 trap 'rm -f "$list"' EXIT
 git diff -z --name-only --no-renames "$1" "$2" -- >"$list" ||
   { echo "protected-paths: git could not compare $1 and $2" >&2; exit 2; }

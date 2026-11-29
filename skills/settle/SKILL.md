@@ -72,8 +72,8 @@ moved, run the check in `PROMPTS.md` "Protected paths": another exit status than
 the owner. The header counts as missing when the head moved and `pushed` differs, or when it says
 `pushed=none` with `fixed` above 0 and the head did not move. After an `unclear` answer, finish the
 pass, then stop and give the owner each comment URL. When the owner answers, add the answer to each
-later
-prompt as an `Owner decision:` line (`PROMPTS.md` "Shared rules") and go on with the next step.
+later prompt as an `Owner decision:` line (`PROMPTS.md` "Shared rules") and go on with the next
+step.
 
 **Merge up.** A stack of one PR has no layer above: go straight on. After each fixer, bottom up,
 merge the branch below into each layer above and push (`STACKS.md` "Build a stack"), in a worktree

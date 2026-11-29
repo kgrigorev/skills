@@ -274,6 +274,11 @@ expect 'a protected file moved away is listed' 1 scripts/check "$bin/protected-p
 expect 'an unknown commit is an error, not a pass' 2 '' \
   "$bin/protected-paths" "$base" 1111111111111111111111111111111111111111
 expect 'a missing argument is an error' 2 '' "$bin/protected-paths" "$base"
+mkdir "$root/badgrep"
+printf '#!/bin/sh\nexit 2\n' >"$root/badgrep/grep"
+chmod +x "$root/badgrep/grep"
+expect 'a failed grep is an error, not a pass' 2 '' env PATH="$root/badgrep:$PATH" "$bin/protected-paths" "$base" "$tip"
+expect 'a failed mktemp is an error' 2 '' env TMPDIR="$root/no-such-dir" "$bin/protected-paths" "$base" "$tip"
 expect 'a tree in place of a commit is refused' 2 '' "$bin/protected-paths" "$base" "$tip^{tree}"
 tip=$(change scripts/check)
 rm -f "$(git rev-parse --git-dir)/objects/$(git rev-parse "$tip^{tree}" | sed 's|^..|&/|')"
