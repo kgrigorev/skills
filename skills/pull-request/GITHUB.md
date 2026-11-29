@@ -147,6 +147,9 @@ STACKS.md "Build a stack".
 
 ## Merge a stack
 
+Before the first merge, fetch and note the shas of `origin/<default>` and `origin/<top>` for the
+done check below.
+
 Read whether GitHub has linked the PRs before choosing a command. A bare number passed to
 `gh stack merge` is a stack number first and a pull request number second, so read the stack
 number from the bottom PR:
@@ -159,7 +162,7 @@ gh api graphql -F owner='{owner}' -F name='{repo}' -F number=<bottom PR> \
 
 When that prints a number, merge the whole stack from this clone. Pass the one flag the repo
 allows, `--squash`, `--merge`, or `--rebase` (see "Merge settings"). When the repo allows more
-than one, use the method its `AGENTS.md` or contributing guide names.
+than one, use the method its `AGENTS.md` or contributing guide names; when none does, ask the owner.
 
 ```sh
 gh stack merge <stack number> --yes --squash
@@ -183,13 +186,18 @@ protection setting as it was.
 `scripts/land-squash-stack` stops when the bottom PR is in a linked stack and prints the
 `gh stack merge` command; follow it, or see above when the checks never start.
 
-Done when every PR's state is `MERGED` and the default branch's tree equals the top branch's
-tree. These two hashes are the same:
+Done when every PR's state is `MERGED` and the default branch holds exactly its old tip merged
+with the top branch: with the two shas noted before the first merge, these two commands print the
+same hash:
 
 ```sh
 git fetch origin
-git rev-parse "origin/<default>^{tree}" "<top>^{tree}"
+git merge-tree --write-tree <old default sha> <top sha>
+git rev-parse "origin/<default>^{tree}"
 ```
+
+When `merge-tree` exits 1, it found a conflict and the check cannot decide: report that to the
+owner.
 
 If a required check was removed, the report to the owner names each context and the restore
 command.
