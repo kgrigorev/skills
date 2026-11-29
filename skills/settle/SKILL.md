@@ -1,6 +1,6 @@
 ---
 name: settle
-description: Use when asked to settle, babysit, or review and merge an open GitHub PR, or a stack of open PRs, that agents built for one ticket. Skip for opening a PR and for building a stack.
+description: Use when asked to settle, babysit, or review and merge an open GitHub PR, or a stack of open PRs, that agents built for one ticket. Skip for a merge with no review and fix loop (`pull-request`), for opening a PR and for building a stack.
 ---
 
 # Settle a PR or a stack
@@ -54,7 +54,8 @@ origin/<upper>` for each pair; a failure sends you to Merge up. Pin each PR, and
 PR that needs one, in parallel, and wait for all. A PR needs one the first time, when its head
 differs from the head its last review named, and when its last Fixer reported `rebutted` above 0 and
 no review came since. Accept a result only from a header that `read_header` (`PROMPTS.md` "Read a
-header") returns. A missing header gets one fresh retry after the first subagent stopped, then stops the run.
+header") returns. A missing header gets one fresh retry after the first subagent stopped, then
+stops the run.
 
 **Settled** means every PR's last review named its current head and reported critical=0 and
 important=0.
@@ -70,9 +71,10 @@ prompt as an `Owner decision:` line (`PROMPTS.md` "Shared rules") and go on with
 
 **Merge up.** A stack of one PR has no layer above: go straight on. After each fixer, bottom up,
 merge the branch below into each layer above and push (`STACKS.md` "Build a stack"), in your own
-worktree on a detached head. A conflict goes once to a Merger: after it stops, run `git fetch origin`, read its fix header and run the file diff as for a
-Fixer, and stop for the owner on a protected path or on a layer that still lacks the branch below. A
-rejected push means fetch and merge once; a second failure stops the run for the owner. A linked
+worktree on a detached head. A conflict goes once to a Merger: after it stops, run
+`git fetch origin`, read its fix header and run the file diff as for a Fixer, and stop for the owner
+on a protected path or on a layer that still lacks the branch below. A rejected push means fetch and
+merge once; a second failure stops the run for the owner. A linked
 stack merges up with `gh stack checkout <PR>`, `gh stack rebase --no-trunk` and `gh stack submit`
 (`GITHUB.md` "Build a stack"): ask the owner before the first. A rebase conflict means
 `gh stack rebase --abort` and a stop for the owner; every rebased PR gets a fresh review. Done when
@@ -82,26 +84,32 @@ This loop replaces the pre-push review in `pull-request` "Update a PR" and the "
 each finding" rule in `STACKS.md` "Review a stack": the next review reads every pushed fix, and the
 findings go in the comment.
 
-Run at most three address passes, the first and two repeats, each followed by a review. Done when the
-stack is settled. A PR still above 0 after the review that follows the third pass stops the run:
+Run at most three address passes, the first and two repeats, each followed by a review. Done when
+the stack is settled. A PR still above 0 after the review that follows the third pass stops the run:
 merge nothing, and give the owner each PR's counts and comment URL.
 
 ## 3. Whole stack
 
-A stack of one PR starts no Whole-stack reviewer: run `git fetch origin` and the repo's check
-command on its branch with no other suite running. That step is done when the PR is still settled
-and the check is green; otherwise merge nothing and report.
-
 For two PRs or more, start one Whole-stack reviewer. Read each PR's `Stack review` header as in
-Review. A PR whose stack review reports critical or important above 0 goes through Address (one extra pass, with the URL of
-its stack review) and Merge up. If any PR did, review each PR that needs one, except a PR whose head
-did not move and whose finding came from a stack review; add that PR's stack review URL to its
-second-review text. Then run the Whole-stack reviewer once more with the second-review text. A PR
-whose review or stack review then reports critical or important above 0 stops the run. Then run `git fetch origin` and the repo's check command on the top branch
-with no other suite running.
+Review. A PR whose stack review reports critical or important above 0 goes through Address (one
+extra pass, with the URL of its stack review) and Merge up. If any PR did, review each PR that needs
+one, except a PR whose head did not move and whose finding came from a stack review; add that PR's
+stack review URL to its second-review text. Then run the Whole-stack reviewer once more with the
+second-review text. A PR whose review or stack review then reports critical or important above 0
+stops the run.
 
-For two PRs or more, done when the stack is settled again, each PR's last stack review names its current head and reports
-critical=0 and important=0, and the check is green; otherwise merge nothing and report.
+A stack of one PR starts no Whole-stack reviewer. Its merge lands the branch on top of the default
+branch, so the branch must hold the default branch's tip: run `git fetch origin` and
+`git merge-base --is-ancestor origin/<default> origin/<branch>`. On a failure, merge the default
+branch into the PR branch and push as Merge up does for a layer, with the default branch as the
+branch below, then go back to step 2: the new head needs a review.
+
+Then run `git fetch origin` and the repo's check command on the top branch with no other suite
+running.
+
+Done when the stack is settled, the check is green and, for two PRs or more, each PR's last stack
+review names its current head and reports critical=0 and important=0, or, for one PR, its branch
+holds the default branch's tip; otherwise merge nothing and report.
 
 ## 4. Merge
 
@@ -113,7 +121,9 @@ that:
 - reviews are in as `GITHUB.md` "Checks and reviews" says, and no `latestReviews` `state` is
   `CHANGES_REQUESTED`;
 - each PR head's tree (`git rev-parse <sha>^{tree}`) equals the tree of the head its last review
-  named.
+  named, and a lone PR's head is that sha itself;
+- a lone PR's branch still holds the default branch's tip (the test in step 3); a failure sends you
+  back to step 3.
 
 A refusal stops the run with its message; `--admin` options and clearing a required check need the
 owner's word. Merge as `pull-request` says, and repeat the tree check before each layer you merge
@@ -121,6 +131,6 @@ yourself. A stack of one PR merges by `GITHUB.md` "Merge a PR" with
 `--match-head-commit <the head its last review named>` added. If a landing stops midway, report
 which PRs merged and which stay open.
 
-Done when every PR is `MERGED` and, for two PRs or more, the default branch's tree equals the tree of
-the top head its last review named (`GITHUB.md` "Merge a stack"). Report each PR's final counts and
-comment URL.
+Done when every PR is `MERGED` and the default branch's tree equals the tree of the top head its
+last review named (`GITHUB.md` "Merge a stack"); another tree means the default branch moved during
+the merge, so report that to the owner. Report each PR's final counts and comment URL.
