@@ -121,16 +121,18 @@ cannot change a base inside a linked stack (it warns "cannot update while stacke
    `false` and `autoMergeRequest` is `null`. `gh stack link` refuses any other PR, so the stack
    would stay unlinked: when a layer fails the check, stop and report to the owner.
 2. Cut the new branch from the layer below and commit the layer there. Merge it into each branch
-   above, bottom up, then push every changed branch.
+   above, bottom up, so nothing is force-pushed, then push every changed branch.
 3. Read the stack number from the bottom PR with the query in "Merge a stack", then run
    `gh stack unstack <stack number>`.
 4. Run `gh stack link <PR or branch> ...` with every layer, bottom to top, and add
    `--base <bottom PR's base>` when that base is not the default branch. `link` sets each PR's
    base to the branch below it and opens a draft PR for a branch that has none. Fix that PR's
    title, body and assignee as above, then mark only that PR ready with `gh pr ready <number>`
-   (`--open` on `link` marks every draft layer ready). When `link` fails, run it again with the
-   old layers, bottom to top, to restore the old stack. Then report to the owner, naming the new
-   layer's PR if `link` opened one, and the branches above that now hold the new layer's commits.
+   (`--open` on `link` marks every draft layer ready). In the body of the PR directly above the
+   new layer, point any mention of the PR below at the new PR. When `link` fails, run it again
+   with the old layers, bottom to top, to restore the old stack. Then report to the owner, naming
+   the new layer's PR if `link` opened one, and the branches above that now hold the new layer's
+   commits.
 5. Restore local tracking: `gh stack init <b1> <b2> ...`, bottom to top, with the same `--base`.
    It checks out the top branch, so start with a clean tree. When it says a branch already exists
    in a stack, check out a branch of that stack, run `gh stack unstack --local`, then `init` again.
