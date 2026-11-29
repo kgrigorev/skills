@@ -17,9 +17,9 @@ rules, not barriers. A steered subagent can still push, post as you, copy a sibl
 forged header, edit the title and body that become the squash message, or run code (reviewers' tests
 and the check run here). CI runs on a push before any check here, `gh stack merge` cannot pin the
 reviewed head, and a push between your last check and a merge can still land in a stack or through
-a merge queue; a lone PR merged directly is pinned to its reviewed head. Use a repo whose PR
-branches get no CI secrets, or give subagents a narrow token. A header's counts are the reviewer's
-own claim.
+a merge queue; a lone PR merged directly is pinned to its reviewed head. A PR can also close or
+merge between its state check and a push. Use a repo whose PR branches get no CI secrets, or give
+subagents a narrow token. A header's counts are the reviewer's own claim.
 
 Read `pull-request` first (`STACKS.md`, `GITHUB.md`): it owns merge-up, checks and the merge. Read
 [`PROMPTS.md`](PROMPTS.md) before you start a subagent.
@@ -87,7 +87,9 @@ its remote (`git fetch origin <branch>:<branch>`, or `git merge --ff-only origin
 checked-out one): `submit` force-pushes local branches, so a stale one erases a Fixer's push. A
 branch that will not fast-forward holds commits the remote lacks: stop for the owner. A rebase
 conflict means `gh stack rebase --abort` and a stop for the owner; every rebased PR gets a fresh
-review. Done when each layer holds the branch below (`git merge-base --is-ancestor`).
+review. Before each push of your own, here and in step 3, read the `state` of every PR whose branch
+the push moves (`gh stack submit` moves them all): push only while each is `OPEN`, otherwise stop
+for the owner. Done when each layer holds the branch below (`git merge-base --is-ancestor`).
 
 This loop replaces the pre-push review in `pull-request` "Update a PR" and the "last reply lists
 each finding" rule in `STACKS.md` "Review a stack": the next review reads every pushed fix, and the
