@@ -63,6 +63,9 @@ every `gh` and `glab` command.
 
 ## Update a PR
 
+Push to a PR only while it is open: read its state first, as the platform file's merge step
+does. A merged PR's branch may already be deleted, and a push then recreates it outside any PR.
+
 Before you push commits that fix review findings, review the commits since the last reviewed one
 against those findings. Rerun the review that found them when an agent ran it (its skill or
 reviewer subagent, given the findings); otherwise review the range yourself. Done when each
