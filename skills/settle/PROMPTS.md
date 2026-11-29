@@ -1,22 +1,25 @@
 # Prompts
 
 Fill every `<...>` before you send a prompt. Give each launch its own run id:
-`uuidgen | tr A-Z a-z`. Create each subagent's worktree yourself
-(`git worktree add --detach <path> <sha>` in a clone of the repo) and begin every prompt with:
+`uuidgen | tr A-Z a-z`. Create each subagent's worktree yourself ("Worktrees" below) and begin
+every prompt with:
 
 ```
 Your checkout: <path>, a git worktree detached at <sha>. Work there; run `gh` from it.
 ```
 
-Remove only worktrees this run added with that command, since removal also deletes ignored files.
-Remove a subagent's once it has stopped, and your merge-up one after each merge-up pass: run
-`git worktree remove <path>`, without `--force`, when
-`git -C <path> log --oneline HEAD --not --remotes` prints nothing. Name in your report each such
-worktree you keep and each process still running from one.
-
 The first sentence of the Reviewer, Fixer and Whole-stack prompts calls a skill
 (`requesting-code-review`, `receiving-code-review`). A harness without those skills drops that
 sentence; the rest stands alone.
+
+## Worktrees
+
+Add every worktree the run needs with `git worktree add --detach <path> <sha>` in a clone of the
+repo: one for each subagent, and one of your own for merge-up. Remove only worktrees you added
+so, since removal also deletes ignored files. Remove a subagent's once it has stopped, and your
+merge-up one after each merge-up pass: run `git worktree remove <path>`, without `--force`, when
+`git -C <path> log --oneline HEAD --not --remotes` prints nothing. Name in your report each such
+worktree you keep and each process still running from one.
 
 ## Protected paths
 
@@ -64,8 +67,10 @@ skill says.
 /requesting-code-review thoroughly and critically review <PR URL> as a whole. Provide your
 detailed feedback on the PR.
 You are the reviewer of PR #<n>. Review head <sha> (base branch <base>). Review the lines this PR
-adds. A defect you find in lines a lower PR owns is still your finding: say so in it. Your only
-write is one new comment on this PR (`gh pr comment <n> --body-file <file>`).
+adds. A defect you find in lines a lower PR owns is still your finding: say so in it. For each
+merge commit in `git log --merges origin/<base>..<sha>`, run `git show --remerge-diff <merge sha>`
+and check that each statement, check and test either side had is still there where it is still
+true. Your only write is one new comment on this PR (`gh pr comment <n> --body-file <file>`).
 Run only the tests this PR adds, each against the old code too. Run no full check suite.
 First line of the comment, on one line, with the run id as given:
 `Review of <sha> [<run id>]: critical=<c> important=<i> minor=<m>`
@@ -79,11 +84,10 @@ fix comment on each PR); `<old sha>` is the head that review named.
 
 ```
 The comments <URLs> hold the earlier findings and the fixer's answers. Review the commits since
-<old sha>, and ignore commits that arrived by merging the branch below. Review every merge commit's
-resolution, though: run `git show --remerge-diff <merge sha>` for each merge since <old sha>, and
-check that each statement, check and test either side had is still there where it is still true.
-If <old sha> is not an ancestor of <sha>, review fresh and take the earlier findings from the
-comments. Mark each earlier finding fixed or still open. Replay each rebuttal: re-derive its claim, then accept it (closed) or
+<old sha>, and ignore commits that arrived by merging the branch below; check the resolutions of
+the merges since <old sha> only. If <old sha> is not an ancestor of <sha>, review fresh and take
+the earlier findings from the comments. Mark each earlier finding fixed or still open. Replay each
+rebuttal: re-derive its claim, then accept it (closed) or
 reject it (open). List every still-open finding in full (id, file:line, evidence, fix) and each
 rejected rebuttal with your reason.
 ```
@@ -109,8 +113,8 @@ one new comment on this PR (`gh pr comment <n> --body-file <file>`); a title and
 PR. Nothing else: no force-push, merge, approve, retarget, close, branch delete, or edit of an
 existing comment.
 Leave the protected paths unchanged: <protected paths>. Lines a lower PR added that this PR's own
-change makes false are yours to correct here. A finding that needs a protected path, or any other
-change to another PR's lines, ends as unclear.
+change makes false are yours to correct here. A Critical or Important finding that needs a
+protected path, or any other change to another PR's lines, ends as unclear; a Minor one stays.
 Each Critical and Important finding ends as fixed, rebutted (with evidence a reviewer can replay)
 or unclear. Minor findings may stay, and `unclear` counts none of them. A finding a reviewer
 rejected after your rebuttal gets a fix or new evidence.

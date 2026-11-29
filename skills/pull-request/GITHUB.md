@@ -196,6 +196,9 @@ git merge-tree --write-tree <old default sha> <top sha>
 git rev-parse "origin/<default>^{tree}"
 ```
 
+When `merge-tree` exits 1, it found a conflict and the check cannot decide: report that to the
+owner.
+
 If a required check was removed, the report to the owner names each context and the restore
 command.
 
