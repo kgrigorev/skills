@@ -1,15 +1,16 @@
 ---
-name: settle-stack
-description: Use when asked to settle, babysit, or review and merge a stack of open GitHub PRs that agents built for one ticket. Skip for a single PR and for building a stack.
+name: settle
+description: Use when asked to settle, babysit, or review and merge an open GitHub PR, or a stack of open PRs, that agents built for one ticket. Skip for opening a PR and for building a stack.
 ---
 
-# Settle a stack
+# Settle a PR or a stack
 
 You coordinate; fresh subagents review and fix, each in its own worktree. Each posts one PR comment
 whose first line is a header with its run id. Read the headers, never the findings. Keep one table:
 per PR its last review, last stack review and last fix, each with head, counts and URL. After a
 restart, begin again at step 1. Only you start a merge up, retarget and merge. Without a harness
-that starts subagents in worktrees, say so and stop.
+that starts subagents in worktrees, say so and stop. A stack here is one PR or more; the steps say
+where a stack of one PR differs.
 
 **Limits.** Every subagent holds your `gh` and git rights, so the write lists in the prompts are
 rules, not barriers. A steered subagent can still push, post as you, copy a sibling's run id into a
@@ -24,17 +25,23 @@ Read `pull-request` first (`STACKS.md`, `GITHUB.md`): it owns merge-up, checks a
 
 ## 1. Stack
 
-The owner names the top PR. Walk down with `gh pr list --head <base> --state open` until a PR's
-base is the default branch. Then check each layer with `gh pr list --base <head> --state open`:
-exactly the PR above it, and none above the top. Stop and report on:
+The owner names one PR: the top of a stack, or a PR on its own. Read it with
+`gh pr view <n> --json number,state,isDraft,isCrossRepository,author,headRefName,baseRefName`. While
+a PR's base is not the default branch, find the PR below with
+`gh pr list --head <its base> --state open` and read it the same way. Then check each layer with
+`gh pr list --base <head> --state open`: exactly the PR above it, and none above the named PR. Stop
+and report on:
 
 - a PR that is not open, is a draft, comes from a fork (`isCrossRepository`) or is not yours
   (`author.login` against `gh api user -q .login`);
-- a walk that ends on another base, a second PR on one base, or a stack of one.
+- a walk that ends on another base, or a second PR on one base;
+- an open PR based on the named PR's head: the named PR settles only with the stack above it, so
+  give that PR's URL and ask whether the owner meant that stack.
 
-Check whether GitHub linked the stack (`GITHUB.md` "Merge a stack").
+For two PRs or more, check whether GitHub linked the stack (`GITHUB.md` "Merge a stack").
 
-Done when you hold the PRs bottom to top, each based on the one below.
+Done when you hold the PRs bottom to top, the bottom one based on the default branch and each other
+one on the PR below.
 
 ## 2. Loop
 
@@ -61,9 +68,9 @@ with `fixed` above 0 and the head did not move. After an `unclear` answer, finis
 stop and give the owner each comment URL. When the owner answers, add the answer to each later
 prompt as an `Owner decision:` line (`PROMPTS.md` "Shared rules") and go on with the next step.
 
-**Merge up.** After each fixer, bottom up, merge the branch below into each layer above and push
-(`STACKS.md` "Build a stack"), in your own worktree on a detached head. A conflict goes once to a
-Merger: after it stops, run `git fetch origin`, read its fix header and run the file diff as for a
+**Merge up.** A stack of one PR has no layer above: go straight on. After each fixer, bottom up,
+merge the branch below into each layer above and push (`STACKS.md` "Build a stack"), in your own
+worktree on a detached head. A conflict goes once to a Merger: after it stops, run `git fetch origin`, read its fix header and run the file diff as for a
 Fixer, and stop for the owner on a protected path or on a layer that still lacks the branch below. A
 rejected push means fetch and merge once; a second failure stops the run for the owner. A linked
 stack merges up with `gh stack checkout <PR>`, `gh stack rebase --no-trunk` and `gh stack submit`
@@ -81,15 +88,19 @@ merge nothing, and give the owner each PR's counts and comment URL.
 
 ## 3. Whole stack
 
-Start one Whole-stack reviewer. Read each PR's `Stack review` header as in Review. A PR whose stack
-review reports critical or important above 0 goes through Address (one extra pass, with the URL of
+A stack of one PR starts no Whole-stack reviewer: run `git fetch origin` and the repo's check
+command on its branch with no other suite running. That step is done when the PR is still settled
+and the check is green; otherwise merge nothing and report.
+
+For two PRs or more, start one Whole-stack reviewer. Read each PR's `Stack review` header as in
+Review. A PR whose stack review reports critical or important above 0 goes through Address (one extra pass, with the URL of
 its stack review) and Merge up. If any PR did, review each PR that needs one, except a PR whose head
 did not move and whose finding came from a stack review; add that PR's stack review URL to its
 second-review text. Then run the Whole-stack reviewer once more with the second-review text. A PR
 whose review or stack review then reports critical or important above 0 stops the run. Then run `git fetch origin` and the repo's check command on the top branch
 with no other suite running.
 
-Done when the stack is settled again, each PR's last stack review names its current head and reports
+For two PRs or more, done when the stack is settled again, each PR's last stack review names its current head and reports
 critical=0 and important=0, and the check is green; otherwise merge nothing and report.
 
 ## 4. Merge
@@ -106,7 +117,10 @@ that:
 
 A refusal stops the run with its message; `--admin` options and clearing a required check need the
 owner's word. Merge as `pull-request` says, and repeat the tree check before each layer you merge
-yourself. If a landing stops midway, report which PRs merged and which stay open.
+yourself. A stack of one PR merges by `GITHUB.md` "Merge a PR" with
+`--match-head-commit <the head its last review named>` added. If a landing stops midway, report
+which PRs merged and which stay open.
 
-Done when every PR is `MERGED` and the default branch's tree equals the tree of the top head its last
-review named (`GITHUB.md` "Merge a stack"). Report each PR's final counts and comment URL.
+Done when every PR is `MERGED` and, for two PRs or more, the default branch's tree equals the tree of
+the top head its last review named (`GITHUB.md` "Merge a stack"). Report each PR's final counts and
+comment URL.
