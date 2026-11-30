@@ -5,7 +5,7 @@ description: Manage dev tools, env vars and tasks with mise. Use in any repo wit
 
 # mise
 
-Checked against mise `2026.11.3` (2026-11-06). mise ships several releases a week. When
+Checked against mise `2026.11.15` (2026-11-29). mise ships several releases a week. When
 `mise --version` is newer and a claim here disagrees with `mise <cmd> --help` or
 `mise config explain`, the CLI wins.
 
@@ -14,31 +14,40 @@ Checked against mise `2026.11.3` (2026-11-06). mise ships several releases a wee
 1. **Orient.** Run `python3 <this-skill-dir>/scripts/mise_env_report.py [dir]`: version,
    trust, config files, tools, tasks, env, doctor problems in one pass. Done when you know
    which config file owns each tool and task you will touch.
-2. **Trust.** An untrusted config makes `mise ls`/`env`/`tasks` fail, and `mise exec`,
-   `mise run`, `mise install` and `mise watch` trust it silently, which runs the repo's hooks,
-   `_.source` scripts and tasks. In a repo the user did not author, ask before the first of
-   those commands. Inspect without trusting via `MISE_SAFE=1 mise <cmd>`. Done when the user
+2. **Trust.** Any config beyond `min_version`, plain `[tools]` and `[tasks]` needs trust
+   ([configuration.md](references/configuration.md#trust)). Untrusted, it makes
+   `mise ls`/`env`/`tasks` fail in your Bash tool, while `mise exec`, `mise run`,
+   `mise install` and `mise watch` trust it silently, which runs the repo's hooks, `_.source`
+   scripts and tasks. In a repo the user did not author, ask before the first of those
+   commands. Inspect without trusting via `MISE_SAFE=1 mise <cmd>`. Done when the user
    approved trust, or the repo is theirs.
 3. **Change.** Write config through the CLI: `mise use tool@ver` (pin + install),
    `mise set KEY=val`, `mise tasks add name -- cmd`. Hand-edit only what the CLI can't
    express. Every task you add _delegates_ (see below).
-4. **Verify.** Done when `mise doctor` exits 0, `mise tasks validate` passes, and every task
-   you added or changed is green through `mise run <task>`.
+4. **Verify.** Done when `mise doctor` exits 0, `mise tasks validate` passes, `mise lock --check`
+   passes if the repo commits a `mise.lock`, and every task you added or changed is green
+   through `mise run <task>`.
 
 ## Run tools through `mise exec` and `mise run`
 
-`mise activate` hooks the shell prompt. Your Bash tool has no prompt, so activation never
-fires there and pinned tools and `[env]` are missing. Run everything through mise instead:
+`mise activate` updates `PATH` and `[env]` from the shell prompt. Your Bash tool has no
+prompt, so they don't follow `cd`, worktrees or config edits: plain `node` or `go` is the
+start directory's version or missing, and so is `[env]`. Run everything through mise instead:
 
 ```bash
 mise run test                     # a task: tools + env loaded, missing tools installed
 mise x -- go test ./...           # one ad-hoc command (x = exec)
 mise x node@24 -- node app.js     # ad-hoc version, config untouched
-mise run lint test -o summary     # one line per passing task, full output of failures
+mise run -o summary lint ::: test # one line per passing task, full output of failures
 ```
 
-Inside a task, tools and env are already loaded: call `go`, `node`, `uv` directly. For a
-persistent `PATH` across many commands, `eval "$(mise activate bash --shims)"`.
+mise flags go before the task name; everything after it goes to the task. `:::` separates
+tasks.
+
+Inside a task, tools and env are already loaded: call `go`, `node`, `uv` directly. When the
+user wants the agent shell itself to follow the project, offer mise's Claude Code hook
+([troubleshooting.md](references/troubleshooting.md#tools-or-env-missing-in-a-script-ci-step-or-agent-shell));
+it edits their settings, so add it only on their yes.
 
 ## The boundary: mise is the front door, runners own the logic
 
@@ -71,8 +80,10 @@ without a runner. Per-ecosystem split, exceptions and anti-patterns:
 - **New releases wait 24 hours.** The default `minimum_release_age` hides versions younger
   than a day on every backend; a tool whose only release is that new reports "no versions
   found". Pin the exact version to skip the wait.
-- **Tool options are checked.** An option the backend doesn't read fails the install. Check
-  keys with `mise config explain`.
+- **Tool options are checked at install.** An option the backend doesn't read fails the
+  install on most backends. `mise config explain` does not catch it, and installed tools are
+  never rechecked. Check a new option without installing
+  ([troubleshooting.md](references/troubleshooting.md#install-fails)).
 - **Idiomatic version files are opt-in.** `.nvmrc`, `.python-version`, `go.mod`,
   `package.json` count only for tools listed in `idiomatic_version_file_enable_tools`.
   `.tool-versions` is always read.

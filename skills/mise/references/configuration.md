@@ -1,6 +1,6 @@
 # mise configuration
 
-Checked against mise `2026.11.3`. Every key with its type and default:
+Checked against mise `2026.11.15`. Every key with its type and default:
 <https://mise.jdx.dev/configuration/reference.html>. For keys in a file you have open,
 `mise config explain [KEY]`.
 
@@ -110,14 +110,22 @@ Config can run code (hooks, `_.source`, templates with `exec()`, tasks, postinst
 loads it only once trusted.
 
 - **No trust needed:** a file with no template syntax holding only `min_version`,
-  plain-version `[tools]`, and `[tasks]` without `secrets`.
+  plain-version `[tools]` (no options; no `ref:`, `rev:` or `path:` versions; no `npm:`,
+  `pypi:` or `spm:` URL off github.com, gitlab.com or bitbucket.org), and `[tasks]` without
+  `secrets`. Such a config loads untrusted, so a working `mise ls` does not prove trust.
 - **Everything else** needs trust. Untrusted, `mise ls`/`env`/`tasks`/`config` fail with
   "Config files in … are not trusted", and shell activation skips the file with a warning.
   `[settings]` from an untrusted file is ignored.
 - **Implicit trust:** `mise run`, `mise <task>`, `mise exec`, `mise install`, `mise watch`
-  and `mise tasks add` trust the active config and persist it. MCP calls, shims and
-  `--help` do not.
-- Trust covers the repo's git worktrees too. `mise trust --show` shows status;
+  trust the active config and persist it. MCP calls, shims and `--help` do not. `mise use`,
+  `mise set` and `mise tasks add` record trust for the config root after they write, but
+  first fail without a terminal on any untrusted file there that needs trust.
+- **Typed in a terminal:** any other command trusts the project too, but only when stdin,
+  stdout and stderr are all a terminal. Your Bash tool has none, so there `mise ls` fails.
+- **CI** (`CI` set): every config counts as trusted and nothing is recorded.
+- **Worktrees:** a linked worktree shares the trust of the same path in the main checkout.
+  A bare repo has no main checkout: run `mise trust --worktrees` once in any worktree to cover
+  that path in every checkout, later ones included. `mise trust --show` shows status;
   `mise untrust` revokes.
 - **Safe mode** (`MISE_SAFE=1`): mise reads config inertly. No trust needed and none granted;
   `exec()`, `_.source`, hooks and tasks are refused; project `[env]`, `_.path`, `_.file` and
@@ -139,8 +147,13 @@ Exact versions, checksums, URLs and provenance per platform. Create with `mise l
 - `mise lock --bump` advances fuzzy requests (`latest`, `24`) in the lockfile only;
   `--platform linux-x64,macos-arm64` adds platforms; `--minimum-release-age 7d` holds back
   fresh versions.
-- Lockfile format 4 (since 2026.11.1) is unreadable by older mise. Everyone sharing it needs
-  `≥ 2026.11.1`; `mise lock --upgrade` moves an older lockfile to the new format.
+- New lockfiles use format revision 5 (since 2026.11.15), which older mise can't read. An
+  existing lockfile keeps its revision until `mise lock --upgrade`, so upgrade only once
+  everyone sharing it runs `≥ 2026.11.15`, and set `min_version` to match.
+- `mise lock --check` fails, offline and without writing, when `mise.lock` is behind
+  `mise.toml` or an entry lacks a URL or checksum. Run it in CI next to `mise install --locked`.
+- `mise audit` checks the configured versions against OSV.dev and exits 1 on an advisory;
+  `mise upgrade --vulnerable` upgrades only the affected tools.
 - `npm:` tools are verified against Sigstore provenance by default, and the first install pins
   the building repository in the lockfile.
 

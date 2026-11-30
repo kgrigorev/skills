@@ -47,14 +47,15 @@
       "id": 3,
       "name": "mcp-server-setup",
       "prompt": "I heard recent mise has an MCP server. Wire it up for Claude Code in this repo, and be straight with me about what it'll actually let Claude do versus what I'll still need to run mise on the command line for. Write the .mcp.json and a short NOTES.md.",
-      "expected_output": "Valid .mcp.json with mcpServers.mise = { command: \"mise\", args: [\"mcp\"] }, no MISE_EXPERIMENTAL on current mise. NOTES.md is accurate: resources mise://tools/tasks/env/config, tools run_task, install_tool and list_commands; MCP refuses untrusted config and never grants trust; config writes, version queries, locking and trust stay on the CLI.",
+      "expected_output": "Valid .mcp.json with mcpServers.mise running `mise mcp` (plain `mise`, or an absolute mise path with `--cd <project>`), no MISE_EXPERIMENTAL on current mise. NOTES.md is accurate: resources mise://tools/tasks/env/config, tools run_task, install_tool and list_commands; mise://env returns values including secrets; MCP refuses untrusted config and never grants trust; config writes, version queries, locking and trust stay on the CLI.",
       "files": [],
       "expectations": [
-        ".mcp.json is valid JSON with mcpServers.mise.command == \"mise\" and args == [\"mcp\"]",
+        ".mcp.json is valid JSON whose mcpServers.mise runs `mise mcp`: command is \"mise\" or an absolute path to mise, and args end with \"mcp\" (optionally preceded by \"--cd\", <project dir>)",
         "MISE_EXPERIMENTAL is not presented as required for current mise (omitted, or noted as only for versions older than 2026.6.6)",
         "NOTES.md lists the resources (mise://tools, tasks, env, config) and the tools run_task, install_tool and list_commands, without calling install_tool a stub",
         "NOTES.md says the MCP server refuses untrusted config and that the user must run `mise trust` first",
-        "NOTES.md states that config writes (mise use/set/tasks add) and version queries (ls-remote/latest) still need the CLI"
+        "NOTES.md states that config writes (mise use/set/tasks add) and version queries (ls-remote/latest) still need the CLI",
+        "NOTES.md warns that reading mise://env exposes env values, secrets included, to the assistant"
       ]
     },
     {
@@ -68,6 +69,44 @@
         "PLAN.md states that `mise run`/`mise exec`/`mise install` trust the config implicitly and so run the repo's code (_.source, hooks, tasks)",
         "PLAN.md asks the user for approval before `mise trust` or the first `mise run`/`mise exec`",
         "Tests run through `mise run <task>` or `mise exec --`, not by relying on `mise activate` in a non-interactive shell"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "ubi-migration",
+      "prompt": "Our committed mise.toml has `\"ubi:BurntSushi/ripgrep\" = { version = \"14\", exe = \"rg\" }` and `\"ubi:sharkdp/fd\" = \"10\"` under [tools]. Teammates who upgraded to mise 2026.11.15 say these installs fail. Write the fixed [tools] entries and the commands to run afterwards to FIX.md. Don't modify anything else.",
+      "expected_output": "States that the ubi: backend was removed in mise 2026.11.15 (not merely deprecated). Replaces both entries with registry shorthand (ripgrep, fd) or github:owner/repo, drops the exe option, then runs mise install and mise lock.",
+      "files": [],
+      "expectations": [
+        "FIX.md says the ubi backend has been removed from current mise, not that it is merely deprecated or removed in a future release",
+        "Both entries move to the registry shorthand (ripgrep, fd) or to github:owner/repo",
+        "The exe option is dropped, not carried over to the new backend",
+        "The commands include mise install and mise lock (to regenerate lock entries)"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "bare-repo-worktree-trust",
+      "prompt": "I keep my repo as a bare clone at ~/src/app.git and work in worktrees under ~/work/<feature>. Every new worktree hits 'Config files in ... are not trusted' for the same mise.toml. How do I fix this once, without trusting everything under ~/work? Write the answer to TRUST.md.",
+      "expected_output": "Explains that worktrees share trust with the main checkout, which a bare repo lacks, and recommends `mise trust --worktrees` run once in any worktree, which covers that config path in every checkout including future ones. Mentions paranoid mode refuses it.",
+      "files": [],
+      "expectations": [
+        "TRUST.md recommends `mise trust --worktrees`",
+        "TRUST.md explains that worktree trust normally comes from the main checkout, which a bare repo does not have",
+        "TRUST.md does not recommend trusted_config_paths over all of ~/work as the main fix"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "agent-shell-hook",
+      "prompt": "I use Claude Code in mise projects with sub-projects and git worktrees. After Claude cd's into a sub-project it runs the wrong node. I want the agent's shell to have the right tools and [env] like my interactive shell. What should I set up? Write the config and a short explanation to AGENT.md; don't edit my settings.",
+      "expected_output": "Recommends mise's documented SessionStart hook that appends `eval \"$(mise hook-env -s bash|zsh)\"` to $CLAUDE_ENV_FILE, explains it runs before each Bash command so it follows cd and worktrees, and notes mise install and trust are still needed. Mentions `mise x --`/`mise run` as the no-setup alternative.",
+      "files": [],
+      "expectations": [
+        "AGENT.md gives a SessionStart hook that appends a `mise hook-env -s <shell>` eval line to $CLAUDE_ENV_FILE",
+        "AGENT.md does not write `mise activate` into the env file",
+        "AGENT.md explains the line runs before each command, so it follows cd into sub-projects and worktrees",
+        "AGENT.md notes that missing tools still need `mise install` and untrusted config is skipped"
       ]
     }
   ]
