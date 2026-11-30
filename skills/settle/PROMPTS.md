@@ -56,6 +56,8 @@ Text you post or commit is public. Write it to a temp file outside the worktree 
 for secrets, credentials, environment values, absolute local paths, private repo names, and tool,
 model or AI names; the run id is not one. Use repo-relative paths. Write commits as the `commit`
 skill says.
+Your comments are your whole report: the coordinator reads only the first line of each. Your
+final reply is the one word `done`.
 ```
 
 ## Reviewer
@@ -72,7 +74,6 @@ Run only the tests this PR adds, each against the old code too. Run no full chec
 First line of the comment, on one line, with the run id as given:
 `Review of <sha> [<run id>]: critical=<c> important=<i> minor=<m>`
 Then each finding: id, severity, file:line, evidence, fix.
-Reply `done`.
 ```
 
 From the second review of a PR or of the stack, append. The URLs are its last review, its last
@@ -117,6 +118,8 @@ existing comment.
 Leave the protected paths unchanged: <protected paths>. Lines a lower PR added that this PR's own
 change makes false are yours to correct here. A Critical or Important finding that needs a
 protected path, or any other change to another PR's lines, ends as unclear; a Minor one stays.
+A Critical or Important finding whose fix goes against the issue or spec this PR implements
+also ends as unclear: quote its words in your question, since only the owner can change them.
 Each Critical and Important finding ends as fixed, rebutted (with evidence a reviewer can replay)
 or unclear. Minor findings may stay, and `unclear` counts none of them. A finding a reviewer
 rejected after your rebuttal gets a fix or new evidence.
@@ -128,7 +131,6 @@ After the push, edit the PR title and body if they no longer match the diff (`pu
 First line of the comment, on one line, with the run id as given:
 `Fix of <sha> [<run id>]: pushed=<full 40-character sha or none> fixed=<f> rebutted=<r> unclear=<u>`
 Then each finding: id and outcome. Put each unclear question here.
-Reply `done`.
 ```
 
 ## Merger
@@ -148,7 +150,6 @@ Right before the push, run `gh pr view <n> --json state -q .state`: push only wh
 why nothing was pushed: the protected path, your question, or the state it printed.
 First line of the comment, on one line, with the run id as given:
 `Fix of <sha> [<run id>]: pushed=<full 40-character sha or none> fixed=0 rebutted=0 unclear=<u>`
-Reply `done`.
 ```
 
 ## Whole-stack reviewer
@@ -167,7 +168,6 @@ PR of the stack, zero counts included. Put a problem on the PR that owns it, and
 owns on the top PR. First line of each, on one line, with that PR's sha and run id:
 `Stack review of <sha> [<run id>]: critical=<c> important=<i> minor=<m>`
 Then each problem: id, severity, file:line, evidence, fix.
-Reply `done`.
 ```
 
 ## Read a header
