@@ -16,6 +16,7 @@
 - Commit messages and PR titles and bodies must pass `scripts/no-ai-attribution`, whose header
   lists the rules, among them a conventional subject of at most 72 characters. `.githooks` and the
   `attribution` workflow run it, and `scripts/test-attribution` tests it. Enable the hooks with
-  `git config core.hooksPath "$(git rev-parse --show-toplevel)/.githooks"`: an absolute path,
-  so worktrees of older branches still run them.
+  `git config core.hooksPath "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.githooks"`.
+  It sets the main checkout's absolute path, also when run in a worktree, so worktrees of older
+  branches still run them.
 - Coding standards: read `CODING_STANDARDS.md` before editing or reviewing repository files.

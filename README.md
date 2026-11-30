@@ -58,15 +58,16 @@ The scaffold skills share some files. Edit them in `skills/scaffold/_shared`, th
 
 Commits and PR text carry no AI attribution and use conventional commit subjects of at most 72
 characters. `scripts/no-ai-attribution` checks this in CI. To run the same check before each
-commit and push, run this once in the main checkout:
+commit and push, run this once:
 
 ```sh
-git config core.hooksPath "$(git rev-parse --show-toplevel)/.githooks"
+git config core.hooksPath "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.githooks"
 mise trust && mise install
 ```
 
-Use the absolute path. Git resolves a relative `core.hooksPath` in each worktree, and a worktree
-of a branch cut before `.githooks` existed would run no hook at all.
+The command sets the main checkout's absolute path, also when run in a worktree. Git resolves a
+relative `core.hooksPath` in each worktree, and a worktree of a branch cut before `.githooks`
+existed would run no hook at all. `--show-toplevel` would name the worktree, which may be removed.
 
 `scripts/check` runs every repo gate locally, in `.githooks/pre-push` and in CI; `tests/check` and
 `scripts/test-attribution` test them.
