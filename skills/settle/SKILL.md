@@ -149,9 +149,11 @@ review above 0 stops the run.
 origin/<default>`, run by its full path, exits 0: each commit since that head is a merge of a
 default-branch commit with no change of its own, and each file the PR changed is as that head has
 it. A catch-up needs no review, since the review saw every line the PR changes and the check below
-runs on its tree: push it as Merge up does, then run that check. Exit 1 makes it an ordinary
-merge, as above; exit 2 stops the run for the owner. A fourth catch-up in one run stops the run for
-the owner, unpushed, with the PR's counts and comment URL.
+runs on its tree: push it as Merge up does, then run that check. No reviewer reads the PR's lines
+against the default-branch lines a catch-up brings in, such as a heading the PR names that the
+default branch renamed; only that check tests them. Exit 1 makes it an ordinary merge, as above;
+exit 2 stops the run for the owner. A fourth catch-up in one run stops the run for the owner,
+unpushed, with the PR's counts and comment URL.
 
 Then run the repo's check command on the top branch with no other suite running; for two PRs or
 more, run `git fetch origin` first. For one PR, note the head the check ran on.

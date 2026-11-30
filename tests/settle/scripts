@@ -354,7 +354,7 @@ c_cross=$(catch "$cross" main)
 expect 'a criss-cross history is not' 1 "$cross has more than one merge base with main" \
   "$bin/catch-up" "$cross" "$c_cross" main
 git branch -q -f main "$m2"
-expect 'a failed mktemp is an error' 2 '' env TMPDIR="$root/no-such-dir" "$bin/catch-up" "$reviewed" "$c1" main
+expect 'catch-up: a failed mktemp is an error' 2 '' env TMPDIR="$root/no-such-dir" "$bin/catch-up" "$reviewed" "$c1" main
 git checkout -q --detach "$reviewed"
 git merge -q --no-commit "$m1" >/dev/null 2>&1
 echo extra >>pr.txt
@@ -362,6 +362,13 @@ git add pr.txt && git commit -q --no-edit
 edited=$(git rev-parse HEAD)
 expect 'a merge with a change of its own is not' 1 "$edited changes what its merge would hold" \
   "$bin/catch-up" "$reviewed" "$edited" main
+git checkout -q --detach "$reviewed"
+git merge -q --no-commit "$m1" >/dev/null 2>&1
+echo extra >>main.txt
+git add main.txt && git commit -q --no-edit
+untouched=$(git rev-parse HEAD)
+expect 'a merge that changes a file the PR did not is not' 1 "$untouched changes what its merge would hold" \
+  "$bin/catch-up" "$reviewed" "$untouched" main
 git checkout -q --detach "$c1"
 echo more >>pr.txt
 git commit -q -am more
@@ -394,10 +401,10 @@ git rm -rq --cached . && echo lone >lone.txt && git add lone.txt && git commit -
 lone=$(git rev-parse HEAD)
 expect 'a default branch with no shared history is not' 1 "$reviewed and $lone share no history" \
   "$bin/catch-up" "$reviewed" "$c1" "$lone"
-expect 'an unknown commit is an error, not a pass' 2 '' \
+expect 'catch-up: an unknown commit is an error, not a pass' 2 '' \
   "$bin/catch-up" "$reviewed" 1111111111111111111111111111111111111111 main
-expect 'a missing argument is an error' 2 '' "$bin/catch-up" "$reviewed" "$c1"
-expect 'a tree in place of a commit is refused' 2 '' "$bin/catch-up" "$reviewed" "$c1^{tree}" main
+expect 'catch-up: a missing argument is an error' 2 '' "$bin/catch-up" "$reviewed" "$c1"
+expect 'catch-up: a tree in place of a commit is refused' 2 '' "$bin/catch-up" "$reviewed" "$c1^{tree}" main
 
 # catch-up on paths a file system may refuse, built with plumbing.
 git init -q -b main "$root/odd"
@@ -424,6 +431,22 @@ odd_main=$(git commit-tree "$(tree 100644 blob "$theirs" f)" -p "$odd_base" -m m
 odd_head=$(git commit-tree "$(git merge-tree --write-tree "$odd_pr" "$odd_main")" -p "$odd_pr" -p "$odd_main" -m merge)
 expect 'a byte that is not UTF-8 hides no path' 1 f \
   env LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 "$bin/catch-up" "$odd_pr" "$odd_head" "$odd_main"
+# Byte order lists B before a; a UTF-8 locale may list a first.
+odd_base=$(git commit-tree "$(tree 100644 blob "$plain" B 100644 blob "$plain" a)" -m base)
+odd_pr=$(git commit-tree "$(tree 100644 blob "$ours" B 100644 blob "$ours" a)" -p "$odd_base" -m pr)
+odd_main=$(git commit-tree "$(tree 100644 blob "$theirs" B 100644 blob "$theirs" a)" -p "$odd_base" -m main)
+odd_head=$(git commit-tree "$(git merge-tree --write-tree "$odd_pr" "$odd_main")" -p "$odd_pr" -p "$odd_main" -m merge)
+expect 'changed paths are listed in byte order' 1 "B${nl}a" \
+  env LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 "$bin/catch-up" "$odd_pr" "$odd_head" "$odd_main"
+utf=$(printf '\303\251')
+odd_base=$(git commit-tree "$(tree 100644 blob "$plain" "$utf")" -m base)
+odd_pr=$(git commit-tree "$(tree 100644 blob "$ours" "$utf")" -p "$odd_base" -m pr)
+odd_main=$(git commit-tree "$(tree 100644 blob "$theirs" "$utf")" -p "$odd_base" -m main)
+odd_head=$(git commit-tree "$(git merge-tree --write-tree "$odd_pr" "$odd_main")" -p "$odd_pr" -p "$odd_main" -m merge)
+git config core.quotePath false
+expect 'a path is quoted though core.quotePath is false' 1 '"\303\251"' \
+  "$bin/catch-up" "$odd_pr" "$odd_head" "$odd_main"
+git config --unset core.quotePath
 
 # catch-up with a directory rename that user config lets git merge on its own.
 git init -q -b main "$root/dirs"
