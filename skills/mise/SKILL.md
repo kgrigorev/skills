@@ -14,8 +14,9 @@ Checked against mise `2026.11.15` (2026-11-29). mise ships several releases a we
 1. **Orient.** Run `python3 <this-skill-dir>/scripts/mise_env_report.py [dir]`: version,
    trust, config files, tools, tasks, env, doctor problems in one pass. Done when you know
    which config file owns each tool and task you will touch.
-2. **Trust.** A config with `[env]`, hooks, templates or tool options needs trust: untrusted,
-   it makes `mise ls`/`env`/`tasks` fail in your Bash tool, while `mise exec`, `mise run`,
+2. **Trust.** Any config beyond `min_version`, plain `[tools]` and `[tasks]` needs trust
+   ([configuration.md](references/configuration.md#trust)). Untrusted, it makes
+   `mise ls`/`env`/`tasks` fail in your Bash tool, while `mise exec`, `mise run`,
    `mise install` and `mise watch` trust it silently, which runs the repo's hooks, `_.source`
    scripts and tasks. In a repo the user did not author, ask before the first of those
    commands. Inspect without trusting via `MISE_SAFE=1 mise <cmd>`. Done when the user
@@ -80,12 +81,9 @@ without a runner. Per-ecosystem split, exceptions and anti-patterns:
   than a day on every backend; a tool whose only release is that new reports "no versions
   found". Pin the exact version to skip the wait.
 - **Tool options are checked at install.** An option the backend doesn't read fails the
-  install on `github:`, `cargo:`, `npm:`, `pypi:`, `go:` and most other backends; core tools
-  (node, python, …) and `dotnet:` only warn; `aqua:` passes it to the recipe. `mise config
-  explain` does not catch it, and installed tools are never rechecked. Without installing,
-  `mise install --dry-run` checks the missing tools and
-  `mise install --force --dry-run <tool>` an installed one. Both trust the repo, like
-  `mise install`.
+  install on most backends. `mise config explain` does not catch it, and installed tools are
+  never rechecked. Check a new option without installing
+  ([troubleshooting.md](references/troubleshooting.md#install-fails)).
 - **Idiomatic version files are opt-in.** `.nvmrc`, `.python-version`, `go.mod`,
   `package.json` count only for tools listed in `idiomatic_version_file_enable_tools`.
   `.tool-versions` is always read.

@@ -19,9 +19,11 @@ prefer the publisher's own prebuilt release:
 
 `ubi:` and `pkgx:` are removed. Replace a `"ubi:owner/repo"` entry with the registry
 shorthand when `mise registry` lists the tool, else `"github:owner/repo"` (or `gitlab:`).
-Drop `exe`; `filter_bins` limits which executables go on `PATH`, and `bin` names a
-single-file download. Then `mise install` and
-`mise lock`. Core tools (node, python, go, rust, java, ruby, bun, …) need no prefix.
+Drop `exe`. On a `github:` or `gitlab:` entry, `filter_bins` limits which executables go on
+`PATH` and `bin` names a single-file download; on `aqua:`, `symlink_bins = true` puts only
+the package's own executables on `PATH`. Then `mise install` and `mise lock`. A tool already
+named by its registry name can still have a `ubi:` backend in `mise.lock`: delete its entries
+there, then `mise install --force <tool>` and `mise lock`. Core tools (node, python, go, rust, java, ruby, bun, …) need no prefix.
 
 ## Go
 

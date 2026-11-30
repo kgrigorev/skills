@@ -17,7 +17,7 @@ mise run <task>
 eval "$(mise hook-env -s zsh)"   # once in a command: what activate does at a prompt
 ```
 
-**Claude Code, per user.** mise's tested setup (<https://mise.jdx.dev/agents.html>) is a
+**Claude Code.** mise's tested setup (<https://mise.jdx.dev/agents.html>) is a
 `SessionStart` hook in `~/.claude/settings.json` or the project's `.claude/settings.json`.
 Claude Code sources `$CLAUDE_ENV_FILE` before each Bash command, so the line follows `cd`
 and worktrees from one command to the next (`cd sub && node` still gets the parent's node):
@@ -59,13 +59,18 @@ Idiomatic files are opt-in per tool:
 
 - **"no versions found"** for a release under a day old: the default 24 h
   `minimum_release_age`. Pin the exact version, or set `minimum_release_age` lower.
-- **"option `…` is not used by the … backend"** (a warning ending "so it has no effect" on
-  core tools): remove it or move it to the right setting
-  (`node.corepack` is a setting, for example). An installed tool is not rechecked:
-  `mise install --dry-run` finds these on missing tools, `mise install --force --dry-run <tool>`
-  on an installed one, without installing.
+- **"option `…` is not used by the … backend"**: remove it or move it to the right setting
+  (`node.corepack` is a setting, for example). `github:`, `cargo:`, `npm:`, `pypi:`, `go:`
+  and most other backends fail the install; core tools (node, python, …) and `dotnet:` warn
+  "so it has no effect"; `aqua:`, `asdf:` and `vfox:` don't check it. An installed tool is
+  not rechecked: `mise install --dry-run` finds these on missing tools,
+  `mise install --force --dry-run <tool>` on an installed one, without installing. Both trust
+  the repo, like `mise install`.
 - **"the ubi backend was removed from mise"**: switch the entry to the registry shorthand or
-  `github:` ([languages.md](languages.md#choosing-a-backend)).
+  `github:` ([languages.md](languages.md#choosing-a-backend)). When the config already uses
+  the registry name, the `ubi:` comes from `mise.lock`, and `mise lock` fails on it too.
+  Delete that tool's entries there, then run `mise install --force <tool>` (the ubi build can
+  still sit in the tool's install directory) and `mise lock`.
 - **`--locked` fails on missing checksums or URLs**: run `mise lock` to fill the lockfile.
 - **"unsupported lockfile version 5"** (or 4): a newer mise wrote the lockfile, 2026.11.15+
   for 5 and 2026.11.1+ for 4. Upgrade mise (`mise self-update`, or the package manager that

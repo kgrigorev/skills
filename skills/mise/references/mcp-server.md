@@ -1,6 +1,6 @@
 # mise MCP server
 
-Checked against the mise `2026.11.15` docs and by listing a 2026.11.14 server's tools and
+Checked against the mise `2026.11.15` docs and by listing a 2026.11.15 server's tools and
 resources. Docs: <https://mise.jdx.dev/mcp.html>.
 
 `mise mcp` serves the active mise environment over stdio. Stable since 2026.6.6; older
