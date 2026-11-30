@@ -114,6 +114,11 @@ Format: `- term: meaning. Not: synonym, synonym.` The meaning limits the term. U
 - text: Written words or characters in a file, field or message. Not: wording.
 - comment: Written remark in code, on a merge request or on a TargetProcess item. Not: remark.
 - list: Items written or stored one after the other. Not: enumeration.
+- table: Data in rows and columns, in a document or in a database.
+- layout: Arrangement of the directories of a repository, or of the parts of a page.
+- path: Location of a file or a directory in a file system.
+- rule: Instruction in a document or in a check that the work must obey.
+- ticket: Item in a tracker that describes one unit of work.
 
 ## Technical verbs, approved for software work
 
