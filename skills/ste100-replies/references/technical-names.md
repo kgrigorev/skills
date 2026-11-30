@@ -112,13 +112,13 @@ Format: `- term: meaning. Not: synonym, synonym.` The meaning limits the term. U
 - runtime: Software layer that operates a program (Go runtime, JVM). Not: execution environment, run time.
 - race condition: Defect where the result depends on the timing of operations. Not: timing bug.
 - text: Written words or characters in a file, field or message. Not: wording.
-- comment: Written remark in code, on a merge request or on a TargetProcess item. Not: remark.
+- comment: Written remark in code, on a merge request or on a ticket. Not: remark.
 - list: Items written or stored one after the other. Not: enumeration.
 - table: Data in rows and columns, in a document or in a database.
 - layout: Arrangement of the directories of a repository, or of the parts of a page.
 - path: Location of a file or a directory in a file system.
 - rule: Instruction in a document or in a check that the work must obey.
-- ticket: Item in a tracker that describes one unit of work.
+- ticket: TargetProcess item that describes one unit of work. Not: issue, card.
 
 ## Technical verbs, approved for software work
 
