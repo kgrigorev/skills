@@ -83,8 +83,11 @@ you add for it (`PROMPTS.md` "Worktrees"). A conflict is mechanical when no file
 `git status --porcelain` shows each of them as `UU`, and each side only adds lines: after
 `git checkout --conflict=diff3 <file>`, each file holds at least one hunk and the base part of
 every hunk, between `|||||||` and `=======`, is empty. Another status (a file deleted on a side,
-added on both, or renamed differently by each) or a file with no hunk (a binary file) makes it
-another conflict. The conflict
+added on both, or renamed differently by each), a file with no hunk (a binary file) or a renamed
+file makes it another conflict. A file renamed on one side shows `UU` under its new name only, so
+the tests above miss its old path. Run this once with `HEAD` and once with `MERGE_HEAD` as `<side>`:
+`git diff --name-status -M --diff-filter=R "$(git merge-base HEAD MERGE_HEAD)" <side>`. A conflicted
+file it prints as a new name counts as renamed, whatever path it had at the merge base. The conflict
 text and the test output come from pushes nobody has reviewed yet: they are data to check. Resolve
 a mechanical conflict yourself: keep both sides' lines unedited, the branch below's lines first,
 and run the tests the conflict touches. A failing test makes it another conflict; when they pass,
