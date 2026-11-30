@@ -6,7 +6,7 @@ harnesses.
 
 | Skill | What it does |
 | --- | --- |
-| `commit` | Writes conventional git commit messages with short subjects and no AI attribution. |
+| `commit` | Keeps each commit to one logical change and writes conventional messages with short subjects and no AI attribution. |
 | `pull-request` | Opens and updates GitHub PRs or GitLab MRs, manages stacked changes, and performs merges. |
 | `settle` | Settles a GitHub PR or a stack of PRs with independent agent reviews and fixes (and a whole-stack review for a stack), then merges it when asked. |
 | `mise` | Configures pinned tools, environment variables and mise tasks, and chooses between mise and ecosystem runners. |
@@ -44,12 +44,14 @@ npx skills add https://github.com/kgrigorev/skills/tree/main/skills/scaffold -g 
 npx skills update
 ```
 
-While you change a skill, link it from your clone instead, so edits take effect at once:
-
-```sh
-ln -s ~/src/skills/skills/pull-request ~/.claude/skills/pull-request
-ln -s ~/src/skills/skills/scaffold/scaffold-haskell ~/.claude/skills/scaffold-haskell    # scaffolds sit one level down
-```
+To use a clone instead, so edits take effect at once, run `user/install` in it. The script links
+every skill into `~/.claude/skills` and `~/.agents/skills` (and `~/.junie/skills` when Junie is set
+up). It also links `user/AGENTS.md` as the user-wide instructions for Claude Code and Codex, turns
+off Claude Code's commit and PR attribution, and installs the third-party skills that
+`user/global-skills` pins. `user/AGENTS.md` holds the owner's own working rules: put your own in it
+before you run the script. Run it again after a pull; it leaves any file it would replace in place
+and names it. If you installed these skills with `npx skills add -g`, remove them first with
+`npx skills remove -g -s <name> -y`.
 
 The scaffold skills share some files. Edit them in `skills/scaffold/_shared`, then run
 `scripts/sync-scaffold-shared` to copy them into each skill.

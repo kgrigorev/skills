@@ -58,8 +58,12 @@ every `gh` and `glab` command.
    only for a real list of parallel items. Then reread it and delete every sentence a reviewer
    would not miss. Done when the body is about 60 to 100 words and each slot is within its
    limit.
-5. **Create.** Push the branch and open the PR with the platform file's create command, assigned
-   to you, with the body on stdin. No tool or AI attribution. Report the URL.
+5. **Create.** In a public repo, check before the first push that the commit messages, the diff
+   (test data, code comments), the title and the body use generic examples only: no ticket IDs,
+   internal repo or host names, or real version numbers. Then push the branch and open the PR
+   with the platform file's create command, assigned to you, with the body on stdin. No tool or
+   AI attribution. Done when you have reported the PR URL and, in a public repo, none of them names
+   a ticket, an internal repo or host, or a real version.
 
 ## Update a PR
 

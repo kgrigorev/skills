@@ -1,0 +1,135 @@
+#!/bin/sh
+# Tests user/install against a temporary home folder, a small copy of the repo with a linked
+# worktree, and a stand-in npx. Needs git and perl.
+# Usage: tests/user/install   (KEEP=1 keeps the temporary directory)
+# shellcheck disable=SC2016 # check() evaluates its second argument, so it stays unexpanded
+set -eu
+src=$(cd "$(dirname "$0")/../.." && pwd -P)
+root=$(mktemp -d "${TMPDIR:-/tmp}/test-user-install.XXXXXX")
+root=$(cd "$root" && pwd -P)
+trap '[ -n "${KEEP:-}" ] || rm -rf "$root"' EXIT
+trap 'exit 130' HUP INT TERM
+export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com
+export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+# The script reads these; the caller's values must not lead it to real config folders.
+unset CLAUDE_CONFIG_DIR CODEX_HOME XDG_STATE_HOME
+fails=0
+ok() { echo "ok   $1"; }
+fail() { echo "FAIL $1" >&2; fails=$((fails + 1)); }
+check() { if eval "$2"; then ok "$1"; else fail "$1"; fi; }
+
+# A repo with two skills and the user files, and a worktree of it to run the script from.
+main=$root/main
+mkdir -p "$main/user" "$main/skills/commit" "$main/skills/scaffold/scaffold-go" "$main/skills/commit/references"
+cp "$src/user/install" "$src/user/AGENTS.md" "$src/user/global-skills" "$main/user/"
+echo skill >"$main/skills/commit/SKILL.md"
+echo skill >"$main/skills/commit/references/SKILL.md"
+echo skill >"$main/skills/scaffold/scaffold-go/SKILL.md"
+git -C "$main" init -q -b main
+git -C "$main" add -A
+git -C "$main" commit -q -m init
+git -C "$main" worktree add -q --detach "$root/wt"
+pin=$(sed -n 's|.*/tree/\([0-9a-f]\{40\}\)/.*|\1|p' "$src/user/global-skills")
+# The worktree's own copy pins another commit; the script must read the main checkout's.
+sed "s/$pin/0000000000000000000000000000000000000000/" "$main/user/global-skills" >"$root/wt/user/global-skills"
+
+# The stand-in npx logs its arguments.
+mkdir "$root/bin"
+cat >"$root/bin/npx" <<'NPX'
+#!/bin/sh
+printf '%s\n' "$*" >>"$NPX_LOG"
+NPX
+chmod +x "$root/bin/npx"
+export PATH="$root/bin:$PATH" NPX_LOG="$root/npx.log"
+
+run() { HOME=$1 "$root/wt/user/install" >"$root/out" 2>&1; }
+
+# A new machine with Codex and Junie folders and settings that hold another key.
+home=$root/home1
+mkdir -p "$home/.codex" "$home/.junie" "$home/.claude"
+printf '{ "theme": "dark", "name": "caf\303\251", "han": "\\u4e2d" }\n' >"$home/.claude/settings.json"
+check 'first run exits 0' 'run "$home"'
+for dest in .claude/skills .agents/skills .junie/skills; do
+  check "$dest/commit links to the main checkout" '[ "$(readlink "$home/$dest/commit")" = "$main/skills/commit" ]'
+  check "$dest/scaffold-go links to the main checkout" '[ "$(readlink "$home/$dest/scaffold-go")" = "$main/skills/scaffold/scaffold-go" ]'
+done
+check 'a SKILL.md below a skill folder is not a skill' '[ ! -e "$home/.claude/skills/references" ]'
+check 'AGENTS.md links to user/AGENTS.md' '[ "$(readlink "$home/.agents/AGENTS.md")" = "$main/user/AGENTS.md" ]'
+check 'Codex AGENTS.md links to the shared file' '[ "$(readlink "$home/.codex/AGENTS.md")" = ../.agents/AGENTS.md ]'
+check 'CLAUDE.md imports the shared file' '[ "$(cat "$home/.claude/CLAUDE.md")" = "@~/.agents/AGENTS.md" ]'
+check 'settings keep their other keys' 'grep -q "\"theme\" : \"dark\"" "$home/.claude/settings.json"'
+check 'settings keep non-ASCII text' 'perl -MJSON::PP -e "local \$/; my \$s = decode_json(<>); exit !(\$s->{name} eq qq(caf\x{e9}) && \$s->{han} eq qq(\x{4e2d}))" "$home/.claude/settings.json"'
+check 'settings turn off attribution' 'perl -MJSON::PP -e "local \$/; my \$a = decode_json(<>)->{attribution}; exit !(\$a->{commit} eq q() && \$a->{pr} eq q() && JSON::PP::is_bool(\$a->{sessionUrl}) && !\$a->{sessionUrl})" "$home/.claude/settings.json"'
+check 'the pins come from the main checkout' 'grep -q "/tree/$pin/" "$NPX_LOG" && ! grep -q /tree/0000 "$NPX_LOG"'
+check 'npx installs the pinned skills for every agent' 'grep -q -- "-g -a claude-code -a codex -a junie -s requesting-code-review -s receiving-code-review -y" "$NPX_LOG"'
+
+# A second run with the pinned skills recorded in the lock changes nothing.
+mkdir -p "$home/.agents"
+printf '{"skills":{"requesting-code-review":{"commit":"%s"},"receiving-code-review":{"commit":"%s"}}}\n' "$pin" "$pin" >"$home/.agents/.skill-lock.json"
+: >"$NPX_LOG"
+cp "$home/.claude/settings.json" "$root/settings.before"
+check 'second run exits 0' 'run "$home"'
+check 'second run reports nothing but Done.' '[ "$(cat "$root/out")" = Done. ]'
+check 'second run leaves settings as they are' 'cmp -s "$root/settings.before" "$home/.claude/settings.json"'
+check 'second run calls no npx' '[ ! -s "$NPX_LOG" ]'
+
+# A machine with its own files: they stay, the rest is linked, and the run exits 1.
+home=$root/home2
+mkdir -p "$home/.claude/skills/commit" "$home/.agents"
+echo mine >"$home/.agents/AGENTS.md"
+echo mine >"$home/.claude/CLAUDE.md"
+check 'a run with conflicts exits 1' '! run "$home"'
+check 'it names each path it left' '[ "$(grep -c "^left as is: " "$root/out")" -eq 3 ]'
+check 'a skill folder of the user stays' '[ -d "$home/.claude/skills/commit" ] && [ ! -L "$home/.claude/skills/commit" ]'
+check 'a different AGENTS.md stays' '[ "$(cat "$home/.agents/AGENTS.md")" = mine ]'
+check 'a different CLAUDE.md stays' '[ "$(cat "$home/.claude/CLAUDE.md")" = mine ]'
+check 'the other skills are linked' '[ -L "$home/.claude/skills/scaffold-go" ] && [ -L "$home/.agents/skills/commit" ]'
+check 'no Junie or Codex folder is made' '[ ! -e "$home/.junie" ] && [ ! -e "$home/.codex" ]'
+
+# A copy of user/AGENTS.md becomes a link.
+home=$root/home3
+mkdir -p "$home/.agents"
+cp "$main/user/AGENTS.md" "$home/.agents/AGENTS.md"
+check 'a run over an equal copy exits 0' 'run "$home"'
+check 'the equal copy is now a link' '[ -L "$home/.agents/AGENTS.md" ]'
+
+mode() { perl -e 'printf "%o", (stat shift)[2] & 07777' "$1"; }
+
+# A home path with a space, private settings behind a symlink, and other config folders.
+home="$root/my home"
+mkdir -p "$home/dotfiles" "$root/cwd" "$root/claude-config" "$root/state/skills" "$root/codex-home"
+echo '{}' >"$home/dotfiles/settings.json"
+chmod 600 "$home/dotfiles/settings.json"
+ln -s "$home/dotfiles/settings.json" "$root/claude-config/settings.json"
+printf '{"skills":{"requesting-code-review":{"commit":"%s"},"receiving-code-review":{"commit":"%s"}}}\n' "$pin" "$pin" >"$root/state/skills/.skill-lock.json"
+: >"$NPX_LOG"
+check 'a run with a space in HOME exits 0' '(cd "$root/cwd" && CLAUDE_CONFIG_DIR="$root/claude-config" XDG_STATE_HOME="$root/state" CODEX_HOME="$root/codex-home" run "$home")'
+check 'CODEX_HOME gets a link to the shared file' '[ "$(readlink "$root/codex-home/AGENTS.md")" = "$home/.agents/AGENTS.md" ]'
+check 'links land in the home with a space' '[ -L "$home/.agents/skills/commit" ]'
+check 'nothing lands next to the home or in the current folder' '[ ! -e "$root/my" ] && [ -z "$(ls "$root/cwd")" ]'
+check 'skills go to CLAUDE_CONFIG_DIR' '[ -L "$root/claude-config/skills/commit" ] && [ ! -e "$home/.claude" ]'
+check 'a symlinked settings file stays a symlink' '[ -L "$root/claude-config/settings.json" ]'
+check 'its target gets the attribution' 'grep -q sessionUrl "$home/dotfiles/settings.json"'
+check 'the settings file keeps mode 600' '[ "$(mode "$home/dotfiles/settings.json")" = 600 ]'
+check 'the lock under XDG_STATE_HOME counts' '[ ! -s "$NPX_LOG" ]'
+
+# A skill the repo drops loses its links on the next run; pins with only comments are fine.
+git -C "$main" rm -q -r skills/scaffold
+printf '# none\n' >"$main/user/global-skills"
+git -C "$main" commit -q -am 'drop a skill'
+home=$root/home1
+ln -s "$root/elsewhere/tool" "$home/.claude/skills/foreign"
+check 'a run after a skill is gone exits 0' 'run "$home"'
+check 'a broken link to another place stays' '[ -L "$home/.claude/skills/foreign" ]'
+check 'its links are removed' '[ ! -e "$home/.claude/skills/scaffold-go" ] && [ ! -L "$home/.claude/skills/scaffold-go" ]'
+check 'the other links stay' '[ -L "$home/.claude/skills/commit" ]'
+
+# A copy outside git stops before it changes anything.
+mkdir -p "$root/nogit" "$root/home4"
+cp -R "$main/user" "$root/nogit/user"
+check 'a copy outside git exits non-zero' '! HOME=$root/home4 "$root/nogit/user/install" >"$root/out" 2>&1'
+check 'it leaves the home empty' '[ -z "$(ls -A "$root/home4")" ]'
+
+[ "$fails" -eq 0 ] || { echo "$fails failed" >&2; exit 1; }
+echo 'All user/install tests passed.'

@@ -19,4 +19,7 @@
   `git config core.hooksPath "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.githooks"`.
   It sets the main checkout's absolute path, also when run in a worktree, so worktrees of older
   branches still run them.
+- User setup: `user/AGENTS.md` holds the owner's user-wide instructions. `user/install` links
+  them and every skill into the home folder; `tests/user/install` tests it, and `scripts/check`
+  runs that test.
 - Coding standards: read `CODING_STANDARDS.md` before editing or reviewing repository files.
