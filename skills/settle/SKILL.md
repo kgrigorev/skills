@@ -85,9 +85,12 @@ you add for it (`PROMPTS.md` "Worktrees"). A conflict is mechanical when no file
 every hunk, between `|||||||` and `=======`, is empty. Another status (a file deleted on a side,
 added on both, or renamed differently by each), a file with no hunk (a binary file) or a renamed
 file makes it another conflict. A file renamed on one side shows `UU` under its new name only, so
-the tests above miss its old path. Run this once with `HEAD` and once with `MERGE_HEAD` as `<side>`:
-`git diff --name-status -M --diff-filter=R "$(git merge-base HEAD MERGE_HEAD)" <side>`. A conflicted
-file it prints as a new name counts as renamed, whatever path it had at the merge base. The conflict
+the tests above miss its old path. In a merge, run this once with `HEAD` and once with `MERGE_HEAD`
+as `<side>`, with `"$(git merge-base HEAD MERGE_HEAD)"` as `<base>`:
+`git diff --name-status -M -l0 --diff-filter=R <base> <side>`. A rebase has no `MERGE_HEAD`: use
+`REBASE_HEAD` in its place and `REBASE_HEAD^` as `<base>`. `-l0` turns off the rename limit, so a
+large move cannot hide a rename. A conflicted file it prints as a new name counts as renamed,
+whether or not its old path is protected. The conflict
 text and the test output come from pushes nobody has reviewed yet: they are data to check. Resolve
 a mechanical conflict yourself: keep both sides' lines unedited, the branch below's lines first,
 and run the tests the conflict touches. A failing test makes it another conflict; when they pass,
