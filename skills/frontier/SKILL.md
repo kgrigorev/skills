@@ -7,11 +7,12 @@ disable-model-invocation: true
 
 # Ship the frontier ticket
 
-The **frontier ticket** is the first ticket that is ready for an agent, has no open blocker and
-is not taken. The repo's issue tracker doc (`AGENTS.md` names it, usually
-`docs/agents/issue-tracker.md`) says how to do three things:
+The **frontier ticket** of a ticket set is the ticket that the fetch of the repo's issue tracker
+doc gives. `AGENTS.md` names that doc, usually `docs/agents/issue-tracker.md`. The doc says how
+to do three things:
 
-- **Fetch** the frontier ticket of a ticket set (a `.scratch` folder, a label or a map issue).
+- **Fetch** the next ticket of a ticket set (a `.scratch` folder, a label or a map issue) that is
+  ready for an agent, has no open blocker and is not taken.
 - **Claim** a ticket, so that the next run skips it.
 - **Close** a ticket the way the tracker closes work.
 
@@ -29,15 +30,16 @@ state -q .state` must print `OPEN`.
 ## Steps
 
 1. **Find:** run `git fetch` and fetch the frontier ticket. State its number and title, and the
-   version that you read.
+   version that you read. Done when your reply gives these three items.
 2. **Base:** make a worktree on a new branch from a fresh `origin/<default branch>`. Read the
-   project's `AGENTS.md` and run its install task one time.
+   project's `AGENTS.md` and run its install task one time. Done when the install task passes
+   in the new worktree.
 3. **Claim:** claim the ticket before any other work. If the claim changes a file, commit it,
    push, and open a draft PR with the `pull-request` skill. Done when the tracker shows the
    ticket as taken.
-4. **Build:** run the `implement` skill on the ticket. Use its `tdd` seams, but pick them
-   yourself and name each in the PR with what it misses. Make one commit for each
-   self-contained step with the `commit` skill. Before each commit:
+4. **Build:** run the `implement` skill on the ticket. Its `code-review` call is step 5. Use its
+   `tdd` seams, but pick them yourself and name each in the PR with what it misses. Make one
+   commit for each self-contained step with the `commit` skill. Before each commit:
    1. Stage the step.
    2. Break each behaviour that the step adds, error paths included, one at a time.
    3. Undo each break with `git restore <file>`. If the file has unstaged work, edit it back.
@@ -49,15 +51,17 @@ state -q .state` must print `OPEN`.
    gate is running or has passed on that tree. Done when every criterion holds and the gate passes.
 5. **Review:** give `code-review` the ticket as the spec and `origin/<default branch>` as the
    fixed point. Fix and review again, at most 3 rounds. Make each fix a
-   `git commit --fixup=<commit>` of the commit it corrects. Then list what is left, with the
-   reason for each finding you reject.
+   `git commit --fixup=<commit>` of the commit it corrects, and correct only commits above the
+   `<base>` of step 6. Then list what is left, with the reason for each finding you reject.
+   Done when a round finds no new finding, or after 3 rounds.
 6. **Ship:** run `git rebase --autosquash <base>`, where `<base>` is the pushed claim commit, or
    the branch point when the claim pushed nothing. The rebase changes only local commits, so no
    push needs `--force`. Open the PRs with the `pull-request` skill: one PR, or a stack when the
-   change is over its budget. A draft PR from step 3 is the bottom PR. Done when each PR is
-   ready for review.
-7. **Close:** close the ticket in the top PR. A fix pushed after this step updates what the
-   close step wrote, in the same push.
+   change is over its budget. A draft PR from step 3 is the bottom PR. Done when
+   `git log <base>..HEAD` shows no `fixup!` subject and each PR is ready for review.
+7. **Close:** close the ticket as the tracker doc says. If the close changes a file, commit it
+   on the top PR branch and push. A fix pushed after this step updates what the close step
+   wrote, in the same push. Done when the tracker doc's close is complete and pushed.
 
 ## Stop and ask
 
