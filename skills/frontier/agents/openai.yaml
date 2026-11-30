@@ -1,0 +1,3 @@
+interface:
+  display_name: "Frontier"
+  short_description: "Ship the next ready ticket, from claim to PRs ready for review"
