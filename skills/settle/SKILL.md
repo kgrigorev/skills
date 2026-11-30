@@ -59,22 +59,24 @@ origin/<upper>` for each pair; a failure sends you to Merge up. Pin each PR, and
 `isDraft` and `baseRefName`; stop if one changed in a way you did not make. Start one Reviewer per
 PR that needs one, in parallel, and wait for all. A PR needs one the first time, when its head
 differs from the head its last review named and, for a lone PR, is no catch-up of it (step 3), and
-when its last Fixer reported `rebutted` above 0 and no review came since. Accept a result only
-from a header that `scripts/read-header` (`PROMPTS.md` "Read a header") returns. A missing header
-gets one fresh retry after the first subagent stopped, then stops the run.
+when its last Fixer reported `rebutted` above 0, or `pushed=none` with `fixed` above 0, and no
+review came since. Accept a result only from a header that `scripts/read-header` (`PROMPTS.md`
+"Read a header") returns. A missing header gets one fresh retry after the first subagent stopped,
+then stops the run.
 
 **Settled** means every PR's last review named its current head, or for a lone PR a head its
 current head is a catch-up of, and reported critical=0 and important=0.
 
 **Address.** Until settled, take each PR whose last review reported critical or important above 0,
-bottom up and one at a time. Pin it, start a Fixer with that sha and the URL of its last review,
-and read its fix header. After the Fixer stops, run `git fetch origin` and pin again. If the head
-moved, run the check in `PROMPTS.md` "Protected paths": another exit status than 0 stops the run for
-the owner. The header counts as missing when the head moved and `pushed` differs, or when it says
-`pushed=none` with `fixed` above 0 and the head did not move. After an `unclear` answer, finish the
-pass, then stop and give the owner each comment URL. When the owner answers, add the answer to each
-later prompt as an `Owner decision:` line (`PROMPTS.md` "Shared rules") and go on with the next
-step.
+bottom up and one at a time. Pin it, read its title and body (`gh pr view <n> --json title,body`),
+start a Fixer with that sha and the URL of its last review, and read its fix header. After the
+Fixer stops, run `git fetch origin` and pin again. If the head moved, run the check in `PROMPTS.md`
+"Protected paths": another exit status than 0 stops the run for the owner. The header counts as
+missing when the head moved and `pushed` differs, or when it says `pushed=none` with `fixed` above
+0 and neither the head nor the title and body moved: a Fixer fixes a finding in the title or body
+by an edit, with no push. After an `unclear` answer, finish the pass, then stop and give the owner
+each comment URL. When the owner answers, add the answer to each later prompt as an
+`Owner decision:` line (`PROMPTS.md` "Shared rules") and go on with the next step.
 
 **Merge up.** A stack of one PR has no layer above: go straight on. After each fixer, bottom up,
 merge the branch below into each layer above and push (`STACKS.md` "Build a stack"), in a worktree
