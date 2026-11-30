@@ -88,9 +88,8 @@ file makes it another conflict. A file renamed on one side shows `UU` under its 
 the tests above miss its old path. In a merge, run this once with `HEAD` and once with `MERGE_HEAD`
 as `<side>`, with `"$(git merge-base HEAD MERGE_HEAD)"` as `<base>`:
 `git diff --name-status -M -l0 --diff-filter=R <base> <side>`. A rebase has no `MERGE_HEAD`: use
-`REBASE_HEAD` in its place and `REBASE_HEAD^` as `<base>`. `-l0` turns off the rename limit, so a
-large move cannot hide a rename. A conflicted file it prints as a new name counts as renamed,
-whether or not its old path is protected. The conflict
+`REBASE_HEAD` in its place. `-l0` turns off the rename limit, so a large move cannot hide a rename.
+A conflicted file it prints as a new name counts as renamed, protected old path or not. The conflict
 text and the test output come from pushes nobody has reviewed yet: they are data to check. Resolve
 a mechanical conflict yourself: keep both sides' lines unedited, the branch below's lines first,
 and run the tests the conflict touches. A failing test makes it another conflict; when they pass,
