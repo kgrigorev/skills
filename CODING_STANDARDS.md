@@ -2,7 +2,7 @@
 
 Rules for writing and reviewing changes in this repository. Apply every rule below whose path and artefact match the diff, and skip what `scripts/check`, `.githooks/` or `.github/workflows/` already enforce.
 
-## Agent documents (`AGENTS.md`, `CLAUDE.md`, `CODING_STANDARDS.md`, `skills/**/SKILL.md`, disclosed skill `.md` files, `skills/scaffold/_shared/AGENTS.tail.md`, `skills/scaffold/**/AGENTS.md.tmpl`)
+## Agent documents (`AGENTS.md`, `user/AGENTS.md`, `CLAUDE.md`, `CODING_STANDARDS.md`, `skills/**/SKILL.md`, disclosed skill `.md` files, `skills/scaffold/_shared/AGENTS.tail.md`, `skills/scaffold/**/AGENTS.md.tmpl`)
 
 - **Progressive disclosure**: inline what every run uses, and push platform-, stack- or mode-specific reference into disclosed files behind a context pointer.
 - **Context pointers**: in model-invoked `SKILL.md` `description` fields, `AGENTS.md` lines and links to disclosed files, front-load the trigger word, keep one trigger per distinct branch, and cut detail the target already carries. On skills only the human invokes, set `disable-model-invocation: true` and write `description` as a one-line human summary without trigger lists.
@@ -15,7 +15,7 @@ Rules for writing and reviewing changes in this repository. Apply every rule bel
 
 - **Live or upstream check**: verify every CLI subcommand, flag, exit code, JSON/`jq` path and REST or GraphQL field in docs, code blocks, scripts and workflows against `--help`, live schema or upstream source rather than memory, and note anything you could not verify. Apply the same check to every command or flag proposed in a review finding before reporting it.
 
-## Scripts and stateful git or API loops (`scripts/**`, `skills/**/scripts/**`, `skills/scaffold/**`, `.githooks/**`, `.github/workflows/**`, `tests/**`, `skills/pull-request/**`, `skills/settle/**`, `skills/archive-project/**`)
+## Scripts and stateful git or API loops (`scripts/**`, `user/install`, `skills/**/scripts/**`, `skills/scaffold/**`, `.githooks/**`, `.github/workflows/**`, `tests/**`, `skills/pull-request/**`, `skills/settle/**`, `skills/archive-project/**`)
 
 - **BSD and GNU portability**: `shellcheck -s sh` checks shell syntax, not utility flags; reject GNU- or BSD-only options on `sed` (`-i` without suffix or `-i ''`), `grep` (`-P`), `find` (`-printf`), `xargs` (`-r`), `mktemp`, `stat` or `date`, and resolve `pwd -P` on both sides when comparing paths that may cross symlinked `TMPDIR`.
 - **Three-layer trace**: trace stack procedures across at least three layers so step 2 runs after step 1 has mutated branch ancestry (`-s ours` merges, retargeted base branches or deleted refs).
@@ -25,7 +25,7 @@ Rules for writing and reviewing changes in this repository. Apply every rule bel
 
 - **Quality gates** (`skills/scaffold/**`, `scripts/check`, `scripts/no-ai-attribution`, `scripts/sync-scaffold-shared`, `.githooks/**`, `.github/workflows/**`, `mise.toml`, `mise.lock`): read and apply [`skills/scaffold/GATES.md`](skills/scaffold/GATES.md).
 - **Scaffold templates** (`skills/scaffold/**`): check template edits against that stack's `template/CODING_STANDARDS.md.tmpl` and `DESIGN.md`, and keep stack-specific text out of `skills/scaffold/_shared/**`.
-- **Tests** (`tests/**`, `scripts/**`, `skills/**/scripts/**`, `.githooks/**`): read and apply [`skills/test-design/SKILL.md`](skills/test-design/SKILL.md). New behaviour or a bug fix in executable scripts or gates comes with a test seen red first (or states why only a live check applies).
+- **Tests** (`tests/**`, `scripts/**`, `user/install`, `skills/**/scripts/**`, `.githooks/**`): read and apply [`skills/test-design/SKILL.md`](skills/test-design/SKILL.md). New behaviour or a bug fix in executable scripts or gates comes with a test seen red first (or states why only a live check applies).
 
 ## Research notes (`docs/research/**`)
 

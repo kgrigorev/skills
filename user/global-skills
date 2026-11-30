@@ -1,0 +1,3 @@
+# Third-party skills that user/install installs for every agent: a source pinned to a commit,
+# then the skill names. The `settle` skill's prompts call these two by name.
+https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7/skills requesting-code-review receiving-code-review
