@@ -1,6 +1,6 @@
 # mise tasks and the boundary with ecosystem runners
 
-Checked against mise `2026.11.3`. Docs: <https://mise.jdx.dev/tasks/>. The rule itself (mise
+Checked against mise `2026.11.15`. Docs: <https://mise.jdx.dev/tasks/>. The rule itself (mise
 is the front door, tasks _delegate_) is in [SKILL.md](../SKILL.md); this file holds how it
 plays out per ecosystem, and the task syntax.
 
@@ -52,10 +52,10 @@ run_windows = "cargo build --release --features win"
 dir = "{{ config_root }}"                # default: the project root
 env = { RUST_BACKTRACE = "1" }
 tools = { rust = "stable" }              # task-only tools, installed on demand
-depends = ["codegen"]                    # run first, in parallel with each other
+depends = ["codegen", { tag = "lint" }]  # run first, in parallel; a tag selects every tagged task
 depends_post = ["notify"]                # run after, only if this task started
 wait_for = ["lint"]                      # wait if lint is in this run; don't add it
-sources = ["src/**/*.rs", "Cargo.toml"]  # skip when outputs are newer than sources
+sources = ["src/**", "!@gitignore"]      # skip when outputs are newer; drop git-ignored files
 outputs = ["target/release/app"]         # or { auto = true }
 skip_if = "test -f .skip-build"          # exit 0 → skipped, counts as success
 lock = "test-db"                         # wait for other runs holding test-db
@@ -107,14 +107,15 @@ Run with `mise run test my_test --watch`.
 ## Running tasks
 
 ```bash
-mise run lint test build          # one DAG, parallel where deps allow (-j sets jobs)
+mise run lint ::: test ::: build  # one DAG, parallel where deps allow (-j sets jobs)
 mise run "test:*"                 # glob over a namespace
 mise run --tag ci                 # every task tagged ci
-mise run test -o summary          # a line per pass, full output of failures
-mise run ci --report-file r.json  # JSON status of every scheduled task
-mise run test --affected          # only where git changes touch the task's sources
-mise run test --at main           # run at another revision in a temp worktree
+mise run -o summary test          # a line per pass, full output of failures
+mise run --report-file r.json ci  # JSON status of every scheduled task
+mise run --affected test          # only where git changes touch the task's sources
+mise run --at main test           # run at another revision in a temp worktree
 mise run --dry-run build          # print order, run nothing
+mise run --deny-net test          # sandbox the command: --deny-write, --allow-write=PATH, …
 mise watch test --once            # wait for one change, run, exit
 mise tasks ls --json              # machine-readable list
 mise tasks deps build             # dependency tree

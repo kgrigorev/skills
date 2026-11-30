@@ -1,6 +1,6 @@
 # mise recipes per language
 
-Checked against mise `2026.11.3`. Docs: `mise.jdx.dev/lang/<language>.html`,
+Checked against mise `2026.11.15`. Docs: `mise.jdx.dev/lang/<language>.html`,
 `mise.jdx.dev/dev-tools/backends/`. Who owns what per ecosystem:
 [tasks-and-boundary.md](tasks-and-boundary.md).
 
@@ -17,8 +17,11 @@ prefer the publisher's own prebuilt release:
    `dotnet:`, `spm:`, `conda:` (these need the runtime, or compile)
 4. plugins last: `vfox:`, then `asdf:` (legacy, never on Windows)
 
-`ubi:` is deprecated and removed in 2027.1.0; migrate to `github:`. The `pkgx:` backend is
-gone. Core tools (node, python, go, rust, java, ruby, bun, …) need no prefix.
+`ubi:` and `pkgx:` are removed. Replace a `"ubi:owner/repo"` entry with the registry
+shorthand when `mise registry` lists the tool, else `"github:owner/repo"` (or `gitlab:`).
+Drop `exe`; `filter_bins` limits which executables go on `PATH`, and `bin` names a
+single-file download. Then `mise install` and
+`mise lock`. Core tools (node, python, go, rust, java, ruby, bun, …) need no prefix.
 
 ## Go
 
@@ -115,7 +118,8 @@ run = "uv run ruff check ."
 ```
 
 - `python.uv_venv_auto` takes `false`, `"source"`, or `"create|source"`. `true` is
-  deprecated.
+  deprecated. It activates only once the directory holding `uv.lock` is trusted (a parent's
+  trust does not count), and never in safe mode.
 - Without uv: `[env] _.python.venv = { path = ".venv", create = true }`.
 - `mise sync python --uv` links mise's Pythons into uv, so uv finds them without
   downloading its own.
