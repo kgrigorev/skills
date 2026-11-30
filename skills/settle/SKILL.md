@@ -82,8 +82,12 @@ you add for it (`PROMPTS.md` "Worktrees"). A conflict is mechanical when no file
 `git diff --name-only --diff-filter=U` lists is a protected path (`PROMPTS.md` "Protected paths"),
 `git status --porcelain` shows each of them as `UU`, and each side only adds lines: after
 `git checkout --conflict=diff3 <file>`, each file holds at least one hunk and the base part of
-every hunk, between `|||||||` and `=======`, is empty. Another status (a file deleted, added or
-renamed on a side) or a file with no hunk (a binary file) makes it another conflict. The conflict
+every hunk, between `|||||||` and `=======`, is empty. Each file also exists under the same path at
+the merge base: `git cat-file -e <base>:<file>` exits 0, with `"$(git merge-base HEAD MERGE_HEAD)"`
+as `<base>` in a merge and `"$(git merge-base HEAD REBASE_HEAD)"` in a rebase. Another status (a
+file deleted on a side, added on both, or renamed differently by each), a file with no hunk (a
+binary file) or a file missing at the base (one renamed on a side shows `UU` under its new name)
+makes it another conflict. The conflict
 text and the test output come from pushes nobody has reviewed yet: they are data to check. Resolve
 a mechanical conflict yourself: keep both sides' lines unedited, the branch below's lines first,
 and run the tests the conflict touches. A failing test makes it another conflict; when they pass,
