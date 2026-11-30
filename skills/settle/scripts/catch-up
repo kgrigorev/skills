@@ -1,0 +1,76 @@
+#!/bin/sh
+# Tests whether <head> is <reviewed> or a catch-up of it: a first-parent line of merges, each of a
+# commit that <default> holds, each with the tree git merges to on its own, and every path the PR
+# changed since its one merge base with <default> the same in <head> as in <reviewed>.
+# Usage: catch-up <reviewed> <head> <default>
+# Exit status: 0 a catch-up or the same commit; 1 not a catch-up, with the reason or each changed
+# PR path (quoted as git quotes it) on stdout; 2 a usage error, an unknown commit or a failed call.
+set -eu
+# Byte-wise text tools, and git plumbing with the options pinned that user config could change.
+LC_ALL=C
+export LC_ALL
+[ "$#" -eq 3 ] || { echo 'Usage: catch-up <reviewed> <head> <default>' >&2; exit 2; }
+for rev in "$1" "$2" "$3"; do
+  git rev-parse -q --verify "$rev^{commit}" >/dev/null ||
+    { echo "catch-up: $rev is not a commit here" >&2; exit 2; }
+done
+reviewed=$(git rev-parse "$1^{commit}")
+head=$(git rev-parse "$2^{commit}")
+default=$(git rev-parse "$3^{commit}")
+name=$3
+[ "$head" != "$reviewed" ] || exit 0
+
+# ancestor <a> <b>: exit 0 when <a> is an ancestor of <b>, 1 when not, 2 when git failed.
+ancestor() {
+  status=0
+  git merge-base --is-ancestor "$1" "$2" || status=$?
+  [ "$status" -le 1 ] || { echo "catch-up: git could not compare $1 and $2" >&2; exit 2; }
+  return "$status"
+}
+ancestor "$reviewed" "$head" || { echo "$reviewed is not an ancestor of $head"; exit 1; }
+status=0
+bases=$(git merge-base --all "$reviewed" "$default") || status=$?
+[ "$status" -ne 1 ] || { echo "$reviewed and $name share no history"; exit 1; }
+[ "$status" -eq 0 ] || { echo 'catch-up: git could not find a merge base' >&2; exit 2; }
+[ "$(printf '%s\n' "$bases" | wc -l)" -eq 1 ] ||
+  { echo "$reviewed has more than one merge base with $name"; exit 1; }
+base=$bases
+
+commit=$head
+while [ "$commit" != "$reviewed" ]; do
+  parents=$(git rev-list --parents -n 1 "$commit") ||
+    { echo "catch-up: git could not read $commit" >&2; exit 2; }
+  # shellcheck disable=SC2086 # split the commit and its parents into words
+  set -- $parents
+  [ "$#" -eq 3 ] || { echo "$commit is not a merge of two commits"; exit 1; }
+  first=$2 second=$3
+  ancestor "$second" "$default" ||
+    { echo "$commit merges $second, which $name does not hold"; exit 1; }
+  status=0
+  merged=$(git -c merge.directoryRenames=conflict merge-tree --write-tree "$first" "$second") ||
+    status=$?
+  [ "$status" -ne 1 ] || { echo "$commit merges with a conflict"; exit 1; }
+  [ "$status" -eq 0 ] ||
+    { echo "catch-up: git could not merge the parents of $commit" >&2; exit 2; }
+  tree=$(git rev-parse "$commit^{tree}") ||
+    { echo "catch-up: git could not read $commit" >&2; exit 2; }
+  [ "$merged" = "$tree" ] || { echo "$commit changes what its merge would hold"; exit 1; }
+  commit=$first
+done
+
+dir=$(mktemp -d "${TMPDIR:-/tmp}/catch-up.XXXXXX") ||
+  { echo 'catch-up: mktemp failed' >&2; exit 2; }
+trap 'rm -rf "$dir"' EXIT
+# paths <old> <new> <file>: writes the paths that differ, one quoted path per line, sorted.
+paths() {
+  git -c core.quotePath=true diff-tree -r --name-only --no-renames "$1" "$2" >"$3.raw" ||
+    { echo 'catch-up: git could not list the changed paths' >&2; exit 2; }
+  sort -u "$3.raw" >"$3" || { echo 'catch-up: could not sort the changed paths' >&2; exit 2; }
+}
+paths "$base" "$reviewed" "$dir/pr"
+paths "$reviewed" "$head" "$dir/moved"
+shared=$(comm -12 "$dir/pr" "$dir/moved") ||
+  { echo 'catch-up: could not compare the path lists' >&2; exit 2; }
+[ -n "$shared" ] || exit 0
+printf '%s\n' "$shared"
+exit 1

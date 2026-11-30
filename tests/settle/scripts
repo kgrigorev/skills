@@ -1,11 +1,11 @@
 #!/bin/sh
-# Tests skills/settle/scripts/{read-header,pin,protected-paths} against a stand-in gh and real git
+# Tests skills/settle/scripts/{read-header,pin,protected-paths,catch-up} against a stand-in gh and real git
 # repositories. Needs git and jq.
 # Usage: tests/settle/scripts   (KEEP=1 keeps the temporary directory)
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 bin=$here/../../skills/settle/scripts
-for script in read-header pin protected-paths; do
+for script in read-header pin protected-paths catch-up; do
   [ -x "$bin/$script" ] || { echo "missing script: $bin/$script" >&2; exit 1; }
 done
 for tool in git jq; do command -v "$tool" >/dev/null || { echo "missing required tool: $tool" >&2; exit 1; }; done
@@ -58,7 +58,7 @@ expect() {
   out=$("$@" 2>"$root/stderr") || status=$?
   said=yes
   if [ "$want_status" != 0 ] && [ -z "$want_out" ]; then
-    grep -qE '^(read-header|pin|protected-paths): |^Usage: ' "$root/stderr" || said=no
+    grep -qE '^(read-header|pin|protected-paths|catch-up): |^Usage: ' "$root/stderr" || said=no
   fi
   if [ "$status" = "$want_status" ] && [ "$out" = "$want_out" ] && [ "$said" = yes ]; then
     echo "ok   $name"
@@ -283,6 +283,190 @@ expect 'a tree in place of a commit is refused' 2 '' "$bin/protected-paths" "$ba
 tip=$(change scripts/check)
 rm -f "$(git rev-parse --git-dir)/objects/$(git rev-parse "$tip^{tree}" | sed 's|^..|&/|')"
 expect 'a commit git cannot read is an error, not a pass' 2 '' "$bin/protected-paths" "$base" "$tip"
+
+# catch-up: a PR branch off a default branch, then merges of the default branch into it.
+git init -q -b main "$root/catch"
+cd "$root/catch"
+echo pr >pr.txt
+echo main >main.txt
+seq 1 10 >shared.txt
+git add . && git commit -q -m base
+cbase=$(git rev-parse HEAD)
+git checkout -q -b pr
+echo pr2 >pr.txt
+sed 's/^1$/one/' shared.txt >shared.new && mv shared.new shared.txt
+git commit -q -am pr
+reviewed=$(git rev-parse HEAD)
+# on_main <file> <text>: commits <text> as <file> on main and prints the commit.
+on_main() {
+  git checkout -q main
+  echo "$2" >"$1"
+  git add "$1" && git commit -q -m "main $1"
+  git rev-parse HEAD
+}
+# catch <head> <main commit>: merges the main commit into <head> and prints the merge.
+catch() {
+  git checkout -q --detach "$1"
+  git merge -q --no-edit "$2" >/dev/null
+  git rev-parse HEAD
+}
+m1=$(on_main main.txt main2)
+c1=$(catch "$reviewed" "$m1")
+expect 'the reviewed head itself is a catch-up' 0 '' "$bin/catch-up" "$reviewed" "$reviewed" main
+expect 'a clean merge of untouched files is a catch-up' 0 '' "$bin/catch-up" "$reviewed" "$c1" main
+m2=$(on_main other.txt other)
+c2=$(catch "$c1" "$m2")
+expect 'two clean merges in a row are a catch-up' 0 '' "$bin/catch-up" "$reviewed" "$c2" main
+git checkout -q main
+sed 's/^10$/ten/' shared.txt >shared.new && mv shared.new shared.txt
+git commit -q -am 'main shared'
+c3=$(catch "$c2" main)
+expect 'a clean merge into a file the PR changed is not' 1 shared.txt "$bin/catch-up" "$reviewed" "$c3" main
+git config diff.relative true
+mkdir -p sub
+cd sub
+expect 'diff.relative in a subdirectory changes nothing' 1 shared.txt "$bin/catch-up" "$reviewed" "$c3" main
+cd ..
+git config --unset diff.relative
+git branch -q -f main "$m2"
+expect 'a catch-up of a head that holds a main merge is one' 0 '' "$bin/catch-up" "$c1" "$c2" main
+octopus=$(git commit-tree "$c2^{tree}" -p "$reviewed" -p "$m1" -p "$m2" -m octopus)
+expect 'an octopus merge is not' 1 "$octopus is not a merge of two commits" \
+  "$bin/catch-up" "$reviewed" "$octopus" main
+git checkout -q -b renamed "$cbase"
+git mv main.txt moved.txt && git commit -q -m rename
+renamed=$(git rev-parse HEAD)
+c_renamed=$(catch "$renamed" "$m2")
+expect 'main edits a file the PR renamed' 1 moved.txt "$bin/catch-up" "$renamed" "$c_renamed" main
+git checkout -q main
+git mv pr.txt pr-moved.txt && git commit -q -m 'main rename'
+c_moved=$(catch "$reviewed" main)
+expect 'main renames a file the PR changed' 1 pr.txt "$bin/catch-up" "$reviewed" "$c_moved" main
+git branch -q -f main "$m2"
+git checkout -q -b cside "$cbase"
+echo s >s.txt
+git add s.txt && git commit -q -m side
+cside=$(git rev-parse HEAD)
+cross=$(catch "$c1" "$cside")
+main_side=$(catch "$m2" "$cside")
+git branch -q -f main "$main_side"
+c_cross=$(catch "$cross" main)
+expect 'a criss-cross history is not' 1 "$cross has more than one merge base with main" \
+  "$bin/catch-up" "$cross" "$c_cross" main
+git branch -q -f main "$m2"
+expect 'catch-up: a failed mktemp is an error' 2 '' env TMPDIR="$root/no-such-dir" "$bin/catch-up" "$reviewed" "$c1" main
+git checkout -q --detach "$reviewed"
+git merge -q --no-commit "$m1" >/dev/null 2>&1
+echo extra >>pr.txt
+git add pr.txt && git commit -q --no-edit
+edited=$(git rev-parse HEAD)
+expect 'a merge with a change of its own is not' 1 "$edited changes what its merge would hold" \
+  "$bin/catch-up" "$reviewed" "$edited" main
+git checkout -q --detach "$reviewed"
+git merge -q --no-commit "$m1" >/dev/null 2>&1
+echo extra >>main.txt
+git add main.txt && git commit -q --no-edit
+untouched=$(git rev-parse HEAD)
+expect 'a merge that changes a file the PR did not is not' 1 "$untouched changes what its merge would hold" \
+  "$bin/catch-up" "$reviewed" "$untouched" main
+git checkout -q --detach "$c1"
+echo more >>pr.txt
+git commit -q -am more
+plain=$(git rev-parse HEAD)
+expect 'a plain commit after a merge is not' 1 "$plain is not a merge of two commits" \
+  "$bin/catch-up" "$reviewed" "$plain" main
+git checkout -q -b side "$m1"
+echo side >side.txt
+git add side.txt && git commit -q -m side
+side=$(git rev-parse HEAD)
+c_side=$(catch "$reviewed" "$side")
+expect 'a merge of a commit main lacks is not' 1 "$c_side merges $side, which main does not hold" \
+  "$bin/catch-up" "$reviewed" "$c_side" main
+reversed=$(catch "$m1" "$reviewed")
+expect 'main merged with the PR as second parent is not' 1 \
+  "$reversed merges $reviewed, which main does not hold" "$bin/catch-up" "$reviewed" "$reversed" main
+expect 'a head that lacks the reviewed head is not' 1 "$reviewed is not an ancestor of $m1" \
+  "$bin/catch-up" "$reviewed" "$m1" main
+m3=$(on_main pr.txt main3)
+git checkout -q --detach "$reviewed"
+git merge -q --no-edit "$m3" >/dev/null 2>&1 || true
+echo resolved >pr.txt
+git add pr.txt && git commit -q --no-edit
+resolved=$(git rev-parse HEAD)
+expect 'a merge resolved by hand is not' 1 "$resolved merges with a conflict" \
+  "$bin/catch-up" "$reviewed" "$resolved" main
+git branch -q -f main "$m2"
+git checkout -q --orphan lone
+git rm -rq --cached . && echo lone >lone.txt && git add lone.txt && git commit -q -m lone
+lone=$(git rev-parse HEAD)
+expect 'a default branch with no shared history is not' 1 "$reviewed and $lone share no history" \
+  "$bin/catch-up" "$reviewed" "$c1" "$lone"
+expect 'catch-up: an unknown commit is an error, not a pass' 2 '' \
+  "$bin/catch-up" "$reviewed" 1111111111111111111111111111111111111111 main
+expect 'catch-up: a missing argument is an error' 2 '' "$bin/catch-up" "$reviewed" "$c1"
+expect 'catch-up: a tree in place of a commit is refused' 2 '' "$bin/catch-up" "$reviewed" "$c1^{tree}" main
+
+# catch-up on paths a file system may refuse, built with plumbing.
+git init -q -b main "$root/odd"
+cd "$root/odd"
+blob() { git hash-object -w --stdin; }
+# tree <mode> <type> <object> <name> ...: writes a tree of the given entries and prints it.
+tree() {
+  while [ "$#" -gt 0 ]; do printf '%s %s %s\t%s\0' "$1" "$2" "$3" "$4"; shift 4; done | git mktree -z
+}
+plain=$(seq 1 20 | blob)
+ours=$(seq 1 20 | sed 's/^2$/PR/' | blob)
+theirs=$(seq 1 20 | sed 's/^19$/MAIN/' | blob)
+nl=$(printf '\nx')
+nl=${nl%x}
+odd_base=$(git commit-tree "$(tree 100644 blob "$plain" "$nl")" -m base)
+odd_pr=$(git commit-tree "$(tree 100644 blob "$ours" "$nl")" -p "$odd_base" -m pr)
+odd_main=$(git commit-tree "$(tree 100644 blob "$theirs" "$nl")" -p "$odd_base" -m main)
+odd_head=$(git commit-tree "$(git merge-tree --write-tree "$odd_pr" "$odd_main")" -p "$odd_pr" -p "$odd_main" -m merge)
+expect 'a file named by a newline is compared' 1 '"\n"' "$bin/catch-up" "$odd_pr" "$odd_head" "$odd_main"
+sub=$(tree 100644 blob "$plain" "$(printf '\377x')")
+odd_base=$(git commit-tree "$(tree 100644 blob "$plain" f)" -m base)
+odd_pr=$(git commit-tree "$(tree 100644 blob "$ours" f 040000 tree "$sub" a)" -p "$odd_base" -m pr)
+odd_main=$(git commit-tree "$(tree 100644 blob "$theirs" f)" -p "$odd_base" -m main)
+odd_head=$(git commit-tree "$(git merge-tree --write-tree "$odd_pr" "$odd_main")" -p "$odd_pr" -p "$odd_main" -m merge)
+expect 'a byte that is not UTF-8 hides no path' 1 f \
+  env LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 "$bin/catch-up" "$odd_pr" "$odd_head" "$odd_main"
+# Byte order lists B before a; a UTF-8 locale may list a first.
+odd_base=$(git commit-tree "$(tree 100644 blob "$plain" B 100644 blob "$plain" a)" -m base)
+odd_pr=$(git commit-tree "$(tree 100644 blob "$ours" B 100644 blob "$ours" a)" -p "$odd_base" -m pr)
+odd_main=$(git commit-tree "$(tree 100644 blob "$theirs" B 100644 blob "$theirs" a)" -p "$odd_base" -m main)
+odd_head=$(git commit-tree "$(git merge-tree --write-tree "$odd_pr" "$odd_main")" -p "$odd_pr" -p "$odd_main" -m merge)
+expect 'changed paths are listed in byte order' 1 "B${nl}a" \
+  env LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 "$bin/catch-up" "$odd_pr" "$odd_head" "$odd_main"
+utf=$(printf '\303\251')
+odd_base=$(git commit-tree "$(tree 100644 blob "$plain" "$utf")" -m base)
+odd_pr=$(git commit-tree "$(tree 100644 blob "$ours" "$utf")" -p "$odd_base" -m pr)
+odd_main=$(git commit-tree "$(tree 100644 blob "$theirs" "$utf")" -p "$odd_base" -m main)
+odd_head=$(git commit-tree "$(git merge-tree --write-tree "$odd_pr" "$odd_main")" -p "$odd_pr" -p "$odd_main" -m merge)
+git config core.quotePath false
+expect 'a path is quoted though core.quotePath is false' 1 '"\303\251"' \
+  "$bin/catch-up" "$odd_pr" "$odd_head" "$odd_main"
+git config --unset core.quotePath
+
+# catch-up with a directory rename that user config lets git merge on its own.
+git init -q -b main "$root/dirs"
+cd "$root/dirs"
+mkdir old
+echo a >old/a
+echo b >old/b
+git add . && git commit -q -m base
+git checkout -q -b pr
+echo x >old/x
+git add old/x && git commit -q -m pr
+dirs_pr=$(git rev-parse HEAD)
+git checkout -q main
+git mv old new && git commit -q -m 'main rename'
+git config merge.directoryRenames true
+dirs_head=$(catch "$dirs_pr" main)
+expect 'a merge that moves a PR file by directory rename is not' 1 "$dirs_head merges with a conflict" \
+  "$bin/catch-up" "$dirs_pr" "$dirs_head" main
+rm -f "$(git rev-parse --git-dir)/objects/$(git rev-parse "main^{tree}" | sed 's|^..|&/|')"
+expect 'a tree git cannot read is an error, not a pass' 2 '' "$bin/catch-up" "$dirs_pr" "$dirs_head" main
 
 [ "$failed" -eq 0 ] || { printf '\nSome settle script tests failed.\n'; exit 1; }
 printf '\nAll settle script tests passed.\n'
