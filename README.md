@@ -8,6 +8,7 @@ harnesses.
 | --- | --- |
 | `commit` | Keeps each commit to one logical change and writes conventional messages with short subjects and no AI attribution. |
 | `pull-request` | Opens and updates GitHub PRs or GitLab MRs, manages stacked changes, and performs merges. |
+| `frontier` | Ships the next ready ticket from the repo's issue tracker: claim, build with `implement`, review, open the PRs, close. |
 | `settle` | Settles a GitHub PR or a stack of PRs with independent agent reviews and fixes (and a whole-stack review for a stack), then merges it when asked. |
 | `mise` | Configures pinned tools, environment variables and mise tasks, and chooses between mise and ecosystem runners. |
 | `type-design` | Makes illegal states unrepresentable and validates external input at boundaries. |
