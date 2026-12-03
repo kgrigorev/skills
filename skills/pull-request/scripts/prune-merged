@@ -1,0 +1,256 @@
+#!/bin/sh
+# Removes local branches and worktrees whose work is merged.
+# Usage: prune-merged [--apply] [<branch>...]
+#   --apply  remove what the run marks "remove"; without it the run changes nothing
+# Run it from any folder of a repo. It works from the main checkout (the first entry of
+# `git worktree list`). Without a branch it examines each local branch except the default branch
+# and the branch of the main checkout, and each linked worktree. A branch with a worktree is one
+# item. A detached worktree is one item named by its path. Each item gets one line:
+# "remove <item> <proof>" or "keep <item> <reason>", and with --apply "removed" for each removal.
+#
+# The default branch comes from `git remote set-head origin --auto`. A repo with no origin remote
+# takes the branch of the main checkout and skips each gh call. An item is removed when none of
+# these keeps it, checked in this order:
+#   - an open PR has the branch as its head or as its base;
+#   - no proof that the work is merged: the PR the current gh user merged into the default branch
+#     holds the tip, or the tip is on origin/<default>, or merging the tip into origin/<default>
+#     adds nothing (`git merge-tree`), or (detached worktree) a branch that stays holds the tip;
+#   - the branch is on the remote and no merged PR of the current gh user holds the tip;
+#   - the worktree is locked, missing, has uncommitted changes, has ignored files that are not
+#     build output (see is_build_output), or a process uses it (lsof);
+#   - the branch is the main checkout's and that checkout has uncommitted changes.
+# With --apply it switches the main checkout to the default branch when it holds a removed
+# branch, runs `git worktree remove` (never --force), then `git branch -D`. After a merged PR it
+# also deletes the remote branch.
+set -eu
+set -f
+
+usage() { sed -n '3p' "$0" >&2; exit 2; }
+apply='' args=''
+for arg in "$@"; do
+  case $arg in
+  --apply) apply=1 ;;
+  -*) usage ;;
+  *) args="$args $arg" ;;
+  esac
+done
+
+work=$(mktemp -d "${TMPDIR:-/tmp}/prune-merged.XXXXXX")
+stopped=''
+on_exit() {
+  code=$?
+  rm -rf "$work"
+  if [ "$code" -ne 0 ]; then
+    [ -n "$stopped" ] || echo 'STOP: a git or gh command failed; see its message above.' >&2
+    trap - EXIT
+    exit 1
+  fi
+}
+trap on_exit EXIT
+trap 'exit 130' HUP INT TERM
+
+die() { stopped=1; echo "STOP: $*" >&2; exit 1; }
+tab=$(printf '\t')
+nl='
+'
+
+# Linked worktrees, one line each: <head> <branch or -> <locked, prunable or -> <path>
+git worktree list --porcelain >"$work/porcelain" || die 'this is not a git repo.'
+awk 'BEGIN { RS = ""; FS = "\n" }
+  { p = ""; h = "-"; b = "-"; f = "-"
+    for (i = 1; i <= NF; i++) {
+      if ($i ~ /^worktree /) p = substr($i, 10)
+      else if ($i ~ /^HEAD /) h = substr($i, 6)
+      else if ($i ~ /^branch refs\/heads\//) b = substr($i, 19)
+      else if ($i ~ /^locked/) f = "locked"
+      else if ($i ~ /^prunable/ && f == "-") f = "prunable"
+    }
+    print h "\t" b "\t" f "\t" p }' "$work/porcelain" >"$work/all-worktrees"
+IFS=$tab read -r _ main_branch _ main <"$work/all-worktrees"
+sed 1d "$work/all-worktrees" >"$work/worktrees"
+[ -n "$main" ] || die 'cannot find the main checkout.'
+[ "$main_branch" != - ] || main_branch=''
+cd "$main"
+
+origin=''
+if git remote get-url origin >/dev/null 2>&1; then
+  origin=1
+  git remote set-head origin --auto >/dev/null 2>&1 || true
+  git fetch -q --prune origin || die 'git fetch --prune origin failed.'
+  default=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null) ||
+    die 'cannot find the default branch: origin/HEAD is not set.'
+  default=${default#origin/}
+  base_ref=origin/$default
+  git rev-parse -q --verify "$base_ref^{commit}" >/dev/null || die "$base_ref does not exist."
+  me=$(gh api user --jq .login) || die 'gh failed: api user'
+  [ -n "$me" ] || die 'gh gives no login.'
+else
+  [ -n "$main_branch" ] || die 'the main checkout has no branch, and the repo has no origin remote.'
+  default=$main_branch
+  base_ref=$default
+fi
+
+gh_list() { gh pr list "$@" --limit 100; }
+
+# Sets $pr and $pr_oid (its head commit) when a PR of the current gh user, merged into the default branch, holds <tip>.
+# Sets $pr_note to the reason for the last PR that did not.
+merged_pr() { # <branch> <tip>
+  pr='' pr_oid='' pr_note=''
+  mp_rows=$(gh_list --state merged --head "$1" --json number,mergedBy,baseRefName,headRefOid \
+    --jq '.[] | [.number, (.mergedBy.login // "-"), .baseRefName, .headRefOid] | @tsv') ||
+    die 'gh failed: pr list --state merged'
+  while IFS=$tab read -r mp_n mp_by mp_base mp_oid; do
+    [ -n "$mp_n" ] || continue
+    if [ "$mp_by" != "$me" ]; then pr_note="PR #$mp_n was merged by $mp_by"; continue; fi
+    if [ "$mp_base" != "$default" ]; then pr_note="PR #$mp_n was merged into $mp_base"; continue; fi
+    if git cat-file -e "$mp_oid^{commit}" 2>/dev/null && git merge-base --is-ancestor "$2" "$mp_oid"; then
+      pr=$mp_n pr_oid=$mp_oid
+      return 0
+    fi
+    pr_note="its tip is not in the head of PR #$mp_n"
+  done <<EOT
+$mp_rows
+EOT
+  return 1
+}
+
+adds_nothing() { # <tip>: merging it into the default branch changes no file
+  an_out=$(git merge-tree --write-tree "$base_ref" "$1" 2>/dev/null) || return 1
+  [ "${an_out%%"$nl"*}" = "$(git rev-parse "$base_ref^{tree}")" ]
+}
+
+is_build_output() { # <ignored path>: a component of it is a known build output folder or file
+  ib_ifs=$IFS
+  IFS=/
+  for ib_part in $1; do
+    case $ib_part in
+    node_modules | dist | build | target | .venv | venv | __pycache__ | coverage | .cache | .pytest_cache | \
+      .mypy_cache | .ruff_cache | .turbo | .next | .gradle | .terraform | .DS_Store)
+      IFS=$ib_ifs
+      return 0
+      ;;
+    esac
+  done
+  IFS=$ib_ifs
+  return 1
+}
+
+removed=$nl # the branches marked "remove", each between newlines
+
+# Sets $verdict (keep or remove), $p2 (the PR head commit when a merged PR is the proof, else 0) and $text.
+judge() { # <branch or -> <tip> <worktree path or -> <worktree flag>
+  jb=$1 jtip=$2 jwt=$3 jflag=$4
+  verdict=keep p2=0 text=''
+  if [ "$jb" != - ] && [ -n "$origin" ]; then
+    jopen=$(gh_list --state open --head "$jb" --json number --jq '.[].number') || die 'gh failed: pr list --state open'
+    [ -z "$jopen" ] || { text="open PR #${jopen%%"$nl"*} has it as head"; return 0; }
+    jopen=$(gh_list --state open --base "$jb" --json number --jq '.[].number') || die 'gh failed: pr list --state open'
+    [ -z "$jopen" ] || { text="open PR #${jopen%%"$nl"*} is based on it"; return 0; }
+  fi
+  proof='' pr='' pr_oid='' pr_note=''
+  if [ "$jb" != - ] && [ -n "$origin" ] && merged_pr "$jb" "$jtip"; then
+    p2=$pr_oid proof="merged in PR #$pr"
+  elif git merge-base --is-ancestor "$jtip" "$base_ref"; then
+    proof="tip is on $base_ref"
+  elif adds_nothing "$jtip"; then
+    proof="merging it into $base_ref adds nothing"
+  elif [ "$jb" = - ]; then
+    for jr in $(git for-each-ref --format='%(refname:short)' --contains "$jtip" refs/heads); do
+      case $removed in *"$nl$jr$nl"*) ;; *) proof="tip is on branch $jr, which stays"; break ;; esac
+    done
+  fi
+  if [ -z "$proof" ]; then
+    text="no proof of merge${pr_note:+: $pr_note}"
+    return 0
+  fi
+  if [ "$jb" != - ] && [ -n "$origin" ] && [ "$p2" = 0 ] &&
+    git rev-parse -q --verify "refs/remotes/origin/$jb" >/dev/null; then
+    text='on the remote, no merged PR'
+    return 0
+  fi
+  if [ "$jwt" != - ]; then
+    case $jflag in
+    locked) text='worktree is locked'; return 0 ;;
+    esac
+    [ -d "$jwt" ] || { text='worktree folder is missing'; return 0; }
+    [ -z "$(git -C "$jwt" status --porcelain)" ] || { text='uncommitted changes'; return 0; }
+    git -C "$jwt" -c core.quotePath=false status --porcelain --ignored=matching | sed -n 's/^!! //p' >"$work/ignored"
+    : >"$work/other"
+    while IFS= read -r jpath; do
+      is_build_output "$jpath" || printf '%s\n' "$jpath" >>"$work/other"
+    done <"$work/ignored"
+    if [ -s "$work/other" ]; then
+      text="ignored files: $(head -n 3 "$work/other" | tr '\n' ' ' | sed 's/ $//; s/ /, /g')"
+      return 0
+    fi
+    command -v lsof >/dev/null 2>&1 || { text='cannot check for processes'; return 0; }
+    [ -z "$(lsof +d "$jwt" 2>/dev/null || true)" ] || { text='a process uses it'; return 0; }
+  fi
+  if [ "$jb" != - ] && [ "$jb" = "$main_branch" ] && [ -n "$(git status --porcelain)" ]; then
+    text='checked out in the main checkout, which has uncommitted changes'
+    return 0
+  fi
+  verdict=remove text=$proof
+}
+
+: >"$work/plan"
+plan() { # <branch or -> <worktree path or ->; adds the verdict to the plan
+  printf '%s\t%s\t%s\t%s\t%s\n' "$verdict" "$p2" "$1" "$2" "$text" >>"$work/plan"
+  [ "$verdict" = keep ] || [ "$1" = - ] || removed="$removed$1$nl"
+}
+
+if [ -n "$args" ]; then
+  branches=$args
+else
+  branches=$(git for-each-ref --format='%(refname:short)' refs/heads)
+fi
+seen=$nl
+for b in $branches; do
+  case $seen in *"$nl$b$nl"*) continue ;; esac
+  seen="$seen$b$nl"
+  if [ -z "$args" ] && { [ "$b" = "$default" ] || [ "$b" = "$main_branch" ]; }; then continue; fi
+  if [ "$b" = "$default" ]; then verdict=keep p2=0 text='default branch'; plan "$b" -; continue; fi
+  if ! git rev-parse -q --verify "refs/heads/$b" >/dev/null; then verdict=keep p2=0 text='no such local branch'; plan "$b" -; continue; fi
+  wt=- flag=-
+  while IFS=$tab read -r _ wb wf wp; do
+    if [ "$wb" = "$b" ]; then wt=$wp flag=$wf; fi
+  done <"$work/worktrees"
+  judge "$b" "$(git rev-parse "refs/heads/$b")" "$wt" "$flag"
+  plan "$b" "$wt"
+done
+if [ -z "$args" ]; then
+  while IFS=$tab read -r wh wb wf wp; do
+    [ "$wb" != "$default" ] || { verdict=keep p2=0 text='default branch is checked out there'; plan - "$wp"; continue; }
+    [ "$wb" = - ] || continue
+    judge - "$wh" "$wp" "$wf"
+    plan - "$wp"
+  done <"$work/worktrees"
+fi
+
+remove_item() { # <branch or -> <worktree path or -> <PR head commit when a merged PR is the proof, else 0>
+  if [ "$1" != - ] && [ "$1" = "$main_branch" ]; then
+    git checkout -q "$default" || die "cannot switch the main checkout to $default."
+    main_branch=$default
+  fi
+  if [ "$2" != - ]; then git worktree remove "$2" || die "git worktree remove $2 failed."; fi
+  if [ "$1" != - ]; then git branch -q -D "$1" || die "git branch -D $1 failed."; fi
+  if [ "$1" != - ] && [ "$3" != 0 ] && git rev-parse -q --verify "refs/remotes/origin/$1" >/dev/null; then
+    if git merge-base --is-ancestor "refs/remotes/origin/$1" "$3"; then
+      git push -q origin --delete "$1" || die "git push origin --delete $1 failed."
+    else
+      echo "kept origin/$1: it has commits that the PR does not hold"
+    fi
+  fi
+}
+
+while IFS=$tab read -r v p2f b wp text; do
+  if [ "$b" != - ]; then label=$b; else label=$wp; fi
+  if [ "$v" = keep ]; then
+    echo "keep $label $text"
+  elif [ -z "$apply" ]; then
+    echo "remove $label $text"
+  else
+    remove_item "$b" "$wp" "$p2f" </dev/null
+    echo "removed $label $text"
+  fi
+done <"$work/plan"

@@ -139,29 +139,10 @@ installed.
   again immediately before each push. Before a follow-up push to a PR branch, run
   `gh pr view --json state`: after a merge, start a new branch from the fresh default branch of
   the remote.
-- **Cleanup after merge:** when I merged a PR into the repo's default branch, remove its local
-  branch and its worktree (if any) without asking, in repos under `~/src`. Run all commands from
-  the main checkout, never from inside the worktree. Do this only when all checks pass:
-  - The PR is merged by me into the default branch:
-    `gh pr view --json state,mergedBy,baseRefName` shows `MERGED`, my login and that branch.
-  - No uncommitted or untracked changes in the worktree (`git status --porcelain`). Check ignored
-    files too (`git status --ignored`); stop and ask if one is not build output.
-  - The local branch tip is the PR head commit or an ancestor of it. Run `git fetch origin`, then
-    `git merge-base --is-ancestor <tip> <headRefOid>` (`headRefOid` from `gh pr view --json
-    headRefOid`). Any failure, such as a missing object, is a failed check. Do not check against
-    the default branch: a squash merge puts no branch commit there.
-  - No other open PR is based on the branch.
-  - No running process uses the worktree path: `lsof +d <path>` prints no process line. Its exit
-    code is not reliable.
-  - If the main checkout has the branch checked out, it has no uncommitted changes.
-- When all checks pass, do these steps in order:
-  1. If the main checkout has the branch checked out, switch it to the default branch.
-  2. `git worktree remove <path>`.
-  3. `git branch -D <branch>`. `-d` refuses after a squash merge, and the checks above already
-     show the commits are in the PR.
-- If a check fails, keep both and ask me. Report each removal in one line.
-- Remote branch: after its PR merged, delete it only when no open PR is based on it. Ask me before
-  you delete any other remote branch.
+- **Cleanup after merge:** when I merged a PR into the default branch, remove its local branch,
+  its worktree and its remote branch without asking, in repos under `~/src`: run
+  `scripts/prune-merged --apply <branch>` of the `pull-request` skill. It removes only what it can
+  prove safe, and it prints the reason for each item that stays. Report each removal in one line.
 - Ask me before you delete any other local branch or worktree.
 
 # Shell
