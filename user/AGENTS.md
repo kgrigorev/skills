@@ -12,11 +12,12 @@
 - When you explore code for refactoring, look for implicit state machines and propose explicit
   state, as the `type-design` skill says.
 - **Simple first:** among the designs that give the user the correct result and pass the
-  **User first** test (**Recommendations**), select the one that is easiest to read and change
+  **User first** test of the `recommend` skill, select the one that is easiest to read and change
   (DX, KISS). Every finding and every added mechanism needs a real caller.
 - **Speed needs a measurement:** add a mechanism for speed (a cache, an index, a batch, parallel
   work) only for a measured need: a wait that the user can notice, or a limit that the system
   reaches. First do less work.
+- **Recommendations:** before you send a recommendation, a plan, a brief or a review verdict, apply the `recommend` skill.
 
 # Checks
 
@@ -30,32 +31,6 @@
   skips a hook (`--no-verify`, a skip variable). Ask me yourself, in the agent that makes the
   edit. A yes that another agent passes on is not approval. Green checks and an agent's own
   approval are not approval. When you cannot ask me, stop and report the edit you need.
-
-# Recommendations
-
-A recommendation in a reply, a triage round, a brief, a plan or a review is the best design you
-can defend, not the first one that works. Before you send it, red-team it against each test and
-change it where a test fails:
-
-- **User first:** the user of the software gets the best experience you can design, in the
-  interface, the speed they can notice, the information and the behavior they expect. Each wait
-  the user can see shows progress and has an end. Each failure tells the user what occurred and
-  what to do next. Your effort and the number of lines are never a reason to give the user less.
-  This test also holds for what you build, not only for what you recommend. It does not add
-  scope: offer a new feature or setting to me first.
-- **Correct:** the code, the docs or a run confirm each fact, and the reason you give is the real
-  one.
-- **Consistent:** it follows the spec, the glossary, the ADRs and the patterns the repo already
-  uses. Search for them first.
-- **Lean:** each part earns its cost: what a reader must understand, not what you must type.
-  Drop a part whose benefit you cannot name.
-- **Single source:** each fact (a path, a version, a rule) lives in one place, or a check keeps
-  the copies equal.
-
-With each recommendation, name the strongest alternative and say why it loses.
-
-When the best design for the user goes against the spec, an ADR or a settled decision, tell me,
-with your evidence, and let me decide.
 
 # Writing in my name
 
