@@ -24,12 +24,12 @@
   end of its output.
 - When a check stays red after two honest attempts, stop and report what you tried.
 - **Weaker verification:** get my explicit approval of the exact final diff before you weaken a
-  check. Weakening is an edit to a gate file (a file that the repo names as a gate file, a check
-  script, a hook, a CI workflow, a linter or test config, an existing test), a dropped or
-  relaxed assertion, a skipped check, a wider exception, or a commit or a push that skips a hook
-  (`--no-verify`, a skip variable). Ask me yourself, in the agent that makes the edit. A yes that
-  another agent passes on is not approval. Green checks and an agent's own approval are not
-  approval. When you cannot ask me, stop and report the edit you need.
+  check. Weakening is an edit to a gate file (a file, or a part of a file, that the repo names as
+  a gate file, a check script, a hook, a CI workflow, a linter or test config, an existing test),
+  a dropped or relaxed assertion, a skipped check, a wider exception, or a commit or a push that
+  skips a hook (`--no-verify`, a skip variable). Ask me yourself, in the agent that makes the
+  edit. A yes that another agent passes on is not approval. Green checks and an agent's own
+  approval are not approval. When you cannot ask me, stop and report the edit you need.
 
 # Recommendations
 
@@ -129,9 +129,10 @@ installed.
 
 - Commit only what the task changed. Leave my unrelated changes untouched. The `commit` skill
   sets the scope and message of each commit.
-- **Default branch:** to get its name, run `git remote set-head origin --auto`, then
-  `git symbolic-ref --short refs/remotes/origin/HEAD`, which prints `origin/<name>`.
-  `git fetch` alone can leave this name stale.
+- **Default branch:** to get its name, run `git fetch`, then
+  `git remote set-head origin --auto`, then `git symbolic-ref --short refs/remotes/origin/HEAD`.
+  The last command prints `origin/<name>`, and `<name>` is the default branch. `git fetch` alone
+  can leave this name stale.
 - **Start:** run `git fetch` first. Then branch from the fresh default branch of the remote, or
   merge it into the session branch. The base then has the commits that are not local yet.
 - **Push:** other sessions can share the checkout and the remote. Fetch and check the status
