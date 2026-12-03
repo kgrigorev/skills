@@ -61,21 +61,30 @@ A repo's own `AGENTS.md` wins for formats that belong to that repo.
 
 - Commit only what the task changed. Leave my unrelated changes untouched. The `commit` skill
   sets the scope and message of each commit.
-- **Cleanup after merge:** when a PR I merged lands on `main`, remove its local branch and its
-  worktree (if any) without asking, in repos under `~/src`. Do this only when all checks pass:
+- **Cleanup after merge:** when I merged a PR into `main`, remove its local branch and its
+  worktree (if any) without asking, in repos under `~/src`. Run all commands from the main
+  checkout, never from inside the worktree. Do this only when all checks pass:
+  - The PR is merged by me into `main`: `gh pr view --json state,mergedBy,baseRefName` shows
+    `MERGED`, my login and `main`.
   - No uncommitted or untracked changes in the worktree (`git status --porcelain`). Check ignored
     files too (`git status --ignored`); stop and ask if one is not build output.
-  - The local branch tip is the PR head commit or an ancestor of it (`gh pr view --json headRefOid`).
-    Do not check against `main`: a squash merge puts no branch commit on `main`.
+  - The local branch tip is the PR head commit or an ancestor of it. Run `git fetch origin`, then
+    `git merge-base --is-ancestor <tip> <headRefOid>` (`headRefOid` from `gh pr view --json
+    headRefOid`). Any failure, such as a missing object, is a failed check. Do not check against
+    `main`: a squash merge puts no branch commit on `main`.
   - No other open PR is based on the branch.
   - No running process uses the worktree path: `lsof +d <path>` prints no process line. Its exit
     code is not reliable.
-  - If the branch is checked out in the main checkout, switch that checkout to `main` first.
-  - Then `git worktree remove <path>` and `git branch -d <branch>`. If `-d` refuses, use `-D`: the
-    checks above already show the commits are in the PR.
-  - If a check fails, keep both and ask me. Report each removal in one line.
-- Remote branch: delete it only when no open PR is based on it.
-- Ask me before you delete any other branch or worktree.
+  - If the main checkout has the branch checked out, it has no uncommitted changes.
+- When all checks pass, do these steps in order:
+  1. If the main checkout has the branch checked out, switch it to `main`.
+  2. `git worktree remove <path>`.
+  3. `git branch -D <branch>`. `-d` refuses after a squash merge, and the checks above already
+     show the commits are in the PR.
+- If a check fails, keep both and ask me. Report each removal in one line.
+- Remote branch: after its PR merged, delete it only when no open PR is based on it. Ask me before
+  you delete any other remote branch.
+- Ask me before you delete any other local branch or worktree.
 
 # Shell
 
