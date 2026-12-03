@@ -21,8 +21,11 @@ check() { if eval "$2"; then ok "$1"; else fail "$1"; fi; }
 
 # A repo with two skills and the user files, and a worktree of it to run the script from.
 main=$root/main
-mkdir -p "$main/user" "$main/skills/commit" "$main/skills/scaffold/scaffold-go" "$main/skills/commit/references"
+mkdir -p "$main/user/claude-rules" "$main/skills/commit" "$main/skills/scaffold/scaffold-go" "$main/skills/commit/references"
 cp "$src/user/install" "$src/user/AGENTS.md" "$src/user/global-skills" "$main/user/"
+echo rule one >"$main/user/claude-rules/one.md"
+echo rule two >"$main/user/claude-rules/two.md"
+echo rule three >"$main/user/claude-rules/three.md"
 echo skill >"$main/skills/commit/SKILL.md"
 echo skill >"$main/skills/commit/references/SKILL.md"
 echo skill >"$main/skills/scaffold/scaffold-go/SKILL.md"
@@ -57,6 +60,9 @@ done
 check 'a SKILL.md below a skill folder is not a skill' '[ ! -e "$home/.claude/skills/references" ]'
 check 'AGENTS.md links to user/AGENTS.md' '[ "$(readlink "$home/.agents/AGENTS.md")" = "$main/user/AGENTS.md" ]'
 check 'Codex AGENTS.md links to the shared file' '[ "$(readlink "$home/.codex/AGENTS.md")" = ../.agents/AGENTS.md ]'
+for rule in one two; do
+  check "rules/$rule.md links to the main checkout" '[ "$(readlink "$home/.claude/rules/'$rule'.md")" = "$main/user/claude-rules/'$rule'.md" ]'
+done
 check 'CLAUDE.md imports the shared file' '[ "$(cat "$home/.claude/CLAUDE.md")" = "@~/.agents/AGENTS.md" ]'
 check 'settings keep their other keys' 'grep -q "\"theme\" : \"dark\"" "$home/.claude/settings.json"'
 check 'settings keep non-ASCII text' 'perl -MJSON::PP -e "local \$/; my \$s = decode_json(<>); exit !(\$s->{name} eq qq(caf\x{e9}) && \$s->{han} eq qq(\x{4e2d}))" "$home/.claude/settings.json"'
@@ -76,13 +82,18 @@ check 'second run calls no npx' '[ ! -s "$NPX_LOG" ]'
 
 # A machine with its own files: they stay, the rest is linked, and the run exits 1.
 home=$root/home2
-mkdir -p "$home/.claude/skills/commit" "$home/.agents"
+mkdir -p "$home/.claude/skills/commit" "$home/.claude/rules" "$home/.agents"
+echo mine >"$home/.claude/rules/one.md"
+ln -s "$root/elsewhere/two.md" "$home/.claude/rules/two.md"
 echo mine >"$home/.agents/AGENTS.md"
 echo mine >"$home/.claude/CLAUDE.md"
 check 'a run with conflicts exits 1' '! run "$home"'
-check 'it names each path it left' '[ "$(grep -c "^left as is: " "$root/out")" -eq 3 ]'
+check 'it names each path it left' '[ "$(grep -c "^left as is: " "$root/out")" -eq 5 ]'
 check 'a skill folder of the user stays' '[ -d "$home/.claude/skills/commit" ] && [ ! -L "$home/.claude/skills/commit" ]'
 check 'a different AGENTS.md stays' '[ "$(cat "$home/.agents/AGENTS.md")" = mine ]'
+check 'a different rule file stays' '[ "$(cat "$home/.claude/rules/one.md")" = mine ] && [ ! -L "$home/.claude/rules/one.md" ]'
+check 'a foreign rule link stays' '[ "$(readlink "$home/.claude/rules/two.md")" = "$root/elsewhere/two.md" ]'
+check 'the other rule is linked' '[ -L "$home/.claude/rules/three.md" ]'
 check 'a different CLAUDE.md stays' '[ "$(cat "$home/.claude/CLAUDE.md")" = mine ]'
 check 'the other skills are linked' '[ -L "$home/.claude/skills/scaffold-go" ] && [ -L "$home/.agents/skills/commit" ]'
 check 'no Junie or Codex folder is made' '[ ! -e "$home/.junie" ] && [ ! -e "$home/.codex" ]'
@@ -93,6 +104,10 @@ mkdir -p "$home/.agents"
 cp "$main/user/AGENTS.md" "$home/.agents/AGENTS.md"
 check 'a run over an equal copy exits 0' 'run "$home"'
 check 'the equal copy is now a link' '[ -L "$home/.agents/AGENTS.md" ]'
+rm "$home/.claude/rules/one.md"
+cp "$main/user/claude-rules/one.md" "$home/.claude/rules/one.md"
+check 'a run over an equal rule copy exits 0' 'run "$home"'
+check 'the equal rule copy is now a link' '[ "$(readlink "$home/.claude/rules/one.md")" = "$main/user/claude-rules/one.md" ]'
 
 mode() { perl -e 'printf "%o", (stat shift)[2] & 07777' "$1"; }
 
@@ -117,13 +132,18 @@ check 'the lock under XDG_STATE_HOME counts' '[ ! -s "$NPX_LOG" ]'
 # A skill the repo drops loses its links on the next run; pins with only comments are fine.
 git -C "$main" rm -q -r skills/scaffold
 printf '# none\n' >"$main/user/global-skills"
-git -C "$main" commit -q -am 'drop a skill'
+git -C "$main" rm -q user/claude-rules/two.md
+git -C "$main" commit -q -am 'drop a skill and a rule'
 home=$root/home1
+ln -s "$root/elsewhere/rule.md" "$home/.claude/rules/foreign.md"
 ln -s "$root/elsewhere/tool" "$home/.claude/skills/foreign"
 check 'a run after a skill is gone exits 0' 'run "$home"'
 check 'a broken link to another place stays' '[ -L "$home/.claude/skills/foreign" ]'
 check 'its links are removed' '[ ! -e "$home/.claude/skills/scaffold-go" ] && [ ! -L "$home/.claude/skills/scaffold-go" ]'
 check 'the other links stay' '[ -L "$home/.claude/skills/commit" ]'
+check 'the link of a dropped rule is removed' '[ ! -e "$home/.claude/rules/two.md" ] && [ ! -L "$home/.claude/rules/two.md" ]'
+check 'a broken rules link to another place stays' '[ -L "$home/.claude/rules/foreign.md" ]'
+check 'the link of a kept rule stays' '[ -L "$home/.claude/rules/one.md" ]'
 
 # A copy outside git stops before it changes anything.
 mkdir -p "$root/nogit" "$root/home4"
