@@ -169,7 +169,6 @@ installed.
 - zsh: pipe exit codes are in `${pipestatus[1]}` and up. `${PIPESTATUS[0]}` works only in a bash script.
 - zsh: put braces around a variable before a colon (`"${sha}:path"`). zsh reads `$sha:h` as a
   modifier.
-- Put a loop in a script file.
 - macOS has BSD tools: edit in place with `perl -pi`.
 - Search a repo with `git grep -n` or `git ls-files`. `find .` and `grep -r .` also walk vendor
   dirs and nested worktrees and can run for minutes.
