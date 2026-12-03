@@ -61,9 +61,21 @@ A repo's own `AGENTS.md` wins for formats that belong to that repo.
 
 - Commit only what the task changed. Leave my unrelated changes untouched. The `commit` skill
   sets the scope and message of each commit.
-- After its PR merged, delete a remote branch only when no open PR is based on it, and a local
-  branch only when no worktree uses it and every commit on it reached the merged PR. Ask me before
-  you delete any other branch.
+- **Cleanup after merge:** when a PR I merged lands on `main`, remove its local branch and its
+  worktree (if any) without asking, in repos under `~/src`. Do this only when all checks pass:
+  - No uncommitted or untracked changes in the worktree (`git status --porcelain`). Check ignored
+    files too (`git status --ignored`); stop and ask if one is not build output.
+  - The local branch tip is the PR head commit or an ancestor of it (`gh pr view --json headRefOid`).
+    Do not check against `main`: a squash merge puts no branch commit on `main`.
+  - No other open PR is based on the branch.
+  - No running process uses the worktree path: `lsof +d <path>` prints no process line. Its exit
+    code is not reliable.
+  - If the branch is checked out in the main checkout, switch that checkout to `main` first.
+  - Then `git worktree remove <path>` and `git branch -d <branch>`. If `-d` refuses, use `-D`: the
+    checks above already show the commits are in the PR.
+  - If a check fails, keep both and ask me. Report each removal in one line.
+- Remote branch: delete it only when no open PR is based on it.
+- Ask me before you delete any other branch or worktree.
 
 # Shell
 
