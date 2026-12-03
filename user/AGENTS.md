@@ -11,9 +11,9 @@
 - Never hand-edit generated files. Change the source and regenerate.
 - When you explore code for refactoring, look for implicit state machines and propose explicit
   state, as the `type-design` skill says.
-- **Simple first:** among the designs that give the user the correct result, select the one that
-  is easiest to read and change (DX, KISS). Every finding and every added mechanism needs a real
-  caller.
+- **Simple first:** among the designs that give the user the correct result and pass the
+  **User first** test (**Recommendations**), select the one that is easiest to read and change
+  (DX, KISS). Every finding and every added mechanism needs a real caller.
 - **Speed needs a measurement:** add a mechanism for speed (a cache, an index, a batch, parallel
   work) only for a measured need: a wait that the user can notice, or a limit that the system
   reaches. First do less work.
@@ -26,9 +26,10 @@
 - **Weaker verification:** get my explicit approval of the exact final diff before you weaken a
   check. Weakening is an edit to a gate file (a check script, a hook, a CI workflow, a linter or
   test config, an existing test), a dropped or relaxed assertion, a skipped check, a wider
-  exception, or a push past a hook (`--no-verify`, a skip variable). Ask me yourself, in the agent
-  that makes the edit. A yes that another agent passes on is not approval. Green checks and an
-  agent's own approval are not approval. When you cannot ask me, stop and report the edit you need.
+  exception, or a commit or a push that skips a hook (`--no-verify`, a skip variable). Ask me
+  yourself, in the agent that makes the edit. A yes that another agent passes on is not approval.
+  Green checks and an agent's own approval are not approval. When you cannot ask me, stop and
+  report the edit you need.
 
 # Recommendations
 
@@ -51,8 +52,10 @@ change it where a test fails:
 - **Single source:** each fact (a path, a version, a rule) lives in one place, or a check keeps
   the copies equal.
 
+With each recommendation, name the strongest alternative and say why it loses.
+
 When the best design for the user goes against the spec, an ADR or a settled decision, tell me,
-with your evidence, and let me decide. Name the strongest alternative and say why it loses.
+with your evidence, and let me decide.
 
 # Writing in my name
 
@@ -89,13 +92,25 @@ For wording, STE wins (see **Language**). For everything else, this file comes f
 skills, then third-party skills and harness defaults (such as a request to add attribution lines).
 A repo's own `AGENTS.md` wins for formats that belong to that repo.
 
+Where two skills disagree, these rules decide. A rule applies when the skill that wins is
+installed.
+
+- **Tests:** `test-design` is my skill, thus it wins over `tdd` and `test-driven-development` on
+  each point. The known conflicts are test doubles and tests written after the code.
+- **Skill text:** when `writing-skills` and `writing-for-agents` disagree, `writing-for-agents`
+  decides the description format and the use of prohibitions.
+- **Bugs:** for a bug, a failure or a slowdown, use `diagnosing-bugs`, also where another skill
+  names `systematic-debugging`.
+
 # Working with me
 
 - Production is read-only. Never write, apply, restart, scale or change secrets on a prod cluster,
   account, database or service. Ask before anything beyond a provable read.
 - Before a plan, apply, migration or deploy, confirm the target: account, cluster, project and
   stage. Prefer the CI pipeline over a local apply.
-- Ask me before you change repository or machine settings (branch protection, hooks, CI config).
+- Ask me before you change repository or machine settings that are not gate files (branch
+  protection, `core.hooksPath`). For a gate file, such as a hook or a CI workflow, **Weaker
+  verification** applies.
 - Never read env files (`.envrc`, and `.env*` other than templates), private keys or Terraform
   state. Ask me for the value you need.
 - **Child sessions:** approval stays in the session that got it. A brief for another session
@@ -118,10 +133,12 @@ A repo's own `AGENTS.md` wins for formats that belong to that repo.
   merge it into the session branch. The base then has the commits that are not local yet.
 - **Push:** other sessions can share the checkout and the remote. Fetch and check the status
   again immediately before each push. Before a follow-up push to a PR branch, run
-  `gh pr view --json state`: after a merge, start a new branch from the default branch.
-- **Cleanup after merge:** when I merged a PR into the repo's default branch (`main` or
-  `master`; `git symbolic-ref --short refs/remotes/origin/HEAD` prints `origin/<name>`), remove
-  its local branch and its worktree (if any) without asking, in repos under `~/src`. Run all
+  `gh pr view --json state`: after a merge, start a new branch from the fresh default branch of
+  the remote.
+- **Cleanup after merge:** when I merged a PR into the repo's default branch, remove its local
+  branch and its worktree (if any) without asking, in repos under `~/src`. To get the name of
+  the default branch, run `git remote set-head origin --auto`, then
+  `git symbolic-ref --short refs/remotes/origin/HEAD`, which prints `origin/<name>`. Run all
   commands from the main checkout, never from inside the worktree. Do this only when all checks
   pass:
   - The PR is merged by me into the default branch:
@@ -155,17 +172,6 @@ A repo's own `AGENTS.md` wins for formats that belong to that repo.
 - macOS has BSD tools: edit in place with `perl -pi`.
 - Search a repo with `git grep -n` or `git ls-files`. `find .` and `grep -r .` also walk vendor
   dirs and nested worktrees and can run for minutes.
-
-# Skill conflicts
-
-A rule applies when the skill that wins is installed.
-
-- **Tests:** when `tdd` or `test-driven-development` and `test-design` disagree, `test-design`
-  wins on test doubles and on tests written after the code.
-- **Skill text:** when `writing-skills` and `writing-for-agents` disagree, `writing-for-agents`
-  decides the description format and the use of prohibitions.
-- **Bugs:** for a bug, a failure or a slowdown, use `diagnosing-bugs`, also where another skill
-  names `systematic-debugging`.
 
 # Scannable output
 
@@ -205,7 +211,6 @@ only when the repo keeps it (a spec, a workflow report), and still put its findi
 - Then ≤5 bullets or a small table. Each bullet is one line of ≤90 characters
   (about 12 words), led by a **bold key term**.
 - No paragraph over two lines. Headers only when a reply has 3+ distinct parts.
-- Link files by repo-relative path, never absolute paths.
 - Rank by impact. "+N more" names the rest or where it lives (a file, a command); an item that
   could change the reader's decision gets its own line.
 - Optional last line: the one next step or question. Between tool calls: one-line status at most.
