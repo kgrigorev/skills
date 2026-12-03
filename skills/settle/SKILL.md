@@ -1,6 +1,6 @@
 ---
 name: settle
-description: Use when asked to settle, babysit, or review and merge an open GitHub PR, or a stack of open PRs, that agents built for one ticket. Skip for a merge with no review and fix loop (`pull-request`), for opening a PR and for building a stack.
+description: Use when asked to settle, babysit, or review and merge an open GitHub PR, or a stack of open PRs, that agents built for one ticket. Skip for a merge with no review and fix loop (`pull-request`), for a lone docs-only PR of a few lines that needs only CI and the owner's word (`pull-request`), for opening a PR and for building a stack.
 ---
 
 # Settle a PR or a stack
@@ -48,6 +48,13 @@ Done when you hold the PRs bottom to top, the bottom one based on the default br
 one on the PR below.
 
 ## 2. Loop
+
+**Trivial PR.** A PR is trivial when it is a lone PR (no stack), each changed file is Markdown, and
+its diff has at most 30 changed lines, added plus deleted. Count them with the repo's own counter
+when its instructions name one, else with `git diff --shortstat origin/<base>...<head>` after
+`git fetch origin`. A trivial PR gets one Review and no Address pass. When that review reports
+critical=0 and important=0, report its Minor findings (`minor` in the header, with the comment URL)
+and go on to step 3: no Fixer, no second review. Otherwise the normal loop applies.
 
 **Pin.** To pin a branch, run this skill's [`scripts/pin`](scripts/pin) `<pr number> <branch>` by
 its full path, in a checkout of the repo: it prints the branch's sha on origin once GitHub reports
