@@ -60,6 +60,7 @@ done
 check 'a SKILL.md below a skill folder is not a skill' '[ ! -e "$home/.claude/skills/references" ]'
 check 'AGENTS.md links to user/AGENTS.md' '[ "$(readlink "$home/.agents/AGENTS.md")" = "$main/user/AGENTS.md" ]'
 check 'Codex AGENTS.md links to the shared file' '[ "$(readlink "$home/.codex/AGENTS.md")" = ../.agents/AGENTS.md ]'
+check 'Junie AGENTS.md links to the shared file' '[ "$(readlink "$home/.junie/AGENTS.md")" = ../.agents/AGENTS.md ]'
 for rule in one two; do
   check "rules/$rule.md links to the main checkout" '[ "$(readlink "$home/.claude/rules/'$rule'.md")" = "$main/user/claude-rules/'$rule'.md" ]'
 done

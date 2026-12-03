@@ -59,6 +59,8 @@ link "$repo/user/AGENTS.md" "$agents"
 codex_target=$agents
 [ "$codex" != "$HOME/.codex" ] || codex_target=../.agents/AGENTS.md
 [ ! -d "$codex" ] || link "$codex_target" "$codex/AGENTS.md"
+# Junie reads its user-level file only from ~/.junie.
+[ ! -d "$HOME/.junie" ] || link ../.agents/AGENTS.md "$HOME/.junie/AGENTS.md"
 import='@~/.agents/AGENTS.md'
 if [ ! -e "$claude/CLAUDE.md" ]; then
   mkdir -p "$claude"
