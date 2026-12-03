@@ -1,8 +1,9 @@
 #!/bin/sh
-# Sets up this machine from the repo: links every skill and user/AGENTS.md into the agents' home
-# folders, turns off Claude Code's commit and PR attribution, and installs the third-party skills
-# that user/global-skills pins. It changes only what differs, so run it again after a pull: it also
-# removes its links to skills that the repo no longer has.
+# Sets up this machine from the repo: links every skill, user/AGENTS.md and each
+# user/claude-rules/*.md into the agents' home folders, turns off Claude Code's commit and PR
+# attribution, and installs the third-party skills that user/global-skills pins. It changes only what
+# differs, so run it again after a pull: it also removes its links to skills and rule files that the
+# repo no longer has.
 # A file or link it would replace stays as it is: the script names it and exits 1.
 # Links point at the main checkout, also when you run the script from a worktree.
 # Honours CLAUDE_CONFIG_DIR, CODEX_HOME and XDG_STATE_HOME as Claude Code, Codex and npx skills do.
@@ -58,6 +59,8 @@ link "$repo/user/AGENTS.md" "$agents"
 codex_target=$agents
 [ "$codex" != "$HOME/.codex" ] || codex_target=../.agents/AGENTS.md
 [ ! -d "$codex" ] || link "$codex_target" "$codex/AGENTS.md"
+# Junie reads its user-level file only from ~/.junie.
+[ ! -d "$HOME/.junie" ] || link ../.agents/AGENTS.md "$HOME/.junie/AGENTS.md"
 import='@~/.agents/AGENTS.md'
 if [ ! -e "$claude/CLAUDE.md" ]; then
   mkdir -p "$claude"
@@ -65,6 +68,22 @@ if [ ! -e "$claude/CLAUDE.md" ]; then
   echo "wrote $claude/CLAUDE.md"
 elif [ "$(cat "$claude/CLAUDE.md")" != "$import" ]; then
   conflict "$claude/CLAUDE.md" "holds more than the line $import"
+fi
+
+# Claude Code rules. A copy that equals the repo file becomes a link. A rules folder that is a link
+# could lead into the repo, where the cleanup below would delete the repo's own rule files.
+if [ -L "$claude/rules" ]; then
+  conflict "$claude/rules" 'a link, not a folder'
+else
+  for rule in $(git -C "$repo" ls-files ':(glob)user/claude-rules/*.md'); do
+    dest=$claude/rules/$(basename "$rule")
+    if [ -f "$dest" ] && [ ! -L "$dest" ] && cmp -s "$dest" "$repo/$rule"; then rm "$dest"; fi
+    link "$repo/$rule" "$dest"
+  done
+  for path in "$claude/rules"/*; do
+    [ -L "$path" ] && [ ! -e "$path" ] || continue
+    case $(readlink "$path") in "$repo/user/claude-rules/"*) rm "$path"; echo "removed $path (rule gone)" ;; esac
+  done
 fi
 
 # Claude Code attribution: empty commit and PR text, no session link. The rewrite keeps the

@@ -11,6 +11,8 @@
   `gh stack merge <stack number> --yes --squash` (`skills/pull-request/GITHUB.md`).
   `skills/pull-request/scripts/land-squash-stack` lands a stack GitHub has not linked.
   `tests/pull-request/land-squash-stack` tests it, and `scripts/check` runs that test.
+- Branch cleanup: `skills/pull-request/scripts/prune-merged` removes merged local branches and
+  worktrees. `tests/pull-request/prune-merged` tests it, and `scripts/check` runs that test.
 - Settle: `skills/settle/scripts` holds the header, pin, protected-path and catch-up checks of
   the `settle` skill. `tests/settle/scripts` tests them, and `scripts/check` runs that test.
 - Commit messages and PR titles and bodies must pass `scripts/no-ai-attribution`, whose header
@@ -20,4 +22,6 @@
 - User setup: `user/AGENTS.md` holds the owner's user-wide instructions. `user/install` links
   them and every skill into the home folder; `tests/user/install` tests it, and `scripts/check`
   runs that test.
+  `user/claude-rules` holds the rules for Claude Code only. `user/install` links them into
+  `~/.claude/rules`, and `~/.claude/CLAUDE.md` keeps only the import line.
 - Coding standards: read `CODING_STANDARDS.md` before editing or reviewing repository files.

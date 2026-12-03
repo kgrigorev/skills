@@ -97,6 +97,22 @@ Leave the message to the platform when the repo's docs say to, when the project 
 commit message template, or when the merge path takes no message (the platform file names those).
 Done when the platform shows the PR as merged.
 
+## Clean up
+
+After a merge, and when old branches or worktrees pile up, run
+[`scripts/prune-merged`](scripts/prune-merged) from any folder of the repo. It removes only a
+local branch, worktree or remote branch that it can prove merged, and it prints the reason for
+each item that stays.
+
+```sh
+sh <this-skill-dir>/scripts/prune-merged                   # dry run: lists every item, removes nothing
+sh <this-skill-dir>/scripts/prune-merged --apply <branch>  # removes the branch of the merged PR
+```
+
+Run `--apply` without a branch only when the owner asks to clean up the whole repo. Done when
+`git branch --list <branch>` prints nothing, or you have told the owner the "keep" reason that the
+script printed for it.
+
 ## Stacks
 
 To build, update, review or merge a stack of PRs, read [`STACKS.md`](STACKS.md).

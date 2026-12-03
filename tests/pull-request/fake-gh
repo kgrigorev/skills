@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A stand-in for the gh commands that scripts/land-squash-stack runs, backed by a bare git repo.
+"""A stand-in for the gh commands that land-squash-stack and prune-merged run, backed by a bare git repo.
 
 State lives in $FAKE_GH_STATE/state.json:
   origin              path of the bare repo that plays GitHub
@@ -10,7 +10,9 @@ State lives in $FAKE_GH_STATE/state.json:
   staleHeadReads      N: after a push moves an open PR's head, the next N reads of that PR's
                       headRefOid through gh pr view still return the old head, as GitHub does for
                       a while after a push
+  user                the login that gh api user returns (default "me")
   prs                 {number: {title, body, headRefName, baseRefName, state, isDraft, checks,
+                      mergedBy (login of whoever merged a MERGED PR),
                       blocked, onMerge}}; checks is a list of SUCCESS, FAILURE or PENDING,
                       annotations is an optional list of strings returned for each of that PR's
                       check runs, annotationsByCheck is an optional list of such lists, one per
@@ -30,6 +32,7 @@ State lives in $FAKE_GH_STATE/state.json:
   branchRules         the ruleset rules on main that the rules API returns; none when absent
   branchProtection    main's classic branch protection; when absent, reading it fails with
                       GitHub's "Branch not protected (HTTP 404)"
+  prListError         a message: gh pr list then fails with it
   rulesError, protectionError
                       a message: reading the rules or the protection then fails with it
 The check-runs and annotations reads return one page, per_page entries (default 30), unless
@@ -272,6 +275,8 @@ def main():
     if group == "repo" and cmd == "view":
         emit({"squashMergeAllowed": state.get("squashMergeAllowed", True), "defaultBranchRef": {"name": TRUNK},
               "deleteBranchOnMerge": state.get("deleteBranchOnMerge", False)}, fields, jq)
+    elif group == "api" and cmd == "user":
+        emit({"login": state.get("user", "me")}, None, jq)
     elif group == "api" and cmd == "graphql":
         query = fields_kv.get("query", "")
         if "stack{number}" in query:
@@ -330,8 +335,16 @@ def main():
     elif group == "pr" and cmd == "edit":
         state["prs"][pos[0]]["baseRefName"] = opts["--base"]
     elif group == "pr" and cmd == "list":
-        found = [{"number": int(n)} for n, pr in state["prs"].items()
-                 if pr["state"] == "OPEN" and pr["baseRefName"] == opts["--base"]]
+        if state.get("prListError"):
+            sys.exit(f"gh: {state['prListError']}")
+        want = str(opts.get("--state", "open")).upper()
+        found = [{"number": int(n), "baseRefName": pr["baseRefName"], "headRefName": pr["headRefName"],
+                  "headRefOid": pr.get("headRefOid"),
+                  "mergedBy": {"login": pr["mergedBy"]} if pr.get("mergedBy") else None}
+                 for n, pr in state["prs"].items()
+                 if (want == "ALL" or pr["state"] == want)
+                 and opts.get("--base", pr["baseRefName"]) == pr["baseRefName"]
+                 and opts.get("--head", pr["headRefName"]) == pr["headRefName"]]
         emit(found, None, jq)
     elif group == "pr" and cmd == "merge":
         merge(state, pos[0], opts)

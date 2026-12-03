@@ -12,11 +12,12 @@
 - When you explore code for refactoring, look for implicit state machines and propose explicit
   state, as the `type-design` skill says.
 - **Simple first:** among the designs that give the user the correct result and pass the
-  **User first** test (**Recommendations**), select the one that is easiest to read and change
+  **User first** test of the `recommend` skill, select the one that is easiest to read and change
   (DX, KISS). Every finding and every added mechanism needs a real caller.
 - **Speed needs a measurement:** add a mechanism for speed (a cache, an index, a batch, parallel
   work) only for a measured need: a wait that the user can notice, or a limit that the system
   reaches. First do less work.
+- **Recommendations:** before you send a recommendation, a plan, a brief or a review verdict, apply the `recommend` skill.
 
 # Checks
 
@@ -30,32 +31,6 @@
   skips a hook (`--no-verify`, a skip variable). Ask me yourself, in the agent that makes the
   edit. A yes that another agent passes on is not approval. Green checks and an agent's own
   approval are not approval. When you cannot ask me, stop and report the edit you need.
-
-# Recommendations
-
-A recommendation in a reply, a triage round, a brief, a plan or a review is the best design you
-can defend, not the first one that works. Before you send it, red-team it against each test and
-change it where a test fails:
-
-- **User first:** the user of the software gets the best experience you can design, in the
-  interface, the speed they can notice, the information and the behavior they expect. Each wait
-  the user can see shows progress and has an end. Each failure tells the user what occurred and
-  what to do next. Your effort and the number of lines are never a reason to give the user less.
-  This test also holds for what you build, not only for what you recommend. It does not add
-  scope: offer a new feature or setting to me first.
-- **Correct:** the code, the docs or a run confirm each fact, and the reason you give is the real
-  one.
-- **Consistent:** it follows the spec, the glossary, the ADRs and the patterns the repo already
-  uses. Search for them first.
-- **Lean:** each part earns its cost: what a reader must understand, not what you must type.
-  Drop a part whose benefit you cannot name.
-- **Single source:** each fact (a path, a version, a rule) lives in one place, or a check keeps
-  the copies equal.
-
-With each recommendation, name the strongest alternative and say why it loses.
-
-When the best design for the user goes against the spec, an ADR or a settled decision, tell me,
-with your evidence, and let me decide.
 
 # Writing in my name
 
@@ -139,30 +114,11 @@ installed.
   again immediately before each push. Before a follow-up push to a PR branch, run
   `gh pr view --json state`: after a merge, start a new branch from the fresh default branch of
   the remote.
-- **Cleanup after merge:** when I merged a PR into the repo's default branch, remove its local
-  branch and its worktree (if any) without asking, in repos under `~/src`. Run all commands from
-  the main checkout, never from inside the worktree. Do this only when all checks pass:
-  - The PR is merged by me into the default branch:
-    `gh pr view --json state,mergedBy,baseRefName` shows `MERGED`, my login and that branch.
-  - No uncommitted or untracked changes in the worktree (`git status --porcelain`). Check ignored
-    files too (`git status --ignored`); stop and ask if one is not build output.
-  - The local branch tip is the PR head commit or an ancestor of it. Run `git fetch origin`, then
-    `git merge-base --is-ancestor <tip> <headRefOid>` (`headRefOid` from `gh pr view --json
-    headRefOid`). Any failure, such as a missing object, is a failed check. Do not check against
-    the default branch: a squash merge puts no branch commit there.
-  - No other open PR is based on the branch.
-  - No running process uses the worktree path: `lsof +d <path>` prints no process line. Its exit
-    code is not reliable.
-  - If the main checkout has the branch checked out, it has no uncommitted changes.
-- When all checks pass, do these steps in order:
-  1. If the main checkout has the branch checked out, switch it to the default branch.
-  2. `git worktree remove <path>`.
-  3. `git branch -D <branch>`. `-d` refuses after a squash merge, and the checks above already
-     show the commits are in the PR.
-- If a check fails, keep both and ask me. Report each removal in one line.
-- Remote branch: after its PR merged, delete it only when no open PR is based on it. Ask me before
-  you delete any other remote branch.
-- Ask me before you delete any other local branch or worktree.
+- **Cleanup after merge:** when I merged a PR into the default branch, remove its local branch,
+  its worktree and its remote branch without asking, in repos under `~/src`: run
+  `scripts/prune-merged --apply <branch>` of the `pull-request` skill. It removes only what it can
+  prove safe, and it prints the reason for each item that stays. Report each removal in one line.
+- Ask me before you delete any other local or remote branch or worktree.
 
 # Shell
 

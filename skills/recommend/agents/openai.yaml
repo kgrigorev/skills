@@ -1,0 +1,3 @@
+interface:
+  display_name: "Recommend"
+  short_description: "Red-team a recommendation, plan, brief or review verdict before you send it"

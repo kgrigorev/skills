@@ -16,6 +16,7 @@ harnesses.
 | `test-design` | Starts with failing tests, checks outcomes and properties, and avoids mock-driven tests. |
 | `audit` | Reviews a large codebase or subproject in bounded batches with parallel reviewers. |
 | `fact-check` | Checks the claims in docs, PR bodies, commit messages and handoffs against the code, commands and history they describe. |
+| `recommend` | Red-teams a recommendation, plan, brief or review verdict against five tests before it is sent, and names the strongest alternative. |
 | `archive-project` | Moves a finished repository to an archive repository, verifies it, then retires the original after confirmation. |
 | `ste100-replies` | Writes replies and repository text in ASD-STE100 Simplified Technical English, with a dictionary and checker script. |
 
@@ -47,7 +48,8 @@ npx skills update
 
 To use a clone instead, so edits take effect at once, run `user/install` in it. The script links
 every skill into `~/.claude/skills` and `~/.agents/skills` (and `~/.junie/skills` when Junie is set
-up). It also links `user/AGENTS.md` as the user-wide instructions for Claude Code and Codex, turns
+up). It also links `user/AGENTS.md` as the user-wide instructions for Claude Code, Codex and Junie, links each
+`user/claude-rules/*.md` into `~/.claude/rules` (rules for Claude Code only), turns
 off Claude Code's commit and PR attribution, and installs the third-party skills that
 `user/global-skills` pins. `user/AGENTS.md` holds the owner's own working rules: put your own in it
 before you run the script. Run it again after a pull; it leaves any file it would replace in place
