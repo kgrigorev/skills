@@ -15,10 +15,8 @@
   the `settle` skill. `tests/settle/scripts` tests them, and `scripts/check` runs that test.
 - Commit messages and PR titles and bodies must pass `scripts/no-ai-attribution`, whose header
   lists the rules, among them a conventional subject of at most 72 characters. `.githooks` and the
-  `attribution` workflow run it, and `scripts/test-attribution` tests it. Enable the hooks with
-  `git config core.hooksPath "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.githooks"`.
-  It sets the main checkout's absolute path, also when run in a worktree, so worktrees of older
-  branches still run them.
+  `attribution` workflow run it, and `scripts/test-attribution` tests it. `README.md` (Contributing)
+  gives the one-time setup of the hooks and of mise.
 - User setup: `user/AGENTS.md` holds the owner's user-wide instructions. `user/install` links
   them and every skill into the home folder; `tests/user/install` tests it, and `scripts/check`
   runs that test.
