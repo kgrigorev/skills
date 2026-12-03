@@ -45,9 +45,22 @@ link_tool() { # <tool> <dir>
 }
 ln -s "$here/fake-gh" "$root/bin/gh"
 for tool in git jq python3; do link_tool "$tool" "$root/bin"; done
-# lsof lists one process for the folder named in $FAKE_LSOF_BUSY and nothing for any other.
+# lsof answers the two calls of the script, as the real one does on macOS and Linux:
+#   lsof +d <path>        one process for the folder named in $FAKE_LSOF_BUSY, none for any other
+#   lsof -a -d cwd -Fn    one process per line of $FAKE_LSOF_CWD (paths, one per line): its working folder
 cat >"$root/bin/lsof" <<'EOF'
 #!/bin/sh
+if [ "$*" = '-a -d cwd -Fn' ]; then
+  n=0
+  while IFS= read -r cwd; do
+    [ -n "$cwd" ] || continue
+    n=$((n + 1))
+    printf 'p%s\nfcwd\nn%s\n' "$n" "$cwd"
+  done <<EOT
+${FAKE_LSOF_CWD:-}
+EOT
+  exit 0
+fi
 [ "$1" = +d ] || exit 2
 [ "${FAKE_LSOF_BUSY:-}" = "$2" ] || exit 1
 printf 'COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME\nsh 1 user cwd DIR 1,1 1 1 %s\n' "$2"
@@ -68,7 +81,7 @@ commit() { # <dir> <file> <content> <message>
 setup() {
   t=$root/$1
   fake_state=$t/state
-  busy='' run_path=''
+  busy='' cwds='' run_path=''
   mkdir -p "$t/state"
   git init -q --bare -b main "$t/origin.git"
   git clone -q "$t/origin.git" "$t/work" 2>/dev/null
@@ -102,7 +115,7 @@ prune() {
   dir=$t/work
   if [ "${1:-}" = -C ]; then dir=$2; shift 2; fi
   status=0
-  (cd "$dir" && PATH=${run_path:-$PATH} FAKE_GH_STATE=$fake_state FAKE_LSOF_BUSY=$busy \
+  (cd "$dir" && PATH=${run_path:-$PATH} FAKE_GH_STATE=$fake_state FAKE_LSOF_BUSY=$busy FAKE_LSOF_CWD=$cwds \
     sh "$script" "$@") >"$t/out" 2>&1 || status=$?
 }
 
@@ -292,6 +305,132 @@ scenario_keeps_worktree_that_a_process_uses() {
   busy=$t/wt-topic
   prune --apply
   expect_output 'keep topic a process uses it'
+  expect_kept topic
+}
+
+scenario_keeps_worktree_with_a_process_two_folders_below() {
+  git -C "$t/work" branch topic main
+  addwt topic
+  mkdir -p "$t/wt-topic/src/app"
+  cwds=$t/wt-topic/src/app
+  prune --apply
+  expect_output 'keep topic a process uses it'
+  expect_kept topic
+}
+
+scenario_keeps_worktree_with_a_process_in_its_top_folder() {
+  git -C "$t/work" branch topic main
+  addwt topic
+  cwds=$t/wt-topic
+  prune --apply
+  expect_output 'keep topic a process uses it'
+  expect_kept topic
+}
+
+scenario_removes_worktree_when_a_process_is_in_a_folder_with_a_longer_name() {
+  git -C "$t/work" branch topic main
+  addwt topic
+  mkdir "$t/wt-topic-2"
+  cwds=$t/wt-topic-2
+  prune --apply
+  expect_output 'removed topic tip is on origin/main'
+  expect_gone topic
+}
+
+scenario_removes_a_branch_that_has_the_name_of_a_tag() {
+  git -C "$t/work" branch topic main
+  git -C "$t/work" tag topic main
+  prune --apply
+  expect_status 0
+  expect_output 'removed topic tip is on origin/main'
+  expect_gone topic
+}
+
+scenario_keeps_the_remote_branch_when_it_changes_during_the_run() {
+  mkbranch feat
+  push feat
+  pr 1 MERGED feat main me
+  git clone -q "$t/origin.git" "$t/other" 2>/dev/null
+  git -C "$t/other" checkout -q feat
+  mkdir "$t/hookbin"
+  # The first `gh api user` runs after the fetch of the script: another clone pushes to feat then.
+  cat >"$t/hookbin/gh" <<EOF
+#!/bin/sh
+if [ "\$1 \$2" = 'api user' ] && [ ! -e "$t/pushed" ]; then
+  : >"$t/pushed"
+  printf 'late\n' >"$t/other/late.txt"
+  git -C "$t/other" add late.txt
+  git -C "$t/other" commit -q -m 'pushed during the run'
+  git -C "$t/other" push -q origin feat
+fi
+exec "$here/fake-gh" "\$@"
+EOF
+  chmod +x "$t/hookbin/gh"
+  run_path=$t/hookbin:$PATH
+  prune --apply feat
+  expect_status 0
+  expect_output 'removed feat merged in PR #1'
+  expect_output 'kept origin/feat: it changed'
+  expect_gone feat
+  has_remote_branch feat || fail 'the remote branch was deleted'
+}
+
+scenario_exits_130_on_a_signal() {
+  mkbranch feat
+  mkdir "$t/slowbin"
+  # A gh that waits, so that the signal arrives while the script waits for a command.
+  cat >"$t/slowbin/gh" <<EOF
+#!/bin/sh
+echo \$\$ >"$t/gh.pid"
+exec sleep 30
+EOF
+  chmod +x "$t/slowbin/gh"
+  (cd "$t/work" && exec env PATH="$t/slowbin:$PATH" FAKE_GH_STATE="$fake_state" sh "$script" --apply >"$t/out" 2>&1) &
+  runner=$!
+  n=0
+  while [ ! -s "$t/gh.pid" ] && [ "$n" -lt 100 ]; do sleep 0.1; n=$((n + 1)); done
+  [ -s "$t/gh.pid" ] || { fail 'gh did not start'; return 0; }
+  kill -TERM "$runner"
+  kill "$(cat "$t/gh.pid")" 2>/dev/null || true
+  status=0
+  wait "$runner" || status=$?
+  expect_status 130
+  expect_no_output 'STOP'
+  expect_kept feat
+}
+
+scenario_keeps_a_worktree_whose_folder_is_missing() {
+  git -C "$t/work" branch topic main
+  addwt topic
+  rm -rf "$t/wt-topic"
+  prune --apply
+  expect_output 'keep topic worktree folder is missing'
+  expect_kept topic
+}
+
+scenario_keeps_a_worktree_that_has_the_default_branch() {
+  git -C "$t/work" checkout -q -b topic
+  git -C "$t/work" worktree add -q "$t/wt-main" main
+  prune --apply
+  expect_status 0
+  expect_output "keep $t/wt-main default branch is checked out there"
+  [ -d "$t/wt-main" ] || fail 'the worktree is gone'
+}
+
+scenario_judges_a_branch_named_twice_once() {
+  git -C "$t/work" branch topic main
+  prune --apply topic topic
+  expect_status 0
+  [ "$(grep -c topic "$t/out")" = 1 ] || fail 'the output does not name topic once'
+  expect_gone topic
+}
+
+scenario_lists_three_ignored_files_at_most() {
+  git -C "$t/work" branch topic main
+  addwt topic
+  for n in 1 2 3 4; do printf 'x\n' >"$t/wt-topic/f$n.log"; done
+  prune --apply
+  expect_output 'keep topic ignored files: f1.log, f2.log, f3.log'
   expect_kept topic
 }
 

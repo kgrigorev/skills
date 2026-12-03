@@ -110,6 +110,15 @@ cp "$main/user/claude-rules/one.md" "$home/.claude/rules/one.md"
 check 'a run over an equal rule copy exits 0' 'run "$home"'
 check 'the equal rule copy is now a link' '[ "$(readlink "$home/.claude/rules/one.md")" = "$main/user/claude-rules/one.md" ]'
 
+# A rules folder that is a link into the repo: the run names it, and the repo keeps its rule files.
+home=$root/home5
+mkdir -p "$home/.claude"
+ln -s "$main/user/claude-rules" "$home/.claude/rules"
+check 'a rules folder that is a link makes the run exit 1' '! run "$home"'
+check 'it names the rules link' 'grep -q "^left as is: $home/.claude/rules " "$root/out"'
+check 'the repo keeps its rule files' '[ -f "$main/user/claude-rules/one.md" ] && [ -f "$main/user/claude-rules/two.md" ] && [ -f "$main/user/claude-rules/three.md" ]'
+check 'the repo has no change' '[ -z "$(git -C "$main" status --short)" ]'
+
 mode() { perl -e 'printf "%o", (stat shift)[2] & 07777' "$1"; }
 
 # A home path with a space, private settings behind a symlink, and other config folders.

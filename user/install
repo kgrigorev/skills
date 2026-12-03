@@ -70,16 +70,21 @@ elif [ "$(cat "$claude/CLAUDE.md")" != "$import" ]; then
   conflict "$claude/CLAUDE.md" "holds more than the line $import"
 fi
 
-# Claude Code rules. A copy that equals the repo file becomes a link.
-for rule in $(git -C "$repo" ls-files ':(glob)user/claude-rules/*.md'); do
-  dest=$claude/rules/$(basename "$rule")
-  if [ -f "$dest" ] && [ ! -L "$dest" ] && cmp -s "$dest" "$repo/$rule"; then rm "$dest"; fi
-  link "$repo/$rule" "$dest"
-done
-for path in "$claude/rules"/*; do
-  [ -L "$path" ] && [ ! -e "$path" ] || continue
-  case $(readlink "$path") in "$repo/user/claude-rules/"*) rm "$path"; echo "removed $path (rule gone)" ;; esac
-done
+# Claude Code rules. A copy that equals the repo file becomes a link. A rules folder that is a link
+# could lead into the repo, where the cleanup below would delete the repo's own rule files.
+if [ -L "$claude/rules" ]; then
+  conflict "$claude/rules" 'a link, not a folder'
+else
+  for rule in $(git -C "$repo" ls-files ':(glob)user/claude-rules/*.md'); do
+    dest=$claude/rules/$(basename "$rule")
+    if [ -f "$dest" ] && [ ! -L "$dest" ] && cmp -s "$dest" "$repo/$rule"; then rm "$dest"; fi
+    link "$repo/$rule" "$dest"
+  done
+  for path in "$claude/rules"/*; do
+    [ -L "$path" ] && [ ! -e "$path" ] || continue
+    case $(readlink "$path") in "$repo/user/claude-rules/"*) rm "$path"; echo "removed $path (rule gone)" ;; esac
+  done
+fi
 
 # Claude Code attribution: empty commit and PR text, no session link. The rewrite keeps the
 # file's mode and writes through a symlinked settings file.

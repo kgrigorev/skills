@@ -50,11 +50,14 @@ one on the PR below.
 ## 2. Loop
 
 **Trivial PR.** A PR is trivial when it is a lone PR (no stack), each changed file is Markdown, and
-its diff has at most 30 changed lines, added plus deleted. Count them with the repo's own counter
-when its instructions name one, else with `git diff --shortstat origin/<base>...<head>` after
-`git fetch origin`. A trivial PR gets one Review and no Address pass. When that review reports
-critical=0 and important=0, report its Minor findings (`minor` in the header, with the comment URL)
-and go on to step 3: no Fixer, no second review. Otherwise the normal loop applies.
+its diff has at most 30 changed lines, added plus deleted. After `git fetch origin`, list the files
+with `git diff --name-only origin/<base>...<head>`: every name must end in `.md`. Count the lines
+with the repo's own counter when its instructions name one, else with
+`git diff --shortstat origin/<base>...<head>`. A trivial PR gets one Review and no Address pass.
+When that review reports critical=0 and important=0, report its Minor findings (`minor` in the
+header, with the comment URL) and go on to step 3: no Fixer, no second review. A new head from a
+merge of the default branch in step 3 gets one Review, as step 3 says. Otherwise the normal loop
+applies.
 
 **Pin.** To pin a branch, run this skill's [`scripts/pin`](scripts/pin) `<pr number> <branch>` by
 its full path, in a checkout of the repo: it prints the branch's sha on origin once GitHub reports

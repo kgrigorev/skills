@@ -105,7 +105,7 @@ local branch, worktree or remote branch that it can prove merged, and it prints 
 each item that stays.
 
 ```sh
-sh <this-skill-dir>/scripts/prune-merged                   # dry run: lists every item, changes nothing
+sh <this-skill-dir>/scripts/prune-merged                   # dry run: lists every item, removes nothing
 sh <this-skill-dir>/scripts/prune-merged --apply <branch>  # removes the branch of the merged PR
 ```
 

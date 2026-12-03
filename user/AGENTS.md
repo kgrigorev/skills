@@ -118,7 +118,7 @@ installed.
   its worktree and its remote branch without asking, in repos under `~/src`: run
   `scripts/prune-merged --apply <branch>` of the `pull-request` skill. It removes only what it can
   prove safe, and it prints the reason for each item that stays. Report each removal in one line.
-- Ask me before you delete any other local branch or worktree.
+- Ask me before you delete any other local or remote branch or worktree.
 
 # Shell
 
