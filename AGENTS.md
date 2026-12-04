@@ -15,6 +15,8 @@
   worktrees. `tests/pull-request/prune-merged` tests it, and `scripts/check` runs that test.
 - Settle: `skills/settle/scripts` holds the header, pin, protected-path and catch-up checks of
   the `settle` skill. `tests/settle/scripts` tests them, and `scripts/check` runs that test.
+- STE checker: `tests/ste100-replies/check_ste` tests the report of
+  `skills/ste100-replies/scripts/check_ste.py`, and `scripts/check` runs that test.
 - Commit messages and PR titles and bodies must pass `scripts/no-ai-attribution`, whose header
   lists the rules, among them a conventional subject of at most 72 characters. `.githooks` and the
   `attribution` workflow run it, and `scripts/test-attribution` tests it. `README.md` (Contributing)

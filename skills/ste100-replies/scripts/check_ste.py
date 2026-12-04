@@ -11,6 +11,8 @@ text, URLs and block quotes. Reports, with the line number and the rule:
   - "-ing" forms that are not approved words or technical names
   - words that are not in the dictionary or in references/technical-names.md
   - semicolons, contractions, possible noun clusters, inline lists of 3+ items
+Results with the same rule and message are one entry, with each line number
+and the text of the first line. The last line counts each result, not each entry.
 Two kinds of result are notes, not findings: [1.2] words that the dictionary
 approves only as one part of speech, and [1.5] proposed technical names (also
 the terms of "Proposed technical name: <term> (noun|verb)" lines in the text).
@@ -368,8 +370,13 @@ def main():
         sys.exit(2)  # exit code 1 means findings
     findings = check(text)
     errors = [f for f in findings if f[1] not in ("1.2", "1.5")]
+    entries = {}
     for no, rule, msg, snip in (findings if a.notes else errors):
-        print(f"L{no} [{rule}] {msg}\n    > {snip}")
+        lines, _ = entries.setdefault((rule, msg), ([], snip))
+        if f"L{no}" not in lines:
+            lines.append(f"L{no}")
+    for (rule, msg), (lines, snip) in entries.items():
+        print(f"{','.join(lines)} [{rule}] {msg}\n    > {snip}")
     print(f"\n{len(errors)} findings, {len(findings) - len(errors)} notes")
     sys.exit(1 if errors else 0)
 
