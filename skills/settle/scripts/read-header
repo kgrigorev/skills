@@ -1,6 +1,8 @@
 #!/bin/sh
 # Prints the one comment of yours on a PR whose first line is the header of a settle subagent's
-# run, as "<comment URL><TAB><header>".
+# run, as "<comment URL><TAB><header>". Below a Fix header with unclear above 0 it prints the
+# comment's lines that start with "Question: ": the first 10, each cut to 300 characters, with a
+# space for each control, format and line-separator character.
 # Usage: read-header <pr number> <Review|Stack review|Fix> <sha> <run id>
 # Exit status: 0 one comment matched; 1 none or more than one did (a missing header); 2 a usage
 # error or a failed gh call.
@@ -24,13 +26,16 @@ me=$(gh api user -q .login) || { echo 'read-header: gh could not read your login
 case $me in '' | *[!]A-Za-z0-9_[-]*) echo "read-header: unexpected login '$me'" >&2; exit 2 ;; esac
 rows=$(gh api "repos/{owner}/{repo}/issues/$pr/comments" --paginate --jq '.[]
   | select(.user.login == "'"$me"'")
-  | {url: .html_url, h: (.body | split("\n")[0])}
+  | {url: .html_url, h: (.body | split("\n")[0]), rest: (.body | split("\n")[1:])}
   | select(.h | test("^'"$kind"' of '"$sha"' \\['"$run"'\\]: '"$fields"'$"))
-  | [.url, .h] | @tsv') ||
+  | .questions = (if (.h | test(" unclear=0*[1-9][0-9]*$"))
+      then [.rest[] | select(startswith("Question: ")) | gsub("[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}]"; " ") | .[0:300]][0:10]
+      else [] end)
+  | ([.url, .h] | @tsv) + (.questions | map("\t" + .) | join(""))') ||
   { echo "read-header: gh could not read the comments of PR $pr" >&2; exit 2; }
 count=$(printf '%s\n' "$rows" | grep -c . || true)
 if [ "$count" -ne 1 ]; then
   echo "read-header: $count comments on PR $pr carry the $kind header of $sha [$run]" >&2
   exit 1
 fi
-printf '%s\n' "$rows"
+printf '%s\n' "$rows" | awk -F '\t' '{ print $1 "\t" $2; for (i = 3; i <= NF; i++) print $i }'

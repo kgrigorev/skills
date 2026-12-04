@@ -1,0 +1,43 @@
+#!/bin/sh
+# Tests the report of skills/ste100-replies/scripts/check_ste.py on small texts. The texts use
+# made-up words, so the dictionary does not change the result. Needs python3.
+# Usage: tests/ste100-replies/check_ste
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+script=$here/../../skills/ste100-replies/scripts/check_ste.py
+[ -f "$script" ] || { echo "missing script: $script" >&2; exit 1; }
+command -v python3 >/dev/null || { echo 'missing required tool: python3' >&2; exit 1; }
+
+failed=0
+# expect <name> <wanted exit status> <wanted stdout> <text>
+expect() {
+  name=$1 want_status=$2 want_out=$3
+  status=0
+  out=$(printf '%s\n' "$4" | python3 -I -B "$script" -) || status=$?
+  if [ "$status" = "$want_status" ] && [ "$out" = "$want_out" ]; then
+    echo "ok   $name"
+  else
+    echo "FAIL $name: exit $status, stdout '$out' (wanted exit $want_status, stdout '$want_out')"
+    failed=1
+  fi
+}
+nl='
+'
+unknown='is not in the dictionary or technical names'
+
+expect 'a text with no finding exits 0' 0 "${nl}0 findings, 0 notes" 'The surface is clean.'
+
+expect 'one word on two lines is one entry that names the two lines' 1 \
+  "L1,L3 [1.1] 'zzqx' $unknown$nl    > The zzqx is clean.$nl${nl}2 findings, 0 notes" \
+  "The zzqx is clean.$nl${nl}The zzqx is cold."
+
+expect 'entries keep the sequence of their first lines' 1 \
+  "L1,L5 [1.1] 'zzqx' $unknown$nl    > The zzqx is clean.${nl}L3 [1.1] 'qqzv' $unknown$nl    > The qqzv is cold.$nl${nl}3 findings, 0 notes" \
+  "The zzqx is clean.$nl${nl}The qqzv is cold.$nl${nl}The zzqx is cold."
+
+expect 'one word in two sentences of one line names that line one time' 1 \
+  "L1 [1.1] 'zzqx' $unknown$nl    > The zzqx is cold.$nl${nl}2 findings, 0 notes" \
+  'The zzqx is cold. The zzqx is hot.'
+
+[ "$failed" = 0 ] || exit 1
+echo 'All check_ste tests passed.'

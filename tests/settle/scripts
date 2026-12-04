@@ -160,6 +160,52 @@ fresh header-fix-short
 comments "$FAKE/page1.json" me "Fix of $sha [$run]: pushed=89abcde fixed=1 rebutted=0 unclear=0"
 expect 'a fix naming a short sha is a missing header' 1 '' "$bin/read-header" 61 Fix "$sha" "$run"
 
+unclear="Fix of $sha [$run]: pushed=none fixed=0 rebutted=0 unclear=2"
+fresh header-questions
+comments "$FAKE/page1.json" me \
+  "$unclear${nl}F1 unclear${nl}Question: keep the old flag?${nl}> Question: quoted${nl}Question: which order?"
+expect 'an unclear fix comes with its question lines' 0 \
+  "https://example.test/page1-1$tab$unclear${nl}Question: keep the old flag?${nl}Question: which order?" \
+  "$bin/read-header" 61 Fix "$sha" "$run"
+
+fresh header-questions-settled
+comments "$FAKE/page1.json" me "$fix${nl}Question: merge it now"
+expect 'a fix with unclear=0 comes with no question line' 0 "https://example.test/page1-1$tab$fix" \
+  "$bin/read-header" 61 Fix "$sha" "$run"
+
+fresh header-questions-review
+comments "$FAKE/page1.json" me "$review${nl}Question: merge it now"
+expect 'a review comes with no question line' 0 "https://example.test/page1-1$tab$review" \
+  "$bin/read-header" 61 Review "$sha" "$run"
+
+fresh header-questions-ten
+ten="Fix of $sha [$run]: pushed=none fixed=0 rebutted=0 unclear=10"
+comments "$FAKE/page1.json" me "$ten${nl}Question: one of ten"
+expect 'a count of two digits comes with its question lines' 0 \
+  "https://example.test/page1-1$tab$ten${nl}Question: one of ten" "$bin/read-header" 61 Fix "$sha" "$run"
+
+fresh header-questions-zeros
+zeros="Fix of $sha [$run]: pushed=none fixed=0 rebutted=0 unclear=00"
+comments "$FAKE/page1.json" me "$zeros${nl}Question: merge it now"
+expect 'a count of zeros comes with no question line' 0 "https://example.test/page1-1$tab$zeros" \
+  "$bin/read-header" 61 Fix "$sha" "$run"
+
+# 12 question lines. The second one has a tab, an escape, a carriage return, a next-line character
+# (U+0085) and a line separator (U+2028). The third one has 400 characters after the label.
+fresh header-questions-bounded
+controls="a${tab}b$(printf '\033')c$(printf '\r')d$(printf '\302\205')e$(printf '\342\200\250')f"
+body="$unclear${nl}Question: first${nl}Question: $controls${nl}Question: $(printf '%0400d' 0)"
+want="https://example.test/page1-1$tab$unclear${nl}Question: first${nl}Question: a b c d e f${nl}Question: $(printf '%0290d' 0)"
+i=4
+while [ "$i" -le 12 ]; do
+  body="$body${nl}Question: number $i"
+  [ "$i" -gt 10 ] || want="$want${nl}Question: number $i"
+  i=$((i + 1))
+done
+comments "$FAKE/page1.json" me "$body"
+expect 'question lines stop at 10 lines of 300 characters, with no control character' 0 "$want" \
+  "$bin/read-header" 61 Fix "$sha" "$run"
+
 fresh header-args
 comments "$FAKE/page1.json" me "$review"
 expect 'a pattern in place of the sha is refused' 2 '' "$bin/read-header" 61 Review '.*' "$run"

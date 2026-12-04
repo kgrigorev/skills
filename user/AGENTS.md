@@ -2,6 +2,7 @@
 
 - **Comments:** a code or test comment says what the code does now and why. Release versions, PR numbers and before/after stories go in the commit message and the PR, not in comments.
 - **Docs:** a doc states rules and pointers, never project status. Status goes stale.
+- **Instruction files:** a rule for all harnesses goes in `AGENTS.md`, and `CLAUDE.md` imports it and adds only the rules for Claude Code. A rule for all repos goes in my `skills` repo: in `user/AGENTS.md`, or in `user/claude-rules/` when it is for Claude Code only.
 - **Defaults:** put defaults in code. Add a config file, a flag or a second code path only when I ask for it or the need is proven. In a spec or ticket set, list each part I did not approve, with its cost.
 - Prefer mature, maintained libraries over custom implementations.
 - Fix the cause, not the symptom. Do not patch over a problem to make it go away.

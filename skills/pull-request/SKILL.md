@@ -55,9 +55,11 @@ every `gh` and `glab` command.
    reason in general terms, as it will still read after the merge, rather than the story of how
    the need came up. Leave out what the diff and the repo's files already show: file lists (name
    a file only when the reader must find it), code, renames, lists of details. Use a bullet list
-   only for a real list of parallel items. Then reread it and delete every sentence a reviewer
-   would not miss. Done when the body is about 60 to 100 words and each slot is within its
-   limit.
+   only for a real list of parallel items. When the change relies on an open PR outside its
+   stack, such as a PR in another repo, open this PR after that PR merges if you can. If you
+   cannot, end the body with the line `Merge after <PR URL>`. Then reread it and delete every
+   sentence a reviewer would not miss. Done when the body is about 60 to 100 words and each slot
+   is within its limit.
 5. **Create.** In a public repo, check before the first push that the commit messages, the diff
    (test data, code comments), the title and the body use generic examples only: no ticket IDs,
    internal repo or host names, or real version numbers. Then push the branch and open the PR
@@ -83,9 +85,10 @@ platform file's edit command, under the same rules.
 On GitHub, follow [`GITHUB.md`](GITHUB.md) "Checks and reviews" to verify required checks and
 reviews before merging.
 
-Merge only when the owner asks, with the checks green and the reviews in. The repo's own merge
-rules come first: its PR doc, `AGENTS.md` or contributing guide, and the methods its settings
-allow (the platform file shows how to read them).
+Merge only when the owner asks, with the checks green and the reviews in. A PR whose body has a
+`Merge after <PR URL>` line merges only after that PR is merged. The repo's own merge rules come
+first: its PR doc, `AGENTS.md` or contributing guide, and the methods its settings allow (the
+platform file shows how to read them).
 
 Without rules, squash a PR that was never part of a stack. A stacked PR (its base is another
 branch, or another open PR targets its branch) merges by [`STACKS.md`](STACKS.md), and so does
