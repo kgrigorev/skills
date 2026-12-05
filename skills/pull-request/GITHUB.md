@@ -163,9 +163,10 @@ gh api graphql -F owner='{owner}' -F name='{repo}' -F number=<bottom PR> \
 When that prints a number, merge the whole stack from this clone. Pass the one flag the repo
 allows, `--squash`, `--merge`, or `--rebase` (see "Merge settings"). When the repo allows more
 than one, use the method its `AGENTS.md` or contributing guide names; when none does, ask the owner.
+Name that flag in the merge question to the owner.
 
 ```sh
-gh stack merge <stack number> --yes --squash
+gh stack merge <stack number> --yes <--squash|--merge|--rebase>
 ```
 
 The command carries the stack number, so it runs from the default branch and from a detached

@@ -608,7 +608,7 @@ scenario_docs_point_at_the_linked_merge() {
   agents=$here/../../AGENTS.md
   : >"$t/out"
   expect_file() { grep -qF -- "$2" "$1" || fail "$1 lacks: $2"; }
-  expect_file "$gh_doc" 'gh stack merge <stack number> --yes --squash'
+  expect_file "$gh_doc" 'gh stack merge <stack number> --yes <--squash|--merge|--rebase>'
   expect_file "$gh_doc" 'stack{number}'
   expect_file "$gh_doc" 'origin/<default>^{tree}'
   expect_file "$gh_doc" 'name each context you remove'
