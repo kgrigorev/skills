@@ -100,6 +100,11 @@ installed.
   the agent count and what is left, then ask. Never cut agents or verify stages to save quota.
 - Model and effort preferences stay at user scope. Never put a premium model in a project's
   committed settings or instruction files.
+- **Vendored skills:** install a skill into a repo with
+  `npx skills add <source> --skill <names> --agent codex claude-code` (`pnpm dlx skills` where the
+  repo requires pnpm), and update it with `npx skills update`. The skill folder goes in
+  `.agents/skills`, where each harness reads it, and `.claude/skills` holds only a link to it. If
+  the repo has a skills document, use the version and the flags that it gives.
 
 # Git
 
