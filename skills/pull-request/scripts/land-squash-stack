@@ -159,7 +159,7 @@ if ! sn=$(gh api graphql -F owner='{owner}' -F name='{repo}' -F number="$first" 
     die "Could not read whether #$first is in a GitHub stack."
   fi
 fi
-[ -z "$sn" ] || die "#$first is in GitHub stack $sn. A linked stack merges with: gh stack merge $sn --yes --squash. When its checks never start, unlink it with gh stack unstack $sn, then run this script with --admin-if-unstarted."
+[ -z "$sn" ] || die "#$first is in GitHub stack $sn. A linked stack merges with: gh stack merge $sn --yes <--squash|--merge|--rebase>. When its checks never start, unlink it with gh stack unstack $sn, then run this script with --admin-if-unstarted."
 
 # Checks the whole stack before anything changes.
 git fetch -q origin
