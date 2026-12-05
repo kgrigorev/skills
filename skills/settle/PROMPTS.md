@@ -16,8 +16,9 @@ sentence; the rest stands alone.
 
 Add every worktree the run needs with `git worktree add --detach <path> <sha>` in a clone of the
 repo: one for each subagent, and one of your own for merge-up. Remove only worktrees you added
-so, since removal also deletes ignored files. Remove a subagent's once it has stopped, and your
-merge-up one after each merge-up pass: run `git worktree remove <path>`, without `--force`, when
+so, since removal also deletes ignored files. Remove a subagent's once it has stopped, your
+merge-up one after each merge-up pass, and each one left before the first merge of step 4, since a
+merge can delete the PR branch: run `git worktree remove <path>`, without `--force`, when
 `git -C <path> log --oneline HEAD --not --remotes` prints nothing. Name in your report each such
 worktree you keep and each process still running from one.
 
