@@ -69,23 +69,21 @@ git clone https://github.com/kgrigorev/skills /root/src/skills
 /root/src/skills/user/cloud-setup
 ```
 
-`user/cloud-setup` runs `user/install`. The cloud keeps a snapshot of the VM. Thus, the script
-also adds a SessionStart hook. At the start of each session, the hook pulls the clone and runs
-`user/install`.
+`user/cloud-setup` runs `user/install`. The cloud keeps a snapshot of the VM after the setup
+script. Thus, the snapshot gets new skills only when the setup script or the allowed hosts change,
+or after about seven days. A SessionStart hook in the user settings of the VM does not run in a
+hosted environment.
 
 The cloud docs do not tell all of these points. Before you use a new environment, start one
 session and make sure that:
 
 1. `/root/.claude/skills` holds the skill links, and the session lists these skills.
 2. The session follows `user/AGENTS.md` (for example, it writes in STE).
-3. The SessionStart hook runs: a skill that you pushed after the snapshot is in the session. For a
-   hosted environment, the cloud docs list only the hooks of the server-managed settings and of the
-   repository.
-4. A push from `/root/src/skills` to a new branch on GitHub works. The GitHub proxy can stop a
+3. A push from `/root/src/skills` to a new branch on GitHub works. The GitHub proxy can stop a
    push to a repo that is not attached to the session. To review past sessions in the cloud,
    attach this repo too.
-5. `gh api` can open a pull request. The proxy stops GraphQL, thus `gh pr` does not work.
-6. The session writes its transcript to `/root/.claude/projects/`. A session that reviews
+4. `gh api` can open a pull request. The proxy stops GraphQL, thus `gh pr` does not work.
+5. The session writes its transcript to `/root/.claude/projects/`. A session that reviews
    past sessions reads it there.
 
 ## Contributing

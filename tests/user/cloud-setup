@@ -41,58 +41,25 @@ export PATH="$root/bin:$PATH" NPX_LOG="$root/npx.log"
 home=$root/home
 settings=$home/.claude/settings.json
 run() { HOME=$home "$clone/user/cloud-setup" >"$root/out" 2>&1; }
-# hooks <field>: print one line for each SessionStart hook: its matcher, a tab, then the field.
-hooks() {
-  perl -MJSON::PP -e '
-    local $/; my $s = decode_json(<STDIN>);
-    for my $g (@{$s->{hooks}{SessionStart} // []}) {
-      print $g->{matcher} // "", "\t", $_->{$ARGV[0]} // "", "\n" for @{$g->{hooks}};
-    }
-  ' "$1" <"$settings"
-}
 
 mkdir -p "$home/.claude"
-printf '{"theme":"dark","hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"echo mine"}]}]}}\n' >"$settings"
-check 'first run exits 0' 'run'
-check 'it installs the user config' '[ "$(readlink "$home/.claude/skills/commit")" = "$clone/skills/commit" ]'
+printf '{"theme":"dark"}\n' >"$settings"
+check 'a run exits 0' 'run'
+check 'it links the skills of the clone' '[ "$(readlink "$home/.claude/skills/commit")" = "$clone/skills/commit" ]'
 check 'settings keep their other keys' 'grep -q "\"theme\" : \"dark\"" "$settings"'
-check 'settings keep the attribution' 'grep -q sessionUrl "$settings"'
-check 'an own SessionStart hook stays' 'hooks command | grep -qx "	echo mine"'
-check 'a startup hook is added' '[ "$(hooks command | grep -c "^startup	")" -eq 1 ]'
-
-cp "$settings" "$root/settings.before"
-check 'second run exits 0' 'run'
-check 'second run leaves settings as they are' 'cmp -s "$root/settings.before" "$settings"'
-
-# The hook pulls the clone and installs a skill that upstream added after the setup.
-mkdir "$up/skills/audit"
-echo skill >"$up/skills/audit/SKILL.md"
-git -C "$up" add -A
-git -C "$up" commit -q -m 'add a skill'
-# shellcheck disable=SC2034 # check() reads cmd through eval
-cmd=$(hooks command | sed -n 's/^startup	//p')
-: >"$NPX_LOG"
-check 'the hook command exits 0' '[ -n "$cmd" ] && (cd "$root" && HOME=$home sh -c "$cmd" >"$root/hook.out" 2>&1)'
-check 'the hook links the new skill' '[ "$(readlink "$home/.claude/skills/audit")" = "$clone/skills/audit" ]'
-check 'the hook adds no text to the context' '[ ! -s "$root/hook.out" ]'
-# The stand-in npx writes no skills lock, thus each run of user/install starts npx again.
+check 'settings get the attribution' 'grep -q sessionUrl "$settings"'
+check 'settings get no hooks' '! grep -q "\"hooks\"" "$settings"'
+# The stand-in npx writes no skills lock, thus each run of user/install starts npx.
 pin=$(sed -e '/^#/d' -e '/^[[:space:]]*$/d' "$src/user/global-skills" | head -n 1)
 # shellcheck disable=SC2034,SC2086 # check() reads want through eval; the names are simple words
 want="add ${pin%% *} -g -a claude-code -a codex$(printf ' -s %s' ${pin#* }) -y"
-check 'the hook installs the skills of user/global-skills' 'grep -qF -- "$want" "$NPX_LOG"'
+check 'it installs the skills of user/global-skills' 'grep -qF -- "$want" "$NPX_LOG"'
 
-# A new VM has no settings.json: user/install writes it, then the script adds the hooks key.
+# A new VM has no settings.json: user/install writes it.
 home=$root/new-home
 settings=$home/.claude/settings.json
 check 'a run in a new home folder exits 0' 'run'
 check 'the new settings have the attribution' 'grep -q sessionUrl "$settings"'
-check 'the new settings have one startup hook' '[ "$(hooks command | grep -c "^startup	")" -eq 1 ]'
-
-# A single quote in the clone path would break the quotes of the hook command.
-quoted="$root/it's/skills"
-git clone -q "$up" "$quoted"
-check 'a clone path with a single quote exits 1' 'HOME=$root/quote-home "$quoted/user/cloud-setup" >"$root/out" 2>&1; [ $? -eq 1 ]'
-check 'it writes no settings' '[ ! -e "$root/quote-home/.claude/settings.json" ]'
 
 [ "$fails" -eq 0 ] || { echo "$fails failed" >&2; exit 1; }
 echo 'All user/cloud-setup tests passed.'
