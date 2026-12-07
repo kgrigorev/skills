@@ -66,13 +66,20 @@ in the cloud VM, put these two lines in the setup script of the cloud environmen
 
 ```sh
 git clone https://github.com/kgrigorev/skills /root/src/skills
-/root/src/skills/user/cloud-setup
+/root/src/skills/user/install
 ```
 
-`user/cloud-setup` runs `user/install`. The cloud keeps a snapshot of the VM after the setup
-script. Thus, the snapshot gets new skills only when the setup script or the allowed hosts change,
-or after about seven days. A SessionStart hook in the user settings of the VM does not run in a
-hosted environment.
+The cloud keeps a snapshot of the VM after the setup script. It runs the setup script again only
+when the setup script or the allowed hosts change, or after about seven days. Until then, the
+sessions do not get the skill changes that you push to GitHub. To get the changes in one session,
+run these commands in that session:
+
+```sh
+git -C /root/src/skills pull --ff-only
+/root/src/skills/user/install
+```
+
+A SessionStart hook in the user settings of the VM does not run in a hosted environment.
 
 The cloud docs do not tell all of these points. Before you use a new environment, start one
 session and make sure that:
