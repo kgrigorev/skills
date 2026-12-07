@@ -224,4 +224,5 @@ tests/pull-request/prune-merged
 tests/settle/scripts
 tests/ste100-replies/check_ste
 tests/user/install
+tests/user/cloud-setup
 printf '\nAll checks passed.\n'

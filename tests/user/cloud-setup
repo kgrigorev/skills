@@ -1,0 +1,79 @@
+#!/bin/sh
+# Tests user/cloud-setup against a temporary home folder, a clone of a small repo, and a stand-in
+# npx. Needs git and perl.
+# Usage: tests/user/cloud-setup   (KEEP=1 keeps the temporary directory)
+# shellcheck disable=SC2016 # check() evaluates its second argument, so it stays unexpanded
+set -eu
+src=$(cd "$(dirname "$0")/../.." && pwd -P)
+root=$(mktemp -d "${TMPDIR:-/tmp}/test-cloud-setup.XXXXXX")
+root=$(cd "$root" && pwd -P)
+trap '[ -n "${KEEP:-}" ] || rm -rf "$root"' EXIT
+trap 'exit 130' HUP INT TERM
+export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com
+export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+unset CLAUDE_CONFIG_DIR CODEX_HOME XDG_STATE_HOME
+fails=0
+ok() { echo "ok   $1"; }
+fail() { echo "FAIL $1" >&2; fails=$((fails + 1)); }
+check() { if eval "$2"; then ok "$1"; else fail "$1"; fi; }
+
+# An upstream repo with one skill and the user files, and a clone of it, as the cloud
+# environment's setup script makes. The clone path has a space.
+up=$root/upstream
+mkdir -p "$up/user" "$up/skills/commit"
+cp "$src/user/install" "$src/user/cloud-setup" "$src/user/AGENTS.md" "$src/user/global-skills" "$up/user/"
+echo skill >"$up/skills/commit/SKILL.md"
+git -C "$up" init -q -b main
+git -C "$up" add -A
+git -C "$up" commit -q -m init
+clone="$root/src dir/skills"
+git clone -q "$up" "$clone"
+
+mkdir "$root/bin"
+cat >"$root/bin/npx" <<'NPX'
+#!/bin/sh
+printf '%s\n' "$*" >>"$NPX_LOG"
+NPX
+chmod +x "$root/bin/npx"
+export PATH="$root/bin:$PATH" NPX_LOG="$root/npx.log"
+
+home=$root/home
+settings=$home/.claude/settings.json
+run() { HOME=$home "$clone/user/cloud-setup" >"$root/out" 2>&1; }
+# hooks <field>: print one line for each SessionStart hook: its matcher, a tab, then the field.
+hooks() {
+  perl -MJSON::PP -e '
+    local $/; my $s = decode_json(<STDIN>);
+    for my $g (@{$s->{hooks}{SessionStart} // []}) {
+      print $g->{matcher} // "", "\t", $_->{$ARGV[0]} // "", "\n" for @{$g->{hooks}};
+    }
+  ' "$1" <"$settings"
+}
+
+mkdir -p "$home/.claude"
+printf '{"theme":"dark","hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"echo mine"}]}]}}\n' >"$settings"
+check 'first run exits 0' 'run'
+check 'it installs the user config' '[ "$(readlink "$home/.claude/skills/commit")" = "$clone/skills/commit" ]'
+check 'settings keep their other keys' 'grep -q "\"theme\" : \"dark\"" "$settings"'
+check 'settings keep the attribution' 'grep -q sessionUrl "$settings"'
+check 'an own SessionStart hook stays' 'hooks command | grep -qx "	echo mine"'
+check 'a startup hook is added' '[ "$(hooks command | grep -c "^startup	")" -eq 1 ]'
+
+cp "$settings" "$root/settings.before"
+check 'second run exits 0' 'run'
+check 'second run leaves settings as they are' 'cmp -s "$root/settings.before" "$settings"'
+
+# The hook pulls the clone and installs a skill that upstream added after the setup.
+mkdir "$up/skills/audit"
+echo skill >"$up/skills/audit/SKILL.md"
+git -C "$up" add -A
+git -C "$up" commit -q -m 'add a skill'
+# shellcheck disable=SC2034 # check() reads cmd through eval
+cmd=$(hooks command | sed -n 's/^startup	//p')
+check 'the hook command exits 0' '[ -n "$cmd" ] && (cd "$root" && HOME=$home sh -c "$cmd" >"$root/hook.out" 2>&1)'
+check 'the hook links the new skill' '[ "$(readlink "$home/.claude/skills/audit")" = "$clone/skills/audit" ]'
+check 'the hook adds no text to the context' '[ ! -s "$root/hook.out" ]'
+
+[ "$fails" -eq 0 ] || { echo "$fails failed" >&2; exit 1; }
+echo 'All user/cloud-setup tests passed.'

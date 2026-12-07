@@ -1,0 +1,35 @@
+#!/bin/sh
+# Sets up a Claude Code cloud VM from this repo. The setup script of the cloud environment clones
+# the repo and runs this script:
+#   git clone https://github.com/kgrigorev/skills /root/src/skills
+#   /root/src/skills/user/cloud-setup
+# The script runs user/install. The cloud keeps a snapshot of the VM after the setup script.
+# Thus, the script also adds a SessionStart hook to the Claude Code user settings. At each new
+# session, the hook pulls the repo and runs user/install again.
+# Claude Code adds the output of a SessionStart hook to the context. Thus, the hook gives no output
+# when it completes correctly. A second run of this script adds no second hook.
+# Usage: user/cloud-setup
+set -eu
+here=$(cd "$(dirname "$0")" && pwd -P)
+repo=$(dirname "$here")
+case $repo in *\'*) echo "the repo path $repo has a single quote" >&2; exit 1 ;; esac
+"$here/install"
+
+command="git -C '$repo' pull -q --ff-only && '$here/install' >/dev/null"
+perl -MJSON::PP -MCwd=abs_path -MFcntl -e '
+  my ($file, $command) = @ARGV;
+  $file = abs_path($file);
+  my $json = JSON::PP->new->utf8->pretty->canonical;
+  open my $in, "<", $file or die "$file: $!\n";
+  my $settings = do { local $/; $json->decode(<$in>) };
+  my $groups = $settings->{hooks}{SessionStart} //= [];
+  exit 0 if grep { $_->{command} eq $command } map { @{$_->{hooks} // []} } @$groups;
+  push @$groups, { matcher => "startup", hooks => [{ type => "command", command => $command }] };
+  my $mode = (stat $file)[2] & 07777;
+  sysopen my $out, "$file.tmp", O_WRONLY | O_CREAT | O_TRUNC, 0600 or die "$file.tmp: $!\n";
+  print $out $json->encode($settings);
+  close $out or die "$file.tmp: $!\n";
+  chmod $mode, "$file.tmp" or die "$file.tmp: $!\n";
+  rename "$file.tmp", $file or die "$file: $!\n";
+  print "added a SessionStart hook to $file\n";
+' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" "$command"
