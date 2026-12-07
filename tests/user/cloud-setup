@@ -71,9 +71,28 @@ git -C "$up" add -A
 git -C "$up" commit -q -m 'add a skill'
 # shellcheck disable=SC2034 # check() reads cmd through eval
 cmd=$(hooks command | sed -n 's/^startup	//p')
+: >"$NPX_LOG"
 check 'the hook command exits 0' '[ -n "$cmd" ] && (cd "$root" && HOME=$home sh -c "$cmd" >"$root/hook.out" 2>&1)'
 check 'the hook links the new skill' '[ "$(readlink "$home/.claude/skills/audit")" = "$clone/skills/audit" ]'
 check 'the hook adds no text to the context' '[ ! -s "$root/hook.out" ]'
+# The stand-in npx writes no skills lock, thus each run of user/install starts npx again.
+pin=$(sed -e '/^#/d' -e '/^[[:space:]]*$/d' "$src/user/global-skills" | head -n 1)
+# shellcheck disable=SC2034,SC2086 # check() reads want through eval; the names are simple words
+want="add ${pin%% *} -g -a claude-code -a codex$(printf ' -s %s' ${pin#* }) -y"
+check 'the hook installs the skills of user/global-skills' 'grep -qF -- "$want" "$NPX_LOG"'
+
+# A new VM has no settings.json: user/install writes it, then the script adds the hooks key.
+home=$root/new-home
+settings=$home/.claude/settings.json
+check 'a run in a new home folder exits 0' 'run'
+check 'the new settings have the attribution' 'grep -q sessionUrl "$settings"'
+check 'the new settings have one startup hook' '[ "$(hooks command | grep -c "^startup	")" -eq 1 ]'
+
+# A single quote in the clone path would break the quotes of the hook command.
+quoted="$root/it's/skills"
+git clone -q "$up" "$quoted"
+check 'a clone path with a single quote exits 1' 'HOME=$root/quote-home "$quoted/user/cloud-setup" >"$root/out" 2>&1; [ $? -eq 1 ]'
+check 'it writes no settings' '[ ! -e "$root/quote-home/.claude/settings.json" ]'
 
 [ "$fails" -eq 0 ] || { echo "$fails failed" >&2; exit 1; }
 echo 'All user/cloud-setup tests passed.'
