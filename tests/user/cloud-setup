@@ -1,0 +1,65 @@
+#!/bin/sh
+# Tests user/cloud-setup against a temporary home folder, a clone of a small repo, and a stand-in
+# npx. Needs git and perl.
+# Usage: tests/user/cloud-setup   (KEEP=1 keeps the temporary directory)
+# shellcheck disable=SC2016 # check() evaluates its second argument, so it stays unexpanded
+set -eu
+src=$(cd "$(dirname "$0")/../.." && pwd -P)
+root=$(mktemp -d "${TMPDIR:-/tmp}/test-cloud-setup.XXXXXX")
+root=$(cd "$root" && pwd -P)
+trap '[ -n "${KEEP:-}" ] || rm -rf "$root"' EXIT
+trap 'exit 130' HUP INT TERM
+export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com
+export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+unset CLAUDE_CONFIG_DIR CODEX_HOME XDG_STATE_HOME
+fails=0
+ok() { echo "ok   $1"; }
+fail() { echo "FAIL $1" >&2; fails=$((fails + 1)); }
+check() { if eval "$2"; then ok "$1"; else fail "$1"; fi; }
+
+# An upstream repo with one skill and the user files, and a clone of it, as the cloud
+# environment's setup script makes. The clone path has a space.
+up=$root/upstream
+mkdir -p "$up/user" "$up/skills/commit"
+cp "$src/user/install" "$src/user/cloud-setup" "$src/user/AGENTS.md" "$src/user/global-skills" "$up/user/"
+echo skill >"$up/skills/commit/SKILL.md"
+git -C "$up" init -q -b main
+git -C "$up" add -A
+git -C "$up" commit -q -m init
+clone="$root/src dir/skills"
+git clone -q "$up" "$clone"
+
+mkdir "$root/bin"
+cat >"$root/bin/npx" <<'NPX'
+#!/bin/sh
+printf '%s\n' "$*" >>"$NPX_LOG"
+NPX
+chmod +x "$root/bin/npx"
+export PATH="$root/bin:$PATH" NPX_LOG="$root/npx.log"
+
+home=$root/home
+settings=$home/.claude/settings.json
+run() { HOME=$home "$clone/user/cloud-setup" >"$root/out" 2>&1; }
+
+mkdir -p "$home/.claude"
+printf '{"theme":"dark"}\n' >"$settings"
+check 'a run exits 0' 'run'
+check 'it links the skills of the clone' '[ "$(readlink "$home/.claude/skills/commit")" = "$clone/skills/commit" ]'
+check 'settings keep their other keys' 'grep -q "\"theme\" : \"dark\"" "$settings"'
+check 'settings get the attribution' 'grep -q sessionUrl "$settings"'
+check 'settings get no hooks' '! grep -q "\"hooks\"" "$settings"'
+# The stand-in npx writes no skills lock, thus each run of user/install starts npx.
+pin=$(sed -e '/^#/d' -e '/^[[:space:]]*$/d' "$src/user/global-skills" | head -n 1)
+# shellcheck disable=SC2034,SC2086 # check() reads want through eval; the names are simple words
+want="add ${pin%% *} -g -a claude-code -a codex$(printf ' -s %s' ${pin#* }) -y"
+check 'it installs the skills of user/global-skills' 'grep -qF -- "$want" "$NPX_LOG"'
+
+# A new VM has no settings.json: user/install writes it.
+home=$root/new-home
+settings=$home/.claude/settings.json
+check 'a run in a new home folder exits 0' 'run'
+check 'the new settings have the attribution' 'grep -q sessionUrl "$settings"'
+
+[ "$fails" -eq 0 ] || { echo "$fails failed" >&2; exit 1; }
+echo 'All user/cloud-setup tests passed.'

@@ -59,6 +59,33 @@ and names it. If you installed these skills with `npx skills add -g`, remove the
 The scaffold skills share some files. Edit them in `skills/scaffold/_shared`, then run
 `scripts/sync-scaffold-shared` to copy them into each skill.
 
+### Claude Code cloud sessions
+
+A cloud session does not get the files of your `~/.claude`. To set up the same skills and rules
+in the cloud VM, put these two lines in the setup script of the cloud environment:
+
+```sh
+git clone https://github.com/kgrigorev/skills /root/src/skills
+/root/src/skills/user/cloud-setup
+```
+
+`user/cloud-setup` runs `user/install`. The cloud keeps a snapshot of the VM after the setup
+script. Thus, the snapshot gets new skills only when the setup script or the allowed hosts change,
+or after about seven days. A SessionStart hook in the user settings of the VM does not run in a
+hosted environment.
+
+The cloud docs do not tell all of these points. Before you use a new environment, start one
+session and make sure that:
+
+1. `/root/.claude/skills` holds the skill links, and the session lists these skills.
+2. The session follows `user/AGENTS.md` (for example, it writes in STE).
+3. A push from `/root/src/skills` to a new branch on GitHub works. The GitHub proxy can stop a
+   push to a repo that is not attached to the session. To review past sessions in the cloud,
+   attach this repo too.
+4. `gh api` can open a pull request. The proxy stops GraphQL, thus `gh pr` does not work.
+5. The session writes its transcript to `/root/.claude/projects/`. A session that reviews
+   past sessions reads it there.
+
 ## Contributing
 
 Commits and PR text carry no AI attribution and use conventional commit subjects of at most 72

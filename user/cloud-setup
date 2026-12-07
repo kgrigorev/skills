@@ -1,0 +1,14 @@
+#!/bin/sh
+# Sets up a Claude Code cloud VM from this repo. The setup script of the cloud environment clones
+# the repo and runs this script:
+#   git clone https://github.com/kgrigorev/skills /root/src/skills
+#   /root/src/skills/user/cloud-setup
+# The script runs user/install. The cloud keeps a snapshot of the VM after the setup script. It runs
+# the setup script again only when the setup script or the allowed hosts change, or after about
+# seven days. A hosted environment runs no SessionStart hook from the user settings of the VM, thus
+# this script adds no hook. The setup script calls this name, thus a change to the setup of the VM
+# goes here and not into each environment.
+# Usage: user/cloud-setup
+set -eu
+here=$(cd "$(dirname "$0")" && pwd -P)
+exec "$here/install"
