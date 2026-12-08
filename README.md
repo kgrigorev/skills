@@ -70,16 +70,10 @@ git clone https://github.com/kgrigorev/skills /root/src/skills
 ```
 
 The cloud keeps a snapshot of the VM after the setup script. It runs the setup script again only
-when the setup script or the allowed hosts change, or after about seven days. Until then, the
-sessions do not get the skill changes that you push to GitHub. To get the changes in one session,
-run these commands in that session:
-
-```sh
-git -C /root/src/skills pull --ff-only
-/root/src/skills/user/install
-```
-
-A SessionStart hook in the user settings of the VM does not run in a hosted environment.
+when the setup script or the allowed hosts change, or after about seven days. Thus, the rule
+`user/claude-rules/cloud.md` tells each cloud session to pull the clone and run `user/install` at
+its start. Changed skills apply in that session, and changed instructions apply from the next
+session. A SessionStart hook in the user settings of the VM does not run in a hosted environment.
 
 The cloud docs do not tell all of these points. Before you use a new environment, start one
 session and make sure that:
