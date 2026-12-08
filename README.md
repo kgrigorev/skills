@@ -10,6 +10,7 @@ harnesses.
 | `pull-request` | Opens and updates GitHub PRs or GitLab MRs, manages stacked changes, and performs merges. |
 | `frontier` | Ships the next ready ticket from the repo's issue tracker: claim, build with `implement`, review, open the PRs, close. |
 | `settle` | Settles a GitHub PR or a stack of PRs with independent agent reviews and fixes (and a whole-stack review for a stack), then merges it when asked. |
+| `agent-loop` | Runs an unattended loop that merges a repo's tickets one at a time with writer agents, inside the limits and grants of the owner's kickoff. |
 | `mise` | Configures pinned tools, environment variables and mise tasks, and chooses between mise and ecosystem runners. |
 | `type-design` | Makes illegal states unrepresentable and validates external input at boundaries. |
 | `functional-core` | Separates decisions into pure functions from I/O in an imperative shell. |

@@ -1,0 +1,44 @@
+# Log
+
+The log is one open ticket on the repo's tracker, titled `Agent loop log, <UTC date>`, with no
+labels, and its first comment for loop data. Where the tracker has no comments (`.scratch`), the
+log is two files in the coordinator's folder, and the status goes to the owner in chat.
+
+Edit the body only when one of its values changes. Each time comes from `date -u`.
+
+## Body
+
+```markdown
+## Status
+
+State: <running | waiting for me | stopped: reason>. Now: <tickets and steps>.
+For you: <n> items
+Done: <m> merged, <p> parked, <f> failed.
+Quota: <percent>% (<start>% at the start, about <cost>% for each ticket). Room for about <N> more tickets.
+Last update: <UTC time>. Next wake by <UTC time>.
+
+## Needs you
+
+<Numbered, oldest first: ticket and title, top PR URL, head sha, one question in plain words, what
+"yes <ticket>" does, and the diff. Or: None.>
+
+## Done for users
+
+<One line for each merged ticket, newest first: UTC date, ticket, title, PRs, and one or two plain
+sentences on what a user can now do, or "No change for users: ...".>
+
+## Tickets
+
+| Ticket | State | Step | PRs | % at claim | % at end |
+|---|---|---|---|---|---|
+```
+
+## Loop data comment
+
+The loop id, the start percent and time, the coordinator's folder, the repo profile, the kickoff
+word for word and each later owner change to it, and for each ticket: its branches, its running agents, its
+settle table (heads, counts, comment URLs), its decisions and its cleanup. End with the retro lines:
+each cost seen in the run, with its count.
+
+Write a log edit to a file first, then post it in a later call, so that a failed write cannot post
+an old body.

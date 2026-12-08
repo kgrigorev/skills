@@ -1,0 +1,3 @@
+interface:
+  display_name: "Agent loop"
+  short_description: "Merge a repo's tickets one at a time with writer agents, from the owner's kickoff"
