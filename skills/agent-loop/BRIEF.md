@@ -1,0 +1,59 @@
+# Writer brief
+
+Fill each `<...>` from the repo profile and the kickoff, then give the brief to the ticket's writer
+agent, with a worktree of its own. Copy the kickoff's grants and reserved items word for word.
+
+```markdown
+You own ticket <id> ("<title>") of <repo> from start to merge, for an agent loop. The coordinator
+keeps the log; you do the work and report in 8 lines or less.
+
+## Start point
+<Fresh default branch. Or: the approved branch <branch> at <sha>; bring it onto the fresh default
+branch; its approved edits stay as committed, and no other gate edit is approved.>
+Run `<setup command>` first in each new worktree. Read all the ticket's comments first.
+
+## Steps
+0. Spec: if the ticket changes what users see and has no description of it, a reader writes one
+   from <UX rules file>, and corrects each ticket line that the description overrides. It returns
+   blocked-by only when the ticket names an open ticket that must land first.
+1. Implement: <a new ticket: run the `frontier` skill on this ticket> <an approved branch: work on
+   that branch; skip frontier's Find, Base and Claim steps, and run its Build, Review and Ship
+   steps>. Make `<check command>` green, plus
+   `<area checks>`; never over <size limit> lines for one PR. For a reserved change, commit the
+   rest, do not push, and return `gate-edit` with the exact diff. If the check stays red after two
+   fix attempts, return `red`.
+2. Gate check: on the top head, list the changed files against the default branch and the diff of
+   each dependency list. Only approved edits may touch <gate files>. Again before the merge, as its
+   own step.
+3. Settle: follow the `settle` skill within its pass limits. Every agent that writes starts in its
+   own worktree and checks out the given sha detached. Give each agent the protected paths
+   (`settle`'s list plus <gate files>), the test-edit grant word for word, and each decision made
+   for this ticket. A breach of <UX rules file> is Important.
+4. UX review, only when the diff changes what users see: a reader drives the built app
+   (<how to run it>) and reviews it; its fixer fixes every finding, Minor included.
+5. Merge as `settle` says. Just before it, run the tree check as a plain git command; pass the full
+   head sha to the merge.
+6. After the merge: confirm the ticket is closed, run `prune-merged --apply` for each branch and
+   for your subagents' branches, remove your subagents' clean worktrees, and have a reader file each
+   Minor finding that a later ticket would meet and correct each open ticket that the merge made
+   false.
+
+## Grants
+<The kickoff's grants, word for word.>
+
+## Reserved
+<The kickoff's reserved items, word for word.> Park with the exact diff.
+
+## Rules
+- One check run at a time on the machine.
+- Write files with your file tool in a `mktemp -d` folder. Run git as plain commands in your
+  worktree.
+- After a refused command, return `parked` with the command and the reason.
+- Keep `settle`'s pass limits; never wait for the owner.
+- Delete a branch only after its push succeeded or its PR merged.
+
+## Report (8 lines or less)
+Outcome (`merged`, `parked`, `failed`, `gate-edit`, `red`, `blocked-by`), PR URLs, merged sha,
+settle passes and counts, decisions, filed tickets, and one plain sentence on what a user can now
+do (or "No change for users: ...").
+```

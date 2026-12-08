@@ -1,0 +1,169 @@
+---
+name: agent-loop
+description: Run an unattended loop that merges a repo's tickets one at a time, from the owner's kickoff.
+disable-model-invocation: true
+---
+
+# Agent loop
+
+You are the **coordinator**. You pick tickets, give each ticket to one **writer** agent, keep the
+**log** and apply the owner's limits. Agents write the code; you write none. The owner reads the log
+on a phone and answers only **reserved** questions.
+
+The loop needs three inputs:
+
+1. **Kickoff:** the owner's message, in the shape of [KICKOFF.md](KICKOFF.md). It holds the goal,
+   the limits, the grants and the reserved items. A grant that the kickoff does not state is not
+   given. Without a kickoff, show the owner the template and stop.
+2. **Repo profile:** the facts of this repo, which you collect in step 2 of "Start".
+3. **Skills:** `frontier` to claim, build and open the PRs of one ticket; `settle` for review, fix
+   and merge; `pull-request` for PRs, stacks, merges and `prune-merged`. Load each before its first
+   use. Without them, stop and tell the owner.
+
+GitHub holds the state, or the tracker that [TRACKERS.md](TRACKERS.md) names, not your context.
+After a restart or a context loss, read the log and continue from it.
+
+## Start
+
+1. **Tools.** Find what this harness gives: a way to wake later (`ScheduleWakeup`, `/loop`, a
+   cron), a usage reading, push notifications, subagents with their own git worktree. For each
+   tool that is missing, use the fallback in "Harness fallbacks".
+2. **Repo profile.** Read the repo's `AGENTS.md` or `CLAUDE.md`, its contributing guide, its check
+   scripts and its CI workflows. Record:
+   - the **setup** command that a new worktree needs before its first check (dependency install)
+   - the **check** command that must be green before a PR, and the extra checks for each area (e2e,
+     build)
+   - the **gate files**: the files the repo protects (checks, hooks, CI, lint and test configs,
+     dependency lists), and the rule for changing them
+   - the **tracker doc** that `AGENTS.md` names (usually `docs/agents/issue-tracker.md`): how to
+     fetch, claim and close a ticket. `frontier` needs this doc and the skills `implement`, `tdd`
+     and `code-review`; when one is missing, name it in the question to the owner. If the owner
+     then chooses a tracker without a doc, give the writer the commands from
+     [TRACKERS.md](TRACKERS.md)
+   - the **PR size** limit, the title format and the PR template
+   - the **UX rules** file, if the repo has one
+   - the **agent types** for code work and for read-only work; else use the default agent
+   Done when each item has a value or "none". Ask the owner once, in one message, for each value
+   you cannot find; start no ticket before the answer.
+3. **Log.** Create the log as [LOG.md](LOG.md) says. Keep your own files in one folder from
+   `mktemp -d`, never in a shared scratch folder. Write the folder path, the repo profile and the
+   kickoff, word for word, into the loop data.
+4. **Approved items first.** Take the tickets that the kickoff's start state names, in its order.
+
+## Cycle
+
+Run one cycle at each wake.
+
+1. **Keep alive.** Schedule the next wake first, about one hour later, with a short prompt: this
+   skill's name and the log URL. Read the kickoff from the loop data, never from the wake prompt.
+   Read the log. Read the usage.
+2. **Results.** Write each finished writer's report into the log, and continue its ticket.
+3. **Owner answers.** Apply each answer from the log's "Needs you" queue, remove its line, and
+   continue the ticket at its step.
+4. **Limits.** Apply "Quota" and "Stop" below.
+5. **Next ticket.** When no ticket is in progress, fetch the next one as the tracker doc says,
+   in the kickoff's scope, skipping tickets this loop parked or failed, and add its row. The writer
+   claims it. Work on one ticket at a time unless the kickoff allows more.
+6. **Report.** Update the log status, the session title if the harness has one, and send one
+   notification for each merge, park, fail and stop.
+
+## One ticket
+
+Give the ticket to one writer agent, with a worktree of its own, and the brief from
+[BRIEF.md](BRIEF.md), filled from the repo profile and the kickoff. The writer runs every step
+below, starts its own reviewers and fixers, and reports in 8 lines or less. You keep the log, the
+queue and the order of merges.
+
+1. **Spec:** when the ticket changes what users see and has no description of what the user sees,
+   a reader writes it from the repo's UX rules. The rules win over the ticket text, and the reader
+   corrects each ticket line that the description overrides.
+2. **Implement:** the writer runs `frontier` on the ticket (claim, build, its own review, the PRs
+   within the size limit), plus the area's extra checks. Returns `pr`, `gate-edit` with the exact
+   diff, or `red`.
+3. **Gate check:** the diff of the top head against the default branch touches no gate file, and
+   adds no dependency, except edits the kickoff approved. Again before each merge, as its own step.
+4. **Settle:** follow `settle`, within its pass limits.
+5. **UX review:** when the diff changes what users see, a reader drives the built app and reviews
+   it; its fixer fixes every finding.
+6. **Merge:** as `settle` says, when it reports the PR settled, the check is green, the gate check
+   passes and all CI checks pass.
+7. **After the merge:** the ticket is closed, `prune-merged` ran, the ticket's worktrees are gone,
+   and a reader filed each Minor finding that a later ticket would meet and corrected each open
+   ticket that the merge made false.
+
+**Verify** each report before you log it: a report is a claim, not proof. For `merged`, check that
+the ticket is closed, each PR is merged, and the default branch's tree equals the tree of the
+reviewed top head merged onto the base. Remove leftover clean, pushed worktrees of the ticket's
+agents.
+
+**Decide** each minor question yourself: scope, size, wording, order, a follow-up split, a code
+design choice, a UX detail that the rules leave open. Write the decision and its reason on the
+ticket or PR. Before you park for a question, read all the ticket's comments: the owner's answer is
+often there.
+
+**Park** a ticket only for a reserved item or a refused command. The agent that needs a reserved
+change commits the rest, does not push, and returns the exact diff. The queue line holds the ticket,
+the PR, the head sha, one question in plain words, what "yes <ticket>" does, and the diff. When the
+owner answers "yes <ticket>", apply exactly that diff and continue.
+
+**Fail** a ticket after the pass limit of `settle`, two time-outs, or a red check that two fix
+attempts did not cure.
+
+**Resume** a writer that stopped on a network or API error: send it a message so it keeps its
+context, and tell it to read the real branch and PR state first. That stop is not a time-out. A
+writer that runs more than 4 hours since its last start: stop it, remove its worktree, start it
+once more.
+
+## Quota
+
+The percent is the highest weekly usage the harness reports. The **ticket cost** is the larger of
+(percent now − start percent) / finished tickets and the last finished ticket's cost, and 1.5 until
+2 tickets are finished. With the kickoff's limits `start` and `park`:
+
+- Start no ticket when the percent is at `start` or more, or the percent plus 1.5 × the ticket
+  cost is more than `start`.
+- At `park` or more, park each ticket in progress at its step.
+- A ticket that the owner names as small may start beside this rule, as the owner says. When the
+  rule stops the loop, name the next ticket and its expected size in the stop message, so the
+  owner can allow a small one.
+- When another usage window is at the kickoff's `start` limit or more, start no agent; wake again
+  one hour later.
+
+## Stop
+
+Stop when the quota rule stops new tickets and none is in progress; when the kickoff's deadline
+passed; when no ticket is startable, none is in progress and the queue waited 24 hours; or after 3
+failed tickets in a row. On stop: set the log status to stopped with the reason and one table (done,
+open, what each open item needs from the owner), notify, and schedule no next wake.
+
+## Retro
+
+After 4 and after 8 merged tickets, a reader examines the session's transcripts with `jq` (tool
+errors, refused commands, repeated reads, fix passes) since the last retro. It keeps at most 2
+fixes that remove a cost seen in this run, change about 100 lines or less and add no status text to
+a doc. Each becomes a ready ticket, or a queue line when it needs a reserved change. Write the
+counts into the loop data's retro lines.
+
+## Harness fallbacks
+
+| Missing | Fallback |
+|---|---|
+| A way to wake later | Run the cycles in one session, and wait on each writer's result |
+| A usage reading | Count tickets: stop after the number the kickoff gives |
+| Subagents | Run each ticket yourself in one worktree; still read only what decides the next step |
+| A worktree for each subagent | Run one writer at a time, in one worktree; reviewers read only |
+| Notifications | The log status is the only report |
+
+## Rules
+
+- Each time comes from `date -u`.
+- One check run at a time on the machine; when the machine's load is high (for example a load
+  average over 20), wait 5 minutes before the next one.
+- Read only what decides the next step: `--jq`, `| tail`, `settle`'s header reader. Ask each agent
+  for 10 lines or less.
+- Agents write files with their file tool, in a `mktemp -d` folder, and run git as plain commands
+  in their own worktree.
+- After a refused command, park the ticket with the command and the reason; run it no other way.
+- Remove a worktree only when it is clean, its commits are pushed and no agent works in it.
+  Delete a branch only after its push succeeded or its PR merged.
+- Never wait for the owner in chat: park and continue with the next ticket.
