@@ -1,7 +1,7 @@
 # Trackers
 
 Use this file for the log, and for picking, claiming and closing only when the repo has no tracker
-doc. When `AGENTS.md` names a tracker doc (for example `docs/agents/issue-tracker.md`), its rules
+doc and the owner chose this tracker. When `AGENTS.md` names a tracker doc (for example `docs/agents/issue-tracker.md`), its rules
 win, and `frontier` follows them.
 
 | Action | GitHub issues | GitLab issues | `.scratch` tickets |

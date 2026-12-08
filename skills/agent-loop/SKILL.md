@@ -36,8 +36,10 @@ After a restart or a context loss, read the log and continue from it.
    - the **gate files**: the files the repo protects (checks, hooks, CI, lint and test configs,
      dependency lists), and the rule for changing them
    - the **tracker doc** that `AGENTS.md` names (usually `docs/agents/issue-tracker.md`): how to
-     fetch, claim and close a ticket. Without one, use [TRACKERS.md](TRACKERS.md) and give the
-     writer its claim and close commands in place of `frontier`'s
+     fetch, claim and close a ticket. `frontier` needs this doc and the skills `implement`, `tdd`
+     and `code-review`; when one is missing, name it in the question to the owner. If the owner
+     then chooses a tracker without a doc, give the writer the commands from
+     [TRACKERS.md](TRACKERS.md)
    - the **PR size** limit, the title format and the PR template
    - the **UX rules** file, if the repo has one
    - the **agent types** for code work and for read-only work; else use the default agent

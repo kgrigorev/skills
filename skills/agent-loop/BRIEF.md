@@ -16,8 +16,9 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
 0. Spec: if the ticket changes what users see and has no description of it, a reader writes one
    from <UX rules file>, and corrects each ticket line that the description overrides. It returns
    blocked-by only when the ticket names an open ticket that must land first.
-1. Implement: run the `frontier` skill on this ticket <or, with no tracker doc: claim with
-   <claim command>, then follow frontier's steps 2 to 6>. Make `<check command>` green, plus
+1. Implement: <a new ticket: run the `frontier` skill on this ticket> <an approved branch: work on
+   that branch; skip frontier's Find, Base and Claim steps, and run its Build, Review and Ship
+   steps>. Make `<check command>` green, plus
    `<area checks>`; never over <size limit> lines for one PR. For a reserved change, commit the
    rest, do not push, and return `gate-edit` with the exact diff. If the check stays red after two
    fix attempts, return `red`.
