@@ -11,7 +11,7 @@ win, and `frontier` follows them.
 | Claim | Assign to the owner's account | Assign | As the repo's tracker doc says (for example a commit on the default branch); else ask the owner once |
 | Comment | `gh issue comment <n> --body-file <f>` | `glab issue note <n> --message <text>` | A line in the ticket file, committed with the ticket's PR |
 | Close | `Closes #<n>` in the top PR | `Closes #<n>` in the top MR | As the tracker doc says, in the ticket's PR |
-| Log | An issue and its first comment | An issue and its first note | Two files in the coordinator's folder |
+| Log | An issue and its first comment | An issue and its first note | An issue on the code host's tracker |
 | Review and merge | `settle` | Park at the settle step: `settle` supports GitHub PRs only | `settle` when the code host is GitHub |
 
 Without a terminal, `gh issue view <n>` prints no comments and `--comments` prints only the

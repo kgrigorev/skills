@@ -1,16 +1,16 @@
 # Kickoff template
 
-The owner fills this and sends it with `/loop` (or as the first message where the harness has no
-`/loop`). Each `<...>` is the owner's choice; the coordinator never fills one. Delete a line to not
-give it.
+The coordinator fills this in "Start" step 3 and shows it to the owner in chat. Each `<...>` is the
+owner's choice: the coordinator proposes the value in the template and asks. The owner removes a
+line to not give it, and says yes to the whole text.
 
 ```markdown
-Run the agent loop (skill `agent-loop`) on <owner/repo>. I am the owner.
+Agent loop on <owner/repo>, ticket set <ticket set>. Agreed with the owner on <UTC date>.
 
 ## Goal and limits
 
 - Goal: merge <as many tickets as the limits allow | the tickets ...>, before <UTC date and time>.
-- Scope: <all areas | labels or folders>. Retro tickets do not count.
+- Scope: the tickets of <ticket set>. Retro tickets do not count.
 - Quota: start limit <85>%, park limit <90>%. Without a usage reading: at most <n> tickets.
 - Parallel: <one ticket at a time | up to n tickets when they touch different areas>.
 

@@ -1,20 +1,28 @@
 ---
 name: agent-loop
-description: Run an unattended loop that merges a repo's tickets one at a time, from the owner's kickoff.
+description: Run an unattended loop that merges a ticket set's tickets one at a time, from a kickoff agreed with the owner.
+argument-hint: <ticket set>
 disable-model-invocation: true
 ---
 
 # Agent loop
 
 You are the **coordinator**. You pick tickets, give each ticket to one **writer** agent, keep the
-**log** and apply the owner's limits. Agents write the code; you write none. The owner reads the log
-on a phone and answers only **reserved** questions.
+**log** and apply the owner's limits. Agents write the code; you write none. The owner agrees the
+kickoff at the start, then reads the log on a phone and answers only **reserved** questions.
+
+`$ARGUMENTS` is the **ticket set**: a `.scratch` folder slug, a label or a map issue, as the
+repo's tracker doc defines it. With no argument, ask for it. The owner runs `/loop /agent-loop
+<ticket set>` for an unattended loop, or `/agent-loop <ticket set>` to stay in one session.
+
+At each start, find the open log of this ticket set ([LOG.md](LOG.md)). With a log, read the agreed
+kickoff from its loop data and continue at "Cycle". Without one, run "Start".
 
 The loop needs three inputs:
 
-1. **Kickoff:** the owner's message, in the shape of [KICKOFF.md](KICKOFF.md). It holds the goal,
-   the limits, the grants and the reserved items. A grant that the kickoff does not state is not
-   given. Without a kickoff, show the owner the template and stop.
+1. **Kickoff:** the goal, the limits, the grants and the reserved items, agreed with the owner in
+   the session in the shape of [KICKOFF.md](KICKOFF.md). A grant that the agreed kickoff does not
+   state is not given.
 2. **Repo profile:** the facts of this repo, which you collect in step 2 of "Start".
 3. **Skills:** `frontier` to claim, build and open the PRs of one ticket; `settle` for review, fix
    and merge; `pull-request` for PRs, stacks, merges and `prune-merged`. Load each before its first
@@ -43,20 +51,23 @@ After a restart or a context loss, read the log and continue from it.
    - the **PR size** limit, the title format and the PR template
    - the **UX rules** file, if the repo has one
    - the **agent types** for code work and for read-only work; else use the default agent
-   Done when each item has a value or "none". Ask the owner once, in one message, for each value
-   you cannot find; start no ticket before the answer.
-3. **Log.** Create the log as [LOG.md](LOG.md) says. Keep your own files in one folder from
+   Done when each item has a value or "none".
+3. **Kickoff.** Fill [KICKOFF.md](KICKOFF.md) with the ticket set, the repo profile's gate files
+   and the ready tickets of the set, and show it to the owner in chat with each open value as a
+   short question (deadline, quota limits, start state) and each value you could not find in step
+   2. Change it as the owner answers. Done when the owner says yes to the whole text; start no
+   ticket before that.
+4. **Log.** Create the log as [LOG.md](LOG.md) says. Keep your own files in one folder from
    `mktemp -d`, never in a shared scratch folder. Write the folder path, the repo profile and the
-   kickoff, word for word, into the loop data.
-4. **Approved items first.** Take the tickets that the kickoff's start state names, in its order.
+   agreed kickoff, word for word, into the loop data.
+5. **Approved items first.** Take the tickets that the kickoff's start state names, in its order.
 
 ## Cycle
 
 Run one cycle at each wake.
 
-1. **Keep alive.** Schedule the next wake first, about one hour later, with a short prompt: this
-   skill's name and the log URL. Read the kickoff from the loop data, never from the wake prompt.
-   Read the log. Read the usage.
+1. **Keep alive.** Schedule the next wake first, about one hour later, with the same prompt that
+   started the loop (`/agent-loop <ticket set>`). Read the log. Read the usage.
 2. **Results.** Write each finished writer's report into the log, and continue its ticket.
 3. **Owner answers.** Apply each answer from the log's "Needs you" queue, remove its line, and
    continue the ticket at its step.
@@ -166,4 +177,5 @@ counts into the loop data's retro lines.
 - After a refused command, park the ticket with the command and the reason; run it no other way.
 - Remove a worktree only when it is clean, its commits are pushed and no agent works in it.
   Delete a branch only after its push succeeded or its PR merged.
-- Never wait for the owner in chat: park and continue with the next ticket.
+- After the kickoff is agreed, never wait for the owner in chat: park and continue with the next
+  ticket.
