@@ -28,3 +28,17 @@
   `user/claude-rules` holds the rules for Claude Code only. `user/install` links them into
   `~/.claude/rules`, and `~/.claude/CLAUDE.md` keeps only the import line.
 - Coding standards: read `CODING_STANDARDS.md` before editing or reviewing repository files.
+
+## Agent skills
+
+### Issue tracker
+
+Issues are GitHub issues in `kgrigorev/skills`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Each triage role uses the label of the same name, such as `needs-triage`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and one `docs/adr/` at the repo root. See `docs/agents/domain.md`.
