@@ -111,7 +111,8 @@ design choice, a UX detail that the rules leave open. Write the decision and its
 ticket or PR. Before you park for a question, read all the ticket's comments: the owner's answer is
 often there.
 
-**Park** a ticket only for a reserved item or a refused command. The agent that needs a reserved
+**Park** a ticket only for a reserved item, a refused command, the park limit in "Quota", or a
+stop that the owner asks for. The agent that needs a reserved
 change commits the rest, does not push, and returns the exact diff. The queue line holds the ticket,
 the PR, the head sha, one question in plain words, what "yes <ticket>" does, and the diff. When the
 owner answers "yes <ticket>", apply exactly that diff and continue.
@@ -141,9 +142,10 @@ The percent is the highest weekly usage the harness reports. The **ticket cost**
 
 ## Stop
 
-Stop when the quota rule stops new tickets and none is in progress; when the kickoff's deadline
-passed; when no ticket is startable, none is in progress and the queue waited 24 hours; or after 3
-failed tickets in a row. On stop: set the log status to stopped with the reason and one table (done,
+Stop when the owner asks to stop; when the quota rule stops new tickets and none is in progress;
+when the kickoff's deadline passed; when no ticket is startable, none is in progress and the queue
+waited 24 hours; or after 3 failed tickets in a row. When the owner asks to stop, first park each
+ticket in progress at its step. On stop: set the log status to stopped with the reason and one table (done,
 open, what each open item needs from the owner), notify, and schedule no next wake.
 
 ## Retro
