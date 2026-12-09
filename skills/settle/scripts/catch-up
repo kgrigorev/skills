@@ -54,9 +54,11 @@ while [ "$commit" != "$reviewed" ]; do
   status=0
   merged=$(git -c merge.directoryRenames=conflict merge-tree --write-tree "$first" "$second" \
     2>"$dir/merge-errors") || status=$?
-  cat "$dir/merge-errors" >&2
-  # Some git versions report a tree that they cannot read only with an error line, then merge an
-  # empty tree. A warning or a trace line is not an error.
+  # The exit status comes from the file. A stderr that cannot take a copy of it does not change
+  # the exit status.
+  cat "$dir/merge-errors" >&2 || :
+  # Some git versions report a tree that they cannot read only with an error line, then write a
+  # tree without the parts that they could not read. A warning or a trace line is not an error.
   found=0
   grep -q '^error: ' "$dir/merge-errors" || found=$?
   [ "$found" -le 1 ] || { echo 'catch-up: could not search the git errors' >&2; exit 2; }
