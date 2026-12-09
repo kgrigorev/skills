@@ -47,7 +47,12 @@ EOF
 for tool in add-apt-repository apt-get; do
   printf '#!/bin/sh\necho "%s $*" >>"$LOG"\n[ -z "${APT_FAILS:-}" ]\n' "$tool" >"$bin/$tool"
 done
-chmod +x "$bin/mise-stub" "$bin/curl" "$bin/add-apt-repository" "$bin/apt-get"
+# dpkg-query gives the version of the installed git: the PPA version, or $INSTALLED_GIT.
+cat >"$bin/dpkg-query" <<'EOF'
+#!/bin/sh
+printf 'git\t%s\n' "${INSTALLED_GIT:-1:2.56.1-0ppa1~ubuntu24.04.1}"
+EOF
+chmod +x "$bin/mise-stub" "$bin/curl" "$bin/add-apt-repository" "$bin/apt-get" "$bin/dpkg-query"
 export MISE_STUB="$bin/mise-stub"
 
 # Checkouts: aeon has a remote with an archive tag, the other repos are plain folders.
@@ -88,6 +93,7 @@ for repo in aeon skills kesk trmn; do
 done
 check 'git comes from the git-core PPA' '[ "$(grep -E "^(add-apt-repository|apt-get) " "$LOG")" = \
   "$(printf "add-apt-repository -y ppa:git-core/ppa\napt-get install -y -q git")" ]'
+check 'the PPA git gives no message' '! grep -q "cannot install git" "$root/out"'
 check 'aeon gets its archive tags' '[ "$(git -C "$workdir/aeon" tag --list "archive/*")" = archive/old ]'
 check 'kesk runs its own setup task' 'grep -qx "kesk mise run setup" "$LOG"'
 check 'trmn installs the locked packages' 'grep -qx "trmn mise exec -- pnpm install --frozen-lockfile" "$LOG"'
@@ -106,10 +112,16 @@ check 'run without a login exits 0' 'run "$home"'
 check 'a failed tag fetch is reported' 'grep -q "cannot fetch the archive tags of aeon" "$root/out"'
 check 'kesk still runs its setup task' 'grep -qx "kesk mise run setup" "$LOG"'
 
-# Without the PPA, the old git stays, and the steps after it still run.
+# If apt cannot install the PPA git, the Ubuntu git stays, and the steps after it run.
 check 'run without the PPA exits 0' '(APT_FAILS=1; export APT_FAILS; run "$home")'
 check 'a failed git install is reported' 'grep -q "cannot install git from the git-core PPA" "$root/out"'
 check 'mise still installs the tools' 'grep -qx "skills mise install -q" "$LOG"'
+
+# apt can give exit 0 and keep the Ubuntu git, for example when the PPA index does not download.
+check 'run with the Ubuntu git exits 0' \
+  '(INSTALLED_GIT=1:2.43.0-1ubuntu7.4; export INSTALLED_GIT; run "$home")'
+check 'a git that is not from the PPA is reported' \
+  'grep -q "cannot install git from the git-core PPA" "$root/out"'
 
 # A failing step stops the script with an error.
 check 'a failing step gives a non-zero exit' '! (MISE_FAILS_ON="install -q"; export MISE_FAILS_ON; run "$home")'

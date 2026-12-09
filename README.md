@@ -71,8 +71,8 @@ git clone https://github.com/kgrigorev/skills /root/src/skills
 /root/src/skills/user/cloud-setup
 ```
 
-`user/cloud-setup` runs `user/install`, installs mise and git from the git-core PPA, and installs
-the tools and packages of each of your repos that the session has. The environment settings do not
+`user/cloud-setup` runs `user/install`, installs mise, installs git from the git-core PPA, and
+installs the tools and packages of each of your repos that the session has. The environment settings do not
 live in git, so the script body lives here and the environment holds only these two lines.
 
 The cloud keeps a snapshot of the VM after the setup script. It runs the setup script again only

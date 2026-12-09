@@ -21,9 +21,12 @@ if ! command -v mise >/dev/null 2>&1; then
   MISE_VERSION=v2026.11.8 sh "$installer"
 fi
 
-# The Ubuntu git of the cloud VM is too old: its merge-tree gives exit 0 on a tree that it cannot
-# read, thus tests/settle/scripts fails in scripts/check. The CI runners get git from this PPA too.
-{ add-apt-repository -y ppa:git-core/ppa >/dev/null && apt-get install -y -q git >/dev/null; } ||
+# The Ubuntu git of the cloud VM gives exit 0 from merge-tree on a tree that it cannot read.
+# Thus tests/settle/scripts gives exit 1 in scripts/check. The CI runners get git from this PPA.
+# add-apt-repository gives exit 0 also when its apt-get update is not satisfactory. Then apt-get
+# keeps the Ubuntu git, thus the version of the installed git must come from the PPA.
+{ add-apt-repository -y ppa:git-core/ppa >/dev/null && apt-get install -y -q git >/dev/null &&
+  dpkg-query -W git | grep -q ppa; } ||
   echo "cloud-setup: cannot install git from the git-core PPA" >&2
 
 # These are folders of the current directory. A "skills" folder there can differ from the clone
