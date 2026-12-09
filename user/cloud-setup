@@ -1,7 +1,7 @@
 #!/bin/sh
 # Sets up a Claude Code cloud VM after the environment cloned its repos: the user's skills and
-# rules, mise, and the tools and packages of the repos that are present. A repo that is not
-# present is skipped, and a second run of this script changes nothing.
+# rules, mise, git from the git-core PPA, and the tools and packages of the repos that are present.
+# A repo that is not present is skipped. A second run changes nothing, except a newer git.
 # Run it from the folder that holds the checkouts. The environment's setup script is:
 #   git clone https://github.com/kgrigorev/skills /root/src/skills
 #   /root/src/skills/user/cloud-setup
@@ -20,6 +20,11 @@ if ! command -v mise >/dev/null 2>&1; then
   curl -fsSL https://mise.run >"$installer"
   MISE_VERSION=v2026.11.8 sh "$installer"
 fi
+
+# The Ubuntu git of the cloud VM is too old: its merge-tree gives exit 0 on a tree that it cannot
+# read, thus tests/settle/scripts fails in scripts/check. The CI runners get git from this PPA too.
+{ add-apt-repository -y ppa:git-core/ppa >/dev/null && apt-get install -y -q git >/dev/null; } ||
+  echo "cloud-setup: cannot install git from the git-core PPA" >&2
 
 # These are folders of the current directory. A "skills" folder there can differ from the clone
 # in $repo.

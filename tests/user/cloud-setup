@@ -1,5 +1,5 @@
 #!/bin/sh
-# Tests user/cloud-setup against temporary checkouts and stand-ins for mise, curl and pnpm.
+# Tests user/cloud-setup against temporary checkouts and stand-ins for mise, curl, apt and pnpm.
 # Needs git.
 # Usage: tests/user/cloud-setup   (KEEP=1 keeps the temporary directory)
 # shellcheck disable=SC2016 # check() evaluates its second argument, so it stays unexpanded
@@ -44,7 +44,10 @@ mkdir -p "$HOME/.local/bin"
 cp "$MISE_STUB" "$HOME/.local/bin/mise"
 INSTALLER
 EOF
-chmod +x "$bin/mise-stub" "$bin/curl"
+for tool in add-apt-repository apt-get; do
+  printf '#!/bin/sh\necho "%s $*" >>"$LOG"\n[ -z "${APT_FAILS:-}" ]\n' "$tool" >"$bin/$tool"
+done
+chmod +x "$bin/mise-stub" "$bin/curl" "$bin/add-apt-repository" "$bin/apt-get"
 export MISE_STUB="$bin/mise-stub"
 
 # Checkouts: aeon has a remote with an archive tag, the other repos are plain folders.
@@ -83,6 +86,8 @@ for repo in aeon skills kesk trmn; do
   check "$repo trusts its mise.toml and installs its tools" \
     'grep -qx "$repo mise trust -q" "$LOG" && grep -qx "$repo mise install -q" "$LOG"'
 done
+check 'git comes from the git-core PPA' '[ "$(grep -E "^(add-apt-repository|apt-get) " "$LOG")" = \
+  "$(printf "add-apt-repository -y ppa:git-core/ppa\napt-get install -y -q git")" ]'
 check 'aeon gets its archive tags' '[ "$(git -C "$workdir/aeon" tag --list "archive/*")" = archive/old ]'
 check 'kesk runs its own setup task' 'grep -qx "kesk mise run setup" "$LOG"'
 check 'trmn installs the locked packages' 'grep -qx "trmn mise exec -- pnpm install --frozen-lockfile" "$LOG"'
@@ -100,6 +105,11 @@ git -C "$workdir/aeon" remote set-url origin "$root/missing"
 check 'run without a login exits 0' 'run "$home"'
 check 'a failed tag fetch is reported' 'grep -q "cannot fetch the archive tags of aeon" "$root/out"'
 check 'kesk still runs its setup task' 'grep -qx "kesk mise run setup" "$LOG"'
+
+# Without the PPA, the old git stays, and the steps after it still run.
+check 'run without the PPA exits 0' '(APT_FAILS=1; export APT_FAILS; run "$home")'
+check 'a failed git install is reported' 'grep -q "cannot install git from the git-core PPA" "$root/out"'
+check 'mise still installs the tools' 'grep -qx "skills mise install -q" "$LOG"'
 
 # A failing step stops the script with an error.
 check 'a failing step gives a non-zero exit' '! (MISE_FAILS_ON="install -q"; export MISE_FAILS_ON; run "$home")'
