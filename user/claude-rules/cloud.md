@@ -11,5 +11,3 @@
   `mise run layout:check` fails without them.
 - **Branch after a merge:** the cloud gives the session one branch name and does not accept a
   force push. After a merge, the **Push** rule of `user/AGENTS.md` applies also to that branch.
-- **Cleanup after merge:** the rule of `user/AGENTS.md` applies also to the checkouts in
-  `/home/user`.
