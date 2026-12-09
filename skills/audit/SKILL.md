@@ -42,7 +42,7 @@ into one. The audit is read-only: never edit the target.
    message so they run in parallel. Each prompt gives the target path, that
    batch's packages, and the [criteria](#criteria) below verbatim, since an
    auditor cannot read this skill. If the repo defines no such agent, start
-   general-purpose read-only agents with the same brief: cognitive load by
+   general-purpose readers with the same brief: cognitive load by
    the criteria, readability, idiomatic use, conciseness, and YAGNI/KISS,
    findings ranked by impact with file and line.
 5. **Merge.** When all have reported:

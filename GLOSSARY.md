@@ -26,7 +26,9 @@ command**, a hook or a CI workflow runs it.
 **Gate file**:
 A file, or a part of a file, that the repository names as a gate file. Check scripts, hooks, CI
 workflows, linter and test configs, and the tests that a change finds in the repository are also
-**Gate files**. Each edit to a **Gate file** is **Weaker verification**.
+**Gate files**. Each edit to a **Gate file** is **Weaker verification**. In an **Agent loop**,
+the repo profile of `skills/agent-loop/SKILL.md` lists the **Gate files**. The test-edit grant of
+the **Kickoff** lets the **Writer** and the fixers change existing tests.
 _Avoid_: protected file
 
 **Weaker verification**:
@@ -46,8 +48,8 @@ A chain of PRs in which each PR has the PR below it as its base.
 _Avoid_: PR chain, PR train
 
 **Settled**:
-The state of a PR or a **Stack** that `settle` can merge. `skills/settle/SKILL.md` ("2. Loop")
-gives the rule.
+The state of a PR or a **Stack** in which the last review of each PR reports no Critical and no
+Important **Finding**. `skills/settle/SKILL.md` ("2. Loop") gives the rule.
 
 **Scaffold stack**:
 One language toolchain that a `scaffold-<stack>` skill makes a new project for.
@@ -59,8 +61,7 @@ One problem that a **Reviewer** reports, at one of three levels: Critical, Impor
 ## Tickets
 
 **Ticket**:
-One unit of work in the issue tracker of a repository: a GitHub issue, a GitLab issue or a
-`.scratch` file.
+An issue or a `.scratch` file in the issue tracker of a repository that holds one unit of work.
 _Avoid_: issue (for a ticket of any kind)
 
 **Claim**:
@@ -89,8 +90,8 @@ The text that the **Owner** agrees before an **Agent loop** starts: its goal and
 grants, its **Reserved items** and its start state.
 
 **Reserved item**:
-An action that the **Kickoff** keeps for the **Owner**, such as any change to a **Gate file**
-or a new dependency. It is wider than **Weaker verification**.
+An action that the **Kickoff** keeps for the **Owner**, such as a change to a **Gate file** of
+the repo profile or a new dependency.
 
 **Needs you queue**:
 The list in the log of an **Agent loop** that holds each question for the **Owner**, with the
