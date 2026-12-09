@@ -1,21 +1,46 @@
 # GitHub
 
 Commands for [`SKILL.md`](SKILL.md) and [`STACKS.md`](STACKS.md) on GitHub, with the `gh` CLI.
+The commands use `gh api` REST calls, because some harnesses refuse GitHub GraphQL. `gh stack`,
+`gh pr`, `gh repo view`, `gh api graphql`, `scripts/land-squash-stack` and `scripts/prune-merged`
+use GraphQL. If the harness refuses
+GraphQL, tell the owner what you cannot see or do. Continue only when the owner tells you to.
 
 ## Open and update
 
-- **Default branch:** `gh repo view --json defaultBranchRef -q .defaultBranchRef.name`.
+- **Default branch:** `gh api 'repos/{owner}/{repo}' -q .default_branch`.
 - **Template:** `.github/pull_request_template.md`, or a file in `.github/PULL_REQUEST_TEMPLATE/`.
 - **Title rule:** a CI job that checks PR titles, in `.github/workflows/`.
-- **Create:** push the branch (`git push -u origin HEAD`), then
-  `gh pr create --assignee @me --title "<title>" --body-file -` with the body on stdin.
-- **Edit:** `gh pr edit <number> --title "<title>" --body-file -`.
-- **PRs based on a branch:** `gh pr list --base <branch> --state open`.
+- **Create:** push the branch (`git push -u origin HEAD`). Write the title and the body to files.
+  Then open the PR and assign it to yourself. The second command prints the PR's URL:
+
+  ```sh
+  n=$(gh api 'repos/{owner}/{repo}/pulls' -f "title=$(cat <title file>)" -f head=<branch> \
+    -f base=<base> -F body=@<body file> -q .number)
+  gh api "repos/{owner}/{repo}/issues/$n/assignees" -f "assignees[]=$(gh api user -q .login)" \
+    -q .html_url
+  ```
+
+- **Edit:** write the title and the body to files, then run:
+
+  ```sh
+  gh api -X PATCH 'repos/{owner}/{repo}/pulls/<number>' -f "title=$(cat <title file>)" \
+    -F body=@<body file>
+  ```
+
+- **PRs based on a branch:** `gh api 'repos/{owner}/{repo}/pulls?state=open&base=<branch>'`.
 
 ## Merge settings
 
 The methods the repo allows:
-`gh repo view --json mergeCommitAllowed,squashMergeAllowed,rebaseMergeAllowed`.
+
+```sh
+gh api 'repos/{owner}/{repo}' \
+  --jq '{allow_squash_merge, allow_merge_commit, allow_rebase_merge}'
+```
+
+When the repo allows more than one, use the method its `AGENTS.md` or contributing guide names;
+when none does, ask the owner.
 
 The commit message settings:
 
@@ -29,49 +54,72 @@ GitHub. Any other value, or `null` (the token cannot read the settings), means y
 
 ## Checks and reviews
 
-Run `gh pr checks <n> --watch --required` and wait for every required check. If a check finishes
-in a few seconds with an annotation starting `The job was not started`, it never ran; report it
-as blocked, not as a test failure. Get the check-run ID from the last path segment of the check's
-`link` (`gh pr checks <n> --json name,link`) and inspect its annotations with
-`gh api repos/{owner}/{repo}/check-runs/<id>/annotations`. Done when every required check passes;
-report a not-started check as blocked, never as a pass or test failure.
-
-Check the review state with `gh pr view <n> --json reviewDecision`. `REVIEW_REQUIRED` means wait
-for approval; `APPROVED` satisfies the review requirement. An empty value means no review is
-required. Classic branch protection can require reviews through `required_pull_request_reviews`:
+The rules of the PR's base branch set the required checks and reviews. Read the rulesets with
+`gh api 'repos/{owner}/{repo}/rules/branches/<base>'`, and the classic branch protection:
 
 ```sh
 gh api "repos/{owner}/{repo}/branches/<base>/protection"
 ```
 
 A `404` whose response says `Branch not protected` means no classic rule applies; a different
-`404` or a `403` can mean the token cannot read the settings, so ask the owner. Repository and
-organization rulesets can also require reviews; inspect applicable rules with
-`gh api repos/{owner}/{repo}/rules/branches/<base>` for a `pull_request` rule and
-`required_approving_review_count`; a positive count requires that many approvals. If
-`required_pull_request_reviews` is `null`, classic branch protection requires no review, but
-rulesets may still do so. Done when `reviewDecision` is not `REVIEW_REQUIRED` and any ruleset
-review requirement is satisfied.
+`404` or a `403` can mean the token cannot read the settings, so ask the owner.
+
+The required checks are the contexts in `required_status_checks` of the two reads. Read the check
+runs on the PR's head sha (`gh api 'repos/{owner}/{repo}/pulls/<n>' -q .head.sha`):
+
+```sh
+gh api --paginate 'repos/{owner}/{repo}/commits/<head>/check-runs?per_page=100' \
+  --jq '.check_runs[] | {id, name, status, conclusion}'
+```
+
+Read again until each required run is `completed`. A run passes with the `conclusion` `success`,
+`neutral` or `skipped`. A context can also be a commit status: read the newest one of each context
+with `gh api 'repos/{owner}/{repo}/commits/<head>/status' --jq '.statuses[]'`, not the top-level
+`state`. A required context with neither a run nor a status is pending: read again until one
+appears.
+
+If a check finishes in a few seconds with an annotation starting `The job was not started`, it
+never ran; report it as blocked, not as a test failure. Read the annotations of a run with its
+`id`: `gh api repos/{owner}/{repo}/check-runs/<id>/annotations`. Done when every required check
+passes; report a not-started check as blocked, never as a pass or test failure. A `completed` run
+with another conclusion failed: stop and report it.
+
+The required approvals are the highest `required_approving_review_count` of a `pull_request` rule
+and of the classic `required_pull_request_reviews`. Read the reviews:
+
+```sh
+gh api --paginate 'repos/{owner}/{repo}/pulls/<n>/reviews?per_page=100' \
+  --jq '.[] | {user: .user.login, state}'
+```
+
+For each reviewer, the last review whose `state` is `APPROVED`, `CHANGES_REQUESTED` or `DISMISSED`
+counts. Code-owner and last-push approvals show only in GitHub's merge refusal, which is the last
+review gate. Done when no counted review is `CHANGES_REQUESTED` and the `APPROVED` ones reach the
+required approvals.
 
 ## Merge a PR
 
-For a squash merge, pass the PR's title as the subject and its body as the message. GitHub takes
-`--subject` verbatim, so add the PR number yourself. The Claude Code cloud adds a footer to each
+Pass the method that "Merge settings" chooses as `merge_method`. For a squash merge, pass the PR's
+title as the subject and its body as the message. GitHub takes
+`commit_title` verbatim, so add the PR number yourself. The Claude Code cloud adds a footer to each
 PR body: a `---` line, then a line that names the tool.
 [`scripts/strip-cloud-footer`](scripts/strip-cloud-footer) removes the footer, because a commit
-message must not credit a tool:
+message must not credit a tool. `<head>` is the head sha whose checks you read, so GitHub merges
+only that head:
 
 ```sh
-gh pr merge <number> --squash \
-  --subject "$(gh pr view <number> --json title,number -q '"\(.title) (#\(.number))"')" \
-  --body "$(gh pr view <number> --json body -q .body | perl <this-skill-dir>/scripts/strip-cloud-footer)"
+pr='repos/{owner}/{repo}/pulls/<number>'
+gh api -X PUT "$pr/merge" -f merge_method=squash -f sha=<head> \
+  -f "commit_title=$(gh api "$pr" -q '"\(.title) (#\(.number))"')" \
+  -f "commit_message=$(gh api "$pr" -q .body | perl <this-skill-dir>/scripts/strip-cloud-footer)"
 ```
 
-For a merge commit, use `--merge` with `--body` only so GitHub keeps its `Merge pull request
-#<number>...` subject; add `--subject` as above only when `merge_commit_title` is `PR_TITLE`.
-When the message is left to GitHub (`BLANK`), run `gh pr merge` without `--subject` and `--body`.
-On a branch with a merge queue, follow "Merge queue". Done when `gh pr view <number> --json state`
-says `MERGED`.
+For a merge commit, use `merge_method=merge` with `commit_message` only, so GitHub keeps its
+`Merge pull request #<number>...` title; add `commit_title` as above only when
+`merge_commit_title` is `PR_TITLE`. When the message is left to GitHub (`BLANK`), and for a rebase
+merge, which takes no message, pass neither `commit_title` nor `commit_message`. On a branch with a
+merge queue, follow "Merge queue". Done when
+`gh api 'repos/{owner}/{repo}/pulls/<number>' -q .merged` prints `true`.
 
 ## Merge queue
 
@@ -146,7 +194,7 @@ Done when the stack query prints the same number for every layer's PR, each PR's
 `gh stack view` lists every layer in order.
 
 Without `gh stack`: cut each branch from the one below and open its PR with
-`--base <branch below>`. After changing a lower layer, merge it into each branch above as in
+`base=<branch below>`. After changing a lower layer, merge it into each branch above as in
 STACKS.md "Build a stack".
 
 ## Merge a stack
@@ -164,10 +212,9 @@ gh api graphql -F owner='{owner}' -F name='{repo}' -F number=<bottom PR> \
   --jq '.data.repository.pullRequest.stack.number // empty'
 ```
 
-When that prints a number, merge the whole stack from this clone. Pass the one flag the repo
-allows, `--squash`, `--merge`, or `--rebase` (see "Merge settings"). When the repo allows more
-than one, use the method its `AGENTS.md` or contributing guide names; when none does, ask the owner.
-When you ask the owner to approve the merge, name that flag.
+When that prints a number, merge the whole stack from this clone. Pass the flag of the method
+that "Merge settings" chooses: `--squash`, `--merge`, or `--rebase`. When you ask the owner to
+approve the merge, name that flag.
 
 ```sh
 gh stack merge <stack number> --yes <--squash|--merge|--rebase>
@@ -216,11 +263,12 @@ up, one PR at a time, the top one included.
 
 1. Merge it with a merge commit as in "Merge a PR". The PR above already holds the lower
    commits, so once they land its diff shrinks to its own commits with no rewrite.
-2. Point the next PR at the default branch with `gh pr edit <next> --base <default branch>`.
+2. Point the next PR at the default branch with
+   `gh api -X PATCH 'repos/{owner}/{repo}/pulls/<next>' -f base=<default branch>`.
    Only then delete the merged branch, with `git push origin --delete <branch>`, unless the repo
    deleted it on merge or open PRs are based on it. Move the PR yourself rather than rely on
    GitHub's retarget; without the move, the next PR merges into the old branch.
-3. Wait for the next PR's checks (`gh pr checks <next> --watch --required`), then repeat with it.
+3. Wait for the next PR's checks as in "Checks and reviews", then repeat with it.
 
 **Without merge commits**, land the stack with
 [`scripts/land-squash-stack`](scripts/land-squash-stack), lowest PR first, from a clone whose
@@ -272,12 +320,12 @@ step 2 above. With a `mergeMethod` of `MERGE`, wait for `<next>`'s checks and re
 `SQUASH`, run `git fetch origin` and check out `<next branch>` at `origin/<next branch>` before
 you add `<next>`: if `git rev-parse origin/<default branch>^{tree} <head>^{tree}` prints one value
 twice, run `git merge -s ours --no-edit origin/<default branch>` and push; else if `<squash
-commit>^{tree}` (`gh pr view <merged> --json mergeCommit -q .mergeCommit.oid`) equals
+commit>^{tree}` (`gh api 'repos/{owner}/{repo}/pulls/<merged>' -q .merge_commit_sha`) equals
 `<head>^{tree}`, run `git merge -s ours --no-edit <squash commit>` then
 `git merge --no-edit origin/<default branch>`, merge upward and push; else run
 `git merge --no-edit origin/<default branch>`, resolve, merge upward and push. Wait for `<next>`'s
 checks, then repeat. With `REBASE`, the next PR conflicts with the rewritten commits: tell the
 owner, and rebase the rest of the chain only on their OK, since it needs a force-push.
 
-For a stack GitHub has not linked, done when `gh pr view <number> --json state` says `MERGED`
-for each PR.
+For a stack GitHub has not linked, done when
+`gh api 'repos/{owner}/{repo}/pulls/<number>' -q .merged` prints `true` for each PR.
