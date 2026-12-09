@@ -35,7 +35,7 @@ if [ -d aeon ]; then
   git -C aeon fetch -q origin 'refs/tags/archive/*:refs/tags/archive/*' ||
     echo "cloud-setup: cannot fetch the archive tags of aeon" >&2
 fi
-# The gaux check of aeon needs the tools that labs/gaux pins, and the lode tests run the ssh client.
+# The gaux check of aeon needs the tools that labs/gaux pins, and the gaux tests run the ssh client.
 if [ -d aeon/labs/gaux ]; then
   (cd aeon/labs/gaux && mise trust -q && mise install -q --locked)
   { apt-get update -qq && apt-get install -y -qq openssh-client; } ||
