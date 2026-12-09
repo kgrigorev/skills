@@ -38,6 +38,10 @@ A path from the fixed list of the `settle` skill that a fixer must not change. T
 A chain of PRs in which each PR has the PR below it as its base.
 _Avoid_: PR chain, PR train
 
+**Settled**:
+The state of a PR or a **Stack** when the last review of each PR names its current head and
+reports no critical and no important finding.
+
 **Scaffold stack**:
 One language toolchain that a `scaffold-<stack>` skill makes a new project for.
 _Avoid_: stack (without "scaffold"), language
@@ -52,6 +56,33 @@ _Avoid_: issue (for a ticket of any kind)
 **Claim**:
 To mark a **Ticket** as taken, so that no other agent starts it.
 _Avoid_: claim (for a statement that an agent must verify)
+
+**Ticket set**:
+The group of **Tickets** that one run takes its work from: a `.scratch` folder, a label or a
+**Map**.
+
+**Map**:
+One issue that holds **Tickets** as its children. A **Map** is a kind of **Ticket set**, not a
+**Ticket**.
+
+**Frontier ticket**:
+The next **Ticket** of a **Ticket set** that is ready for an agent, has no open blocker and has
+no **Claim**.
+
+## Agent loop
+
+**Agent loop**:
+An unattended run that merges the **Tickets** of one **Ticket set**, one at a time, inside the
+limits that the **Owner** agrees before it starts.
+
+**Park**:
+To stop a **Ticket** at its step, so that it can continue later. The causes are a reserved
+item, a refused command, the park limit of the usage, and a request of the **Owner** to stop.
+_Avoid_: pause, hold
+
+**Fail**:
+To end a **Ticket** that the **Agent loop** cannot finish: the `settle` pass limit is reached,
+two time-outs occur, or the check stays red after two fix attempts.
 
 ## Agent roles
 
