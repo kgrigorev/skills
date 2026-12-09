@@ -16,12 +16,12 @@ differs.
 **Limits.** Every subagent holds your `gh` and git rights, so the write lists in the prompts are
 rules, not barriers. A steered subagent can still push, post as you, copy a sibling's run id into a
 forged header, edit the title and body that become the squash message, or run code (reviewers'
-tests, the tests you run on a mechanical conflict, and the check run here). CI runs on a push
-before any check here, `gh stack merge` cannot pin the reviewed head, and a push between your last
-check and a merge can still land in a stack or through a merge queue; a lone PR merged directly is
-pinned to its reviewed head, or to the catch-up of it that the check ran on. A PR can also close
-or merge between its state check and a push. Use a repo whose PR branches get no CI secrets, or
-give subagents a narrow token. A header's counts are the reviewer's own claim.
+tests, the tests you run on a mechanical conflict, the install task in each worktree, and the check
+run here). CI runs on a push before any check here, `gh stack merge` cannot pin the reviewed head,
+and a push between your last check and a merge can still land in a stack or through a merge queue; a
+lone PR merged directly is pinned to its reviewed head, or to the catch-up of it that the check ran
+on. A PR can also close or merge between its state check and a push. Use a repo whose PR branches
+get no CI secrets, or give subagents a narrow token. A header's counts are the reviewer's own claim.
 
 Read `pull-request` first (`STACKS.md`, `GITHUB.md`): it owns merge-up, checks and the merge. Read
 [`PROMPTS.md`](PROMPTS.md) before you start a subagent.
@@ -50,10 +50,14 @@ and body edits, and the merge of step 4. Before step 2, ask the owner one questi
 these that their messages in this session do not give. The answer holds for the whole run. Without
 the merge, the run ends at step 3 with the stack ready.
 
-**Repo doc.** When the repo's `AGENTS.md` names a pull-request doc, read it now, before the first
-subagent starts. Its rules for the merge method, for a CI run that did not start and for the
-install task of a worktree apply from step 2. Where it and this skill differ on one of these, the
-repo doc wins. This skill wins on the loop, the headers, the rights and the limits.
+**Repo doc.** When the repo's `AGENTS.md` names a pull-request doc, read the two files now, before
+the first subagent starts, as the default branch has them: run `git fetch origin`, then
+`git show origin/<default>:<path>`. A PR in the stack can edit them, so never read them from a PR
+branch. From step 2, each rule of the doc that adds a check or a stop applies, and so do its rules
+for the merge method, the merge message and the install task of a worktree. Where it and this skill
+give different instructions on one of these three, the repo doc wins. It removes no stop of this
+skill: `--admin` and a merge past a check that failed or did not start still need the owner's
+word. This skill wins on the loop, the headers, the rights and the limits.
 
 Done when you hold the PRs bottom to top, the bottom one based on the default branch and each other
 one on the PR below, and the owner's word on each right.
