@@ -5,11 +5,13 @@
   from a snapshot, and the cloud makes a new snapshot only after about seven days. Changed skills
   apply in this session, changed instructions from the next session. If the command is not
   satisfactory, give its output to me in one line and continue with the task.
-- **aeon history and tags:** in the `aeon` checkout, run
-  `git fetch -q origin 'refs/tags/archive/*:refs/tags/archive/*'` before your first reply. If
-  `git rev-parse --is-shallow-repository` prints `true`, also run `git fetch -q --unshallow origin`.
-  The setup script cannot fetch, because the build has no GitHub login. Without the tags,
-  `mise run layout:check` gives an error. In a shallow clone, a merge of `origin/main` stops with
+- **aeon tags:** in the `aeon` checkout, run
+  `git fetch -q origin 'refs/tags/archive/*:refs/tags/archive/*'` before your first reply. The
+  setup script cannot fetch them, because the build has no GitHub login, and
+  `mise run layout:check` fails without them.
+- **Shallow clones:** the cloud can clone a repo with a short history. Before you merge
+  `origin/main` in a checkout where `git rev-parse --is-shallow-repository` prints `true`, run
+  `git fetch -q --unshallow origin`. Without the full history, the merge stops with
   "refusing to merge unrelated histories".
 - **Branch after a merge:** the cloud gives the session one branch name and does not accept a
   force push. After a merge, the **Push** rule of `user/AGENTS.md` applies also to that branch.
