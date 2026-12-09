@@ -30,7 +30,7 @@ done
 
 # aeon checks that its archive tags exist, and the cloud clone has none. The repo is private and
 # the build has no GitHub login, so this fetch can fail. user/claude-rules/cloud.md fetches the
-# tags again at session start.
+# tags again before the first reply of each session.
 if [ -d aeon ]; then
   git -C aeon fetch -q origin 'refs/tags/archive/*:refs/tags/archive/*' ||
     echo "cloud-setup: cannot fetch the archive tags of aeon" >&2

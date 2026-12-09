@@ -2,7 +2,7 @@
 # Prints a PR body from stdin without the footer that the Claude Code cloud adds at its end: a
 # `---` line, then a line that names the tool. A squash merge uses the result as the commit
 # message, which must not credit a tool. Any other text stays as it is.
-# Usage: gh pr view <number> --json body -q .body | perl strip-cloud-footer
+# Usage: gh api 'repos/{owner}/{repo}/pulls/<number>' -q .body | perl strip-cloud-footer
 use strict;
 use warnings;
 
