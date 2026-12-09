@@ -1,8 +1,7 @@
 ---
 name: agent-loop
-description: Run an unattended loop that merges a ticket set's tickets one at a time, from a kickoff agreed with the owner.
+description: Run the agent loop, which merges a ticket set's tickets one at a time, unattended, from a kickoff that the owner agrees. Use when the owner or a `/loop` wake asks to start or continue the agent loop.
 argument-hint: <ticket set>
-disable-model-invocation: true
 ---
 
 # Agent loop
