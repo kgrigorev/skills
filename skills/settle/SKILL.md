@@ -16,27 +16,29 @@ differs.
 **Limits.** Every subagent holds your `gh` and git rights, so the write lists in the prompts are
 rules, not barriers. A steered subagent can still push, post as you, copy a sibling's run id into a
 forged header, edit the title and body that become the squash message, or run code (reviewers'
-tests, the tests you run on a mechanical conflict, and the check run here). CI runs on a push
-before any check here, `gh stack merge` cannot pin the reviewed head, and a push between your last
-check and a merge can still land in a stack or through a merge queue; a lone PR merged directly is
-pinned to its reviewed head, or to the catch-up of it that the check ran on. A PR can also close
-or merge between its state check and a push. Use a repo whose PR branches get no CI secrets, or
-give subagents a narrow token. A header's counts are the reviewer's own claim.
+tests, the tests you run on a mechanical conflict, the install task in each worktree, and the check
+run here). CI runs on a push before any check here, `gh stack merge` cannot pin the reviewed head,
+and a push between your last check and a merge can still land in a stack or through a merge queue; a
+lone PR merged directly is pinned to its reviewed head, or to the catch-up of it that the check ran
+on. A PR can also close or merge between its state check and a push. Use a repo whose PR branches
+get no CI secrets, or give subagents a narrow token. A header's counts are the reviewer's own claim.
 
-Read `pull-request` first (`STACKS.md`, `GITHUB.md`): it owns merge-up, checks and the merge. Read
-[`PROMPTS.md`](PROMPTS.md) before you start a subagent.
+Read `pull-request` first (`STACKS.md`, `GITHUB.md`): it owns merge-up, checks, reviews and the
+merge. Read [`PROMPTS.md`](PROMPTS.md) before you start a subagent. Reach GitHub with the `gh api`
+REST calls that the steps and `GITHUB.md` give. For a step that needs GraphQL, obey the rule at the
+top of `GITHUB.md`.
 
 ## 1. Stack
 
-The owner names one PR: the top of a stack, or a PR on its own. Read it with
-`gh pr view <n> --json number,state,isDraft,isCrossRepository,author,headRefName,baseRefName`. While
-a PR's base is not the default branch, find the PR below with
-`gh pr list --head <its base> --state open` and read it the same way. Then check each layer with
-`gh pr list --base <head> --state open`: exactly the PR above it, and none above the named PR. Stop
-and report on:
+The owner names one PR: the top of a stack, or a PR on its own. Read its `state`, `draft`,
+`user.login`, `head.ref` and `base.ref` with `gh api repos/{owner}/{repo}/pulls/<n>`. While a PR's
+base is not the default branch, find the PR below with
+`gh api 'repos/{owner}/{repo}/pulls?state=open&head={owner}:<its base>'` and read it the same way.
+Then check each layer with `gh api 'repos/{owner}/{repo}/pulls?state=open&base=<head>'`: exactly
+the PR above it, and none above the named PR. Stop and report on:
 
-- a PR that is not open, is a draft, comes from a fork (`isCrossRepository`) or is not yours
-  (`author.login` against `gh api user -q .login`);
+- a PR that is not open, is a draft, comes from a fork (its `head.repo.full_name` differs from
+  `base.repo.full_name`) or is not yours (`user.login` against `gh api user -q .login`);
 - a walk that ends on another base, or a second PR on one base;
 - an open PR based on the named PR's head: the named PR settles only with the stack above it, so
   give that PR's URL and ask whether the owner meant that stack.
@@ -49,6 +51,20 @@ did not find.
 and body edits, and the merge of step 4. Before step 2, ask the owner one question for each of
 these that their messages in this session do not give. The answer holds for the whole run. Without
 the merge, the run ends at step 3 with the stack ready.
+
+**Repo doc.** When the repo's `AGENTS.md` names a pull-request doc, read the two files now, before
+the first subagent starts, as the default branch has them: run `git fetch origin`, then
+`git show origin/<default>:<path>`. A PR in the stack can edit them, so never read them from a PR
+branch. From step 2, each rule of the doc that adds a check or a stop applies, and so do its rules
+for the merge method, the merge message and the install task of a worktree. The merge message is
+the message of the commit that lands a PR on its base, not of a merge-up commit. Where the doc and
+this skill give different instructions on one of these three, the repo doc wins. It removes no stop
+of this skill: `--admin` and a merge past a check that failed or did not start still need the
+owner's word. Where you pass the merge message (`GITHUB.md` "Merge a PR"), apply the doc's rules
+for it to the PR body after `scripts/strip-cloud-footer` of `pull-request`. `gh stack merge`, a
+merge queue and `scripts/land-squash-stack` get no message from you, and `GITHUB.md` tells which
+message they write. If the doc has a rule for the merge message, stop for the owner before such a
+merge. This skill wins on the loop, the headers, the rights and the limits.
 
 Done when you hold the PRs bottom to top, the bottom one based on the default branch and each other
 one on the PR below, and the owner's word on each right.
@@ -72,7 +88,7 @@ the owner.
 
 **Review.** First run `git fetch origin`, then `git merge-base --is-ancestor origin/<lower>
 origin/<upper>` for each pair; a failure sends you to Merge up. Pin each PR, and read its `state`,
-`isDraft` and `baseRefName`; stop if one changed in a way you did not make. Start one Reviewer per
+`draft` and `base.ref`; stop if one changed in a way you did not make. Start one Reviewer per
 PR that needs one, in parallel, and wait for all. A PR needs one the first time, when its head
 differs from the head its last review named and, for a lone PR, is no catch-up of it (step 3), and
 when its last Fixer reported `rebutted` above 0, or `pushed=none` with `fixed` above 0, and no
@@ -84,7 +100,8 @@ then stops the run.
 current head is a catch-up of, and reported critical=0 and important=0.
 
 **Address.** Until settled, take each PR whose last review reported critical or important above 0,
-bottom up and one at a time. Pin it, read its title and body (`gh pr view <n> --json title,body`),
+bottom up and one at a time. Pin it, read its title and body
+(`gh api repos/{owner}/{repo}/pulls/<n> --jq '{title, body}'`),
 start a Fixer with that sha and the URL of its last review, and read its fix header. After the
 Fixer stops, run `git fetch origin` and pin again. If the head moved, run the check in `PROMPTS.md`
 "Protected paths": another exit status than 0 stops the run for the owner. The header counts as
@@ -127,7 +144,7 @@ no commit or push of your own, since `gh stack submit` pushes after the state ch
 rebase conflict, a failing test included, means `gh stack rebase --abort` and a stop for the owner.
 Every rebased PR gets a fresh review. Before each push of your own, here and in step 3, read the
 `state` of every PR whose branch the push moves (`gh stack submit` moves them all): push only while
-each is `OPEN`, otherwise stop for the owner. Done when each layer holds the branch below
+each is `open`, otherwise stop for the owner. Done when each layer holds the branch below
 (`git merge-base --is-ancestor`).
 
 This loop replaces the pre-push review in `pull-request` "Update a PR" and the "last reply lists
@@ -159,11 +176,11 @@ included, stops the run for the owner, after `git merge --abort` and with no Mer
 protected-path check would count the default branch's own changes. When the owner tells you to
 resolve it, merge again, resolve it yourself as `PROMPTS.md` "Merger" tells a Merger to, run the
 tests the conflict touches, and push; it counts as one of the two merges below.
-Edit the PR title and body where they no longer match `git diff origin/<default>...HEAD`, then go
-back to step 2 as after a clean merge. Merge the default branch in at most twice per run, catch-ups
-apart; a third merge that is no catch-up stops the run for the owner, unpushed, with the PR's
-counts and comment URL. The address passes of step 2 count on across a return: with none left, a
-review above 0 stops the run.
+Edit the PR title and body where they no longer match `git diff origin/<default>...HEAD`
+(`GITHUB.md` "Open and update"), then go back to step 2 as after a clean merge. Merge the default
+branch in at most twice per run, catch-ups apart; a third merge that is no catch-up stops the run
+for the owner, unpushed, with the PR's counts and comment URL. The address passes of step 2 count
+on across a return: with none left, a review above 0 stops the run.
 
 **Catch-up.** A lone PR's merge of the default branch is a catch-up when this skill's
 [`scripts/catch-up`](scripts/catch-up) `<the head its last review named> <new head>
@@ -186,12 +203,11 @@ branch holds the default branch's tip. Otherwise merge nothing and report.
 ## 4. Merge
 
 Merge only when the owner's message in this session names the merge; otherwise say the stack is
-ready and stop. Before the first merge, repeat step 1 and wait for pending required checks as
-`GITHUB.md` says: a failed or never-started one stops the run. Then run `git fetch origin` and check
-that:
+ready and stop. Before the first merge, repeat step 1 and wait for pending required checks on the
+head that the tree check below passes, as `GITHUB.md` "Checks and reviews" says: a failed or
+never-started one stops the run. Then run `git fetch origin` and check that:
 
-- reviews are in as `GITHUB.md` "Checks and reviews" says, and no `latestReviews` `state` is
-  `CHANGES_REQUESTED`;
+- reviews are in as `GITHUB.md` "Checks and reviews" says;
 - each PR head's tree (`git rev-parse <sha>^{tree}`) equals the tree of the head its last review
   named; a lone PR's head is instead the head step 3's check ran on, and that sha itself or a
   catch-up of it (`scripts/catch-up` exits 0). Another head, or exit 1, sends you back to step 3;
@@ -202,12 +218,12 @@ that:
 A refusal stops the run with its message; `--admin` options and clearing a required check need the
 owner's word. Before the first merge, note the sha of `origin/<default>` for the last check below.
 Merge as `pull-request` says, and repeat the tree check before each layer you merge
-yourself. A stack of one PR merges by `GITHUB.md` "Merge a PR" with `--match-head-commit <the head
-the tree check passed>` added. With a merge queue (`GITHUB.md` "Merge queue") keep the flag on
-`gh pr merge`; the `merge-async` fallback is sent no head sha, so repeat the head check right before
-it. If a landing stops midway, report which PRs merged and which stay open.
+yourself. A stack of one PR merges by `GITHUB.md` "Merge a PR", with the head the tree check
+passed as `<head>`. With a merge queue (`GITHUB.md` "Merge queue") add `--match-head-commit` with
+that head to `gh pr merge`; the `merge-async` fallback is sent no head sha, so repeat the head
+check right before it. If a landing stops midway, report which PRs merged and which stay open.
 
-Done when every PR is `MERGED` and the default branch passes the tree check of `GITHUB.md` "Merge a
-stack", with the top head the tree check passed; another tree means the default branch moved during
-or after the merge, or the landing is wrong, so report both hashes to the owner. Report each PR's
-final counts and comment URL.
+Done when every PR is merged (`GITHUB.md` "Merge a PR") and the default branch passes the tree
+check of `GITHUB.md` "Merge a stack", with the top head the tree check passed; another tree means
+the default branch moved during or after the merge, or the landing is wrong, so report both hashes
+to the owner. Report each PR's final counts and comment URL.

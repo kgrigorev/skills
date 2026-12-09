@@ -14,7 +14,7 @@ sha=$(printf '%s\n' "$refs" | awk -v ref="refs/heads/$branch" '$2 == ref { print
 [ -n "$sha" ] || { echo "pin: origin has no branch $branch" >&2; exit 1; }
 n=1
 while :; do
-  head=$(gh pr view "$pr" --json headRefOid -q .headRefOid) ||
+  head=$(gh api "repos/{owner}/{repo}/pulls/$pr" -q .head.sha) ||
     { echo "pin: gh could not read the head of PR $pr" >&2; exit 2; }
   [ "$head" != "$sha" ] || { printf '%s\n' "$sha"; exit 0; }
   [ "$n" -lt "$tries" ] || break
