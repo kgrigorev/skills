@@ -73,7 +73,11 @@ git clone https://github.com/kgrigorev/skills /root/src/skills
 
 `user/cloud-setup` runs `user/install`, installs mise, and installs the tools and packages of each
 of your repos that the session has. The environment settings do not live in git, so the script body
-lives here and the environment holds only these two lines.
+lives here and the environment holds only these two lines and your git identity.
+
+The platform writes `/root/.gitconfig` with its own identity, thus commits get an AI author. Set
+`GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL` in the
+environment variables to your identity. Git gives these variables priority over each config file.
 
 The cloud keeps a snapshot of the VM after the setup script. It runs the setup script again only
 when the setup script or the allowed hosts change, or after about seven days. Thus, the rule
