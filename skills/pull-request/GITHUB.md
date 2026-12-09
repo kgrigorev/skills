@@ -104,14 +104,15 @@ title as the subject and its body as the message. GitHub takes
 `commit_title` verbatim, so add the PR number yourself. The Claude Code cloud adds a footer to each
 PR body: a `---` line, then a line that names the tool.
 [`scripts/strip-cloud-footer`](scripts/strip-cloud-footer) removes the footer, because a commit
-message must not credit a tool. `<head>` is the head sha whose checks you read, so GitHub merges
-only that head:
+message must not credit a tool. When a footer stays in the body, it exits 1 and the merge does not
+start. `<head>` is the head sha whose checks you read, so GitHub merges only that head:
 
 ```sh
 pr='repos/{owner}/{repo}/pulls/<number>'
-gh api -X PUT "$pr/merge" -f merge_method=squash -f sha=<head> \
-  -f "commit_title=$(gh api "$pr" -q '"\(.title) (#\(.number))"')" \
-  -f "commit_message=$(gh api "$pr" -q .body | perl <this-skill-dir>/scripts/strip-cloud-footer)"
+msg=$(gh api "$pr" -q .body | perl <this-skill-dir>/scripts/strip-cloud-footer) &&
+  gh api -X PUT "$pr/merge" -f merge_method=squash -f sha=<head> \
+    -f "commit_title=$(gh api "$pr" -q '"\(.title) (#\(.number))"')" \
+    -f "commit_message=$msg"
 ```
 
 For a merge commit, use `merge_method=merge` with `commit_message` only, so GitHub keeps its
