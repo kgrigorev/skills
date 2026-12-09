@@ -50,6 +50,11 @@ and body edits, and the merge of step 4. Before step 2, ask the owner one questi
 these that their messages in this session do not give. The answer holds for the whole run. Without
 the merge, the run ends at step 3 with the stack ready.
 
+**Repo doc.** When the repo's `AGENTS.md` names a pull-request doc, read it now, before the first
+subagent starts. Its rules for the merge method, for a CI run that did not start and for the
+install task of a worktree apply from step 2. Where it and this skill differ on one of these, the
+repo doc wins. This skill wins on the loop, the headers, the rights and the limits.
+
 Done when you hold the PRs bottom to top, the bottom one based on the default branch and each other
 one on the PR below, and the owner's word on each right.
 
