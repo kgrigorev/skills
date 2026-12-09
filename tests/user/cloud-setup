@@ -1,5 +1,5 @@
 #!/bin/sh
-# Tests user/cloud-setup against temporary checkouts and stand-ins for mise, curl and pnpm.
+# Tests user/cloud-setup against temporary checkouts and stand-ins for mise, curl and apt-get.
 # Needs git.
 # Usage: tests/user/cloud-setup   (KEEP=1 keeps the temporary directory)
 # shellcheck disable=SC2016 # check() evaluates its second argument, so it stays unexpanded
@@ -44,7 +44,12 @@ mkdir -p "$HOME/.local/bin"
 cp "$MISE_STUB" "$HOME/.local/bin/mise"
 INSTALLER
 EOF
-chmod +x "$bin/mise-stub" "$bin/curl"
+cat >"$bin/apt-get" <<'EOF'
+#!/bin/sh
+echo "apt-get $*" >>"$LOG"
+[ -z "${APT_FAILS:-}" ]
+EOF
+chmod +x "$bin/mise-stub" "$bin/curl" "$bin/apt-get"
 export MISE_STUB="$bin/mise-stub"
 
 # Checkouts: aeon has a remote with an archive tag, the other repos are plain folders.
@@ -64,6 +69,8 @@ for repo in skills kesk trmn; do
   : >"$workdir/$repo/mise.toml"
 done
 : >"$workdir/aeon/mise.toml"
+mkdir -p "$workdir/aeon/labs/gaux"
+: >"$workdir/aeon/labs/gaux/mise.toml"
 
 # run <home>: run the script from the folder of the checkouts, with the stand-ins first on PATH
 # and a mise that is on PATH only when the home folder has one.
@@ -83,12 +90,26 @@ for repo in aeon skills kesk trmn; do
   check "$repo trusts its mise.toml and installs its tools" \
     'grep -qx "$repo mise trust -q" "$LOG" && grep -qx "$repo mise install -q" "$LOG"'
 done
+check 'gaux installs the tools that it pins' 'grep -qx "gaux mise install -q --locked" "$LOG"'
+check 'the ssh client is installed' 'grep -qx "apt-get install -y -qq openssh-client" "$LOG"'
 check 'aeon gets its archive tags' '[ "$(git -C "$workdir/aeon" tag --list "archive/*")" = archive/old ]'
 check 'kesk runs its own setup task' 'grep -qx "kesk mise run setup" "$LOG"'
 check 'trmn installs the locked packages' 'grep -qx "trmn mise exec -- pnpm install --frozen-lockfile" "$LOG"'
 
 check 'second run exits 0' 'run "$home"'
 check 'mise is not installed twice' '! grep -q "^mise installer" "$LOG"'
+
+# A failed apt-get gives a warning, and the steps after it still run.
+check 'run with a failing apt-get exits 0' '(APT_FAILS=1; export APT_FAILS; run "$home")'
+check 'a failed ssh install is reported' 'grep -q "cannot install the ssh client" "$root/out"'
+check 'kesk still runs its setup task after apt-get' 'grep -qx "kesk mise run setup" "$LOG"'
+
+# Without labs/gaux, its tools and the ssh client are skipped.
+mv "$workdir/aeon/labs" "$root/labs"
+check 'run without labs/gaux exits 0' 'run "$home"'
+check 'gaux tools are skipped' '! grep -q "^gaux " "$LOG"'
+check 'the ssh client is skipped' '! grep -q "^apt-get " "$LOG"'
+mv "$root/labs" "$workdir/aeon/labs"
 
 # A missing repo is skipped.
 rm -rf "$workdir/trmn"
