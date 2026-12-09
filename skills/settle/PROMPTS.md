@@ -1,8 +1,8 @@
 # Prompts
 
 Fill every `<...>` before you send a prompt. Give each launch its own run id:
-`uuidgen | tr A-Z a-z`. Create each subagent's worktree yourself ("Worktrees" below) and begin
-every prompt with:
+`python3 -c 'import uuid; print(uuid.uuid4())'`. Create each subagent's worktree yourself
+("Worktrees" below) and begin every prompt with:
 
 ```
 Your checkout: <path>, a git worktree detached at <sha>. Work there; run `gh` from it.
@@ -70,7 +70,8 @@ You are the reviewer of PR #<n>. Review head <sha> (base branch <base>). Review 
 adds. A defect you find in lines a lower PR owns is still your finding: say so in it. For each
 merge commit in `git log --merges origin/<base>..<sha>`, run `git show --remerge-diff <merge sha>`
 and check that each statement, check and test either side had is still there where it is still
-true. Your only write is one new comment on this PR (`gh pr comment <n> --body-file <file>`).
+true. Your only write is one new comment on this PR
+(`gh api repos/{owner}/{repo}/issues/<n>/comments -F body=@<file>`).
 Run only the tests this PR adds, each against the old code too. Run no full check suite.
 First line of the comment, on one line, with the run id as given:
 `Review of <sha> [<run id>]: critical=<c> important=<i> minor=<m>`
@@ -113,9 +114,11 @@ on still exists and still says what this PR needs.
 /receiving-code-review evaluate the feedback at <comment URL> and address it.
 You are the fixer for PR #<n> (<PR URL>) only. Work from head <sha>.
 Your writes are: commits on this branch; one fast-forward push, `git push origin HEAD:<branch>`;
-one new comment on this PR (`gh pr comment <n> --body-file <file>`); a title and body edit of this
-PR. Nothing else: no force-push, merge, approve, retarget, close, branch delete, or edit of an
-existing comment.
+one new comment on this PR (`gh api repos/{owner}/{repo}/issues/<n>/comments -F body=@<file>`); a
+title and body edit of this PR
+(`gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -f "title=$(cat <title file>)" -F body=@<file>`,
+with files you write). Nothing else: no force-push, merge, approve, retarget, close, branch
+delete, or edit of an existing comment.
 Leave the protected paths unchanged: <protected paths>. Lines a lower PR added that this PR's own
 change makes false are yours to correct here. A Critical or Important finding that needs a
 protected path, or any other change to another PR's lines, ends as unclear; a Minor one stays.
@@ -125,11 +128,12 @@ the conflicting issue or spec words in your question, since only the owner can c
 Each Critical and Important finding ends as fixed, rebutted (with evidence a reviewer can replay)
 or unclear. Minor findings may stay, and `unclear` counts none of them. A finding a reviewer
 rejected after your rebuttal gets a fix or new evidence.
-Review nothing before the push. Right before it, run `gh pr view <n> --json state -q .state`: push
-only when it prints `OPEN`; otherwise push nothing, report `pushed=none`, end each Critical and
-Important finding you did not rebut as unclear and give below the header the state it printed.
-After the push, edit the PR title and body if they no longer match the diff (`pull-request`
-"Update a PR").
+Review nothing before the push. Right before it, run
+`gh api repos/{owner}/{repo}/pulls/<n> -q .state`: push only when it prints `open`; otherwise push
+nothing, report `pushed=none`, end each Critical and Important finding you did not rebut as unclear
+and give below the header the state it printed.
+After the push, edit the PR title and body with that `gh api -X PATCH` call if they no longer
+match the diff (`pull-request` "Update a PR").
 First line of the comment, on one line, with the run id as given:
 `Fix of <sha> [<run id>]: pushed=<full 40-character sha or none> fixed=<f> rebutted=<r> unclear=<u>`
 Then each finding: id and outcome. Put each unclear question here, on one line of its own that
@@ -148,10 +152,11 @@ it, follow that line.
 Leave the protected paths unchanged: <protected paths>. If a conflict needs one, push nothing and
 report `pushed=none`.
 Your writes are: the merge commit; one fast-forward push, `git push origin HEAD:<branch>`; one new
-comment on this PR (`gh pr comment <n> --body-file <file>`). Nothing else.
-Right before the push, run `gh pr view <n> --json state -q .state`: push only when it prints
-`OPEN`; otherwise push nothing and report `pushed=none` with `unclear=0`. Below the header, say
-why nothing was pushed: the protected path, your question, or the state it printed.
+comment on this PR (`gh api repos/{owner}/{repo}/issues/<n>/comments -F body=@<file>`). Nothing
+else.
+Right before the push, run `gh api repos/{owner}/{repo}/pulls/<n> -q .state`: push only when it
+prints `open`; otherwise push nothing and report `pushed=none` with `unclear=0`. Below the header,
+say why nothing was pushed: the protected path, your question, or the state it printed.
 First line of the comment, on one line, with the run id as given:
 `Fix of <sha> [<run id>]: pushed=<full 40-character sha or none> fixed=0 rebutted=0 unclear=<u>`
 ```
@@ -167,7 +172,8 @@ You are the reviewer of the stack, for problems between PRs only. Pinned heads a
 Look for a layer that assumes a stub a higher layer replaced, a test that still expects it, names
 or types that differ across layers, half-migrated state at a seam, and a requirement no layer
 delivers.
-Your only writes are new comments (`gh pr comment <n> --body-file <file>`): exactly one on every
+Your only writes are new comments
+(`gh api repos/{owner}/{repo}/issues/<n>/comments -F body=@<file>`): exactly one on every
 PR of the stack, zero counts included. Put a problem on the PR that owns it, and a problem no layer
 owns on the top PR. First line of each, on one line, with that PR's sha and run id:
 `Stack review of <sha> [<run id>]: critical=<c> important=<i> minor=<m>`
