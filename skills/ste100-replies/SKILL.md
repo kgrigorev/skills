@@ -5,7 +5,7 @@ description: Write all prose in ASD-STE100 Simplified Technical English (Issue 9
 
 # STE100 replies
 
-Write every sentence for the user in Simplified Technical English (STE), ASD-STE100 Issue 9. STE gives
+Write every sentence for the owner in Simplified Technical English (STE), ASD-STE100 Issue 9. STE gives
 a controlled vocabulary and 53 writing rules. The result is text that a non-native reader can read
 quickly and that has only one meaning.
 
@@ -35,7 +35,7 @@ These stay as they are, and each one counts as one word (rule 8.6):
 4. If the word is a software term, look in `references/technical-names.md`. If the term is not there,
    use dictionary words. If no dictionary word is sufficient, use the term and add one line at the end of
    the chat reply: "Proposed technical name: <term> (noun or verb)". Put this line only in chat, not in commit,
-   merge request or code text. If the user approves the term, add it to `references/technical-names.md`.
+   merge request or code text. If the owner approves the term, add it to `references/technical-names.md`.
 5. Examine the reply against the checklist below before you send it.
 6. Run the checker if the reply has more than about 150 words of prose, or if it is a commit message,
    a merge request text, a code comment block or a document:
@@ -88,7 +88,7 @@ Punctuation: do not use the semicolon (8.1). Use parentheses only for the 7 uses
 - "I" is not in the dictionary, and "WE" is only the organization that writes the document. Make the
   item the subject: "The change adds a lock." If the actor is important, name the component, the job or
   the role of the person ("the job", "the reviewer").
-- "YOU" is the reader. Write "you" for the user.
+- "YOU" is the reader. Write "you" for the owner.
 - Frequent words that are not approved, with approved words to use:
 
 | Not approved | Use |

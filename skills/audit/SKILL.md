@@ -19,7 +19,7 @@ into one. The audit is read-only: never edit the target.
 ## Procedure
 
 1. **Fix the target.** It is a repo-relative subproject path, such as
-   `services/api`. If the user named none, ask; do not pick one.
+   `services/api`. If the owner named none, ask; do not pick one.
 2. **Measure it.** From the repo root, count lines of authored code:
 
    ```bash
@@ -55,7 +55,7 @@ into one. The audit is read-only: never edit the target.
 6. **Report** in the auditor's output format: coverage, findings by goal,
    left alone, incidental defects, and a per-goal summary with one verdict.
 
-Use a Workflow instead of plain parallel agents only when the user asked for
+Use a Workflow instead of plain parallel agents only when the owner asked for
 one, for example to add a separate verifier per finding.
 
 ## Criteria
