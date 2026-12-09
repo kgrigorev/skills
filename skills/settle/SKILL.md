@@ -58,9 +58,11 @@ for the merge method, the merge message and the install task of a worktree. The 
 the message of the commit that lands a PR on its base, not of a merge-up commit. Where the doc and
 this skill give different instructions on one of these three, the repo doc wins. It removes no stop
 of this skill: `--admin` and a merge past a check that failed or did not start still need the
-owner's word. The cloud footer never goes into the merge message: apply the doc's rules for that
-message to the PR body after `scripts/strip-cloud-footer` of `pull-request`. This skill wins on the
-loop, the headers, the rights and the limits.
+owner's word. Where you pass the merge message (`GITHUB.md` "Merge a PR"), apply the doc's rules
+for it to the PR body after `scripts/strip-cloud-footer` of `pull-request`. `gh stack merge`, a
+merge queue and `scripts/land-squash-stack` get no message from you, and `GITHUB.md` tells which
+message they write. If the doc has a rule for the merge message, stop for the owner before such a
+merge. This skill wins on the loop, the headers, the rights and the limits.
 
 Done when you hold the PRs bottom to top, the bottom one based on the default branch and each other
 one on the PR below, and the owner's word on each right.
