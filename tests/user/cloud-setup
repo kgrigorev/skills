@@ -95,6 +95,12 @@ rm -rf "$workdir/trmn"
 check 'run without trmn exits 0' 'run "$home"'
 check 'a missing repo is skipped' '! grep -q "^trmn " "$LOG"'
 
+# Without a GitHub login the tag fetch fails, and the steps after it still run.
+git -C "$workdir/aeon" remote set-url origin "$root/missing"
+check 'run without a login exits 0' 'run "$home"'
+check 'a failed tag fetch is reported' 'grep -q "cannot fetch the archive tags of aeon" "$root/out"'
+check 'kesk still runs its setup task' 'grep -qx "kesk mise run setup" "$LOG"'
+
 # A failing step stops the script with an error.
 check 'a failing step gives a non-zero exit' '! (MISE_FAILS_ON="install -q"; export MISE_FAILS_ON; run "$home")'
 
