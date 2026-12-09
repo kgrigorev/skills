@@ -1,0 +1,5 @@
+interface:
+  display_name: "Ticket fit"
+  short_description: "Compare the frontier tickets with the quota that is left"
+policy:
+  allow_implicit_invocation: false
