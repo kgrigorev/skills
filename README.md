@@ -68,8 +68,12 @@ in the cloud VM, put these two lines in the setup script of the cloud environmen
 
 ```sh
 git clone https://github.com/kgrigorev/skills /root/src/skills
-/root/src/skills/user/install
+/root/src/skills/user/cloud-setup
 ```
+
+`user/cloud-setup` runs `user/install`, installs mise, and installs the tools and packages of each
+of your repos that the session has. The environment settings do not live in git, so the script body
+lives here and the environment holds only these two lines.
 
 The cloud keeps a snapshot of the VM after the setup script. It runs the setup script again only
 when the setup script or the allowed hosts change, or after about seven days. Thus, the rule

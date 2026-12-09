@@ -223,5 +223,6 @@ tests/pull-request/land-squash-stack
 tests/pull-request/prune-merged
 tests/settle/scripts
 tests/ste100-replies/check_ste
+tests/user/cloud-setup
 tests/user/install
 printf '\nAll checks passed.\n'
