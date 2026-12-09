@@ -24,9 +24,13 @@ _Avoid_: gate command
 One automated check that the **Check command** runs, such as a format, a lint or a test step.
 
 **Gate file**:
-A file, or a part of a file, that holds a **Gate** or its configuration. Only the **Owner**
-approves an edit that makes it weaker.
+A file, or a part of a file, that holds a **Gate** or its configuration. An edit that makes
+it weaker is **Weaker verification**.
 _Avoid_: protected file
+
+**Weaker verification**:
+A change that makes a **Gate** weaker, such as an edit to a **Gate file**, a relaxed assertion
+or a skipped hook. Only the **Owner** approves its exact diff.
 
 **Protected path**:
 A path from the fixed list of the `settle` skill that a fixer must not change. This list and the
@@ -45,6 +49,13 @@ reports no critical and no important finding.
 **Scaffold stack**:
 One language toolchain that a `scaffold-<stack>` skill makes a new project for.
 _Avoid_: stack (without "scaffold"), language
+
+**Finding**:
+One problem that a **Reviewer** reports, at one of three levels. Critical: incorrect behavior,
+data loss, a security hole, a broken build or an unmet requirement. Important: a real defect
+on an edge or error path, a missing test for new behavior, or a breach of a repository rule.
+Minor: naming, style or taste.
+_Avoid_: minor (for anything that is not a **Finding**)
 
 ## Tickets
 
@@ -75,6 +86,28 @@ no **Claim**.
 An unattended run that merges the **Tickets** of one **Ticket set**, one at a time, inside the
 limits that the **Owner** agrees before it starts.
 
+**Kickoff**:
+The text that the **Owner** agrees before an **Agent loop** starts: its goal and limits, its
+grants, its **Reserved items** and its start state.
+
+**Reserved item**:
+An action that the **Kickoff** keeps for the **Owner**, such as any change to a **Gate file**
+or a new dependency. It is wider than **Weaker verification**.
+
+**Needs you queue**:
+The list in the log of an **Agent loop** that holds each question for the **Owner**, with the
+exact diff of each **Reserved item**.
+_Avoid_: queue (alone), owner queue
+
+**Routine question**:
+A question that the **Coordinator** decides alone and records on the **Ticket** or PR, such as
+scope, size, wording or order.
+_Avoid_: minor question
+
+**Coordinator**:
+The agent that runs an **Agent loop**. It gives each **Ticket** to one **Writer** and keeps the
+log, but it writes no code.
+
 **Park**:
 To stop a **Ticket** at its step, so that it can continue later. The causes are a reserved
 item, a refused command, the park limit of the usage, and a request of the **Owner** to stop.
@@ -94,6 +127,10 @@ _Avoid_: handoff, prompt (for this text)
 **Reader**:
 An agent that changes no code. It can review, write a ticket or examine a transcript.
 _Avoid_: read-only agent
+
+**Writer**:
+An agent that changes code. The **Agent loop** agent for one **Ticket** and the `settle` fixer
+are writers.
 
 **Reviewer**:
 An agent that reviews a diff or a screen and reports findings. A **Reviewer** can

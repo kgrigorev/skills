@@ -106,7 +106,7 @@ the ticket is closed, each PR is merged, and the default branch's tree equals th
 reviewed top head merged onto the base. Remove leftover clean, pushed worktrees of the ticket's
 agents.
 
-**Decide** each minor question yourself: scope, size, wording, order, a follow-up split, a code
+**Decide** each routine question yourself: scope, size, wording, order, a follow-up split, a code
 design choice, a UX detail that the rules leave open. Write the decision and its reason on the
 ticket or PR. Before you park for a question, read all the ticket's comments: the owner's answer is
 often there.
