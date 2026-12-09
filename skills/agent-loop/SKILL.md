@@ -82,7 +82,7 @@ Run one cycle at each wake.
 Give the ticket to one writer agent, with a worktree of its own, and the brief from
 [BRIEF.md](BRIEF.md), filled from the repo profile and the kickoff. The writer runs every step
 below, starts its own reviewers and fixers, and reports in 8 lines or less. You keep the log, the
-queue and the order of merges.
+Needs you queue and the order of merges.
 
 1. **Spec:** when the ticket changes what users see and has no description of what the user sees,
    a reader writes it from the repo's UX rules. The rules win over the ticket text, and the reader
@@ -111,11 +111,11 @@ design choice, a UX detail that the rules leave open. Write the decision and its
 ticket or PR. Before you park for a question, read all the ticket's comments: the owner's answer is
 often there.
 
-**Park** a ticket only for a reserved item, a refused command, the park limit in "Quota", or a
-stop that the owner asks for. The agent that needs a reserved
-change commits the rest, does not push, and returns the exact diff. The queue line holds the ticket,
-the PR, the head sha, one question in plain words, what "yes <ticket>" does, and the diff. When the
-owner answers "yes <ticket>", apply exactly that diff and continue.
+**Park** a ticket only for a reserved item, a refused command, the park limit in "Quota", or a stop
+that the owner asks for. The agent that needs a reserved change commits the rest, does not push, and
+returns the exact diff. The Needs you line holds the ticket, the PR, the head sha, one question in
+plain words, what "yes <ticket>" does, and the diff. When the owner answers "yes <ticket>", apply
+exactly that diff and continue.
 
 **Fail** a ticket after the pass limit of `settle`, two time-outs, or a red check that two fix
 attempts did not cure.
@@ -143,17 +143,17 @@ The percent is the highest weekly usage the harness reports. The **ticket cost**
 ## Stop
 
 Stop when the owner asks to stop; when the quota rule stops new tickets and none is in progress;
-when the kickoff's deadline passed; when no ticket is startable, none is in progress and the queue
-waited 24 hours; or after 3 failed tickets in a row. When the owner asks to stop, first park each
-ticket in progress at its step. On stop: set the log status to stopped with the reason and one table (done,
-open, what each open item needs from the owner), notify, and schedule no next wake.
+when the kickoff's deadline passed; when no ticket is startable, none is in progress and the Needs
+you queue waited 24 hours; or after 3 failed tickets in a row. When the owner asks to stop, first
+park each ticket in progress at its step. On stop: set the log status to stopped with the reason and
+one table (done, open, what each open item needs from the owner), notify, and schedule no next wake.
 
 ## Retro
 
 After 4 and after 8 merged tickets, a reader examines the session's transcripts with `jq` (tool
 errors, refused commands, repeated reads, fix passes) since the last retro. It keeps at most 2
 fixes that remove a cost seen in this run, change about 100 lines or less and add no status text to
-a doc. Each becomes a ready ticket, or a queue line when it needs a reserved change. Write the
+a doc. Each becomes a ready ticket, or a Needs you line when it needs a reserved change. Write the
 counts into the loop data's retro lines.
 
 ## Harness fallbacks
