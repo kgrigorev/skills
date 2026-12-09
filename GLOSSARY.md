@@ -47,9 +47,27 @@ A path from the fixed list of the `settle` skill that a fixer must not change. T
 A chain of PRs in which each PR has the PR below it as its base.
 _Avoid_: PR chain, PR train
 
+**Merge up**:
+To bring the branch of each lower PR of a **Stack** into each branch above it, from the bottom up.
+In a stack that GitHub links, a rebase does the merge up.
+_Avoid_: merge upward
+
+**Pin**:
+To record the commit that GitHub reports as the head of a PR, so that each later review, fix and
+merge applies to that commit only.
+
+**Catch-up**:
+A merge of the default branch into a PR that is not in a **Stack**, which adds no change of its
+own and keeps each file of the PR as the last reviewed head has it.
+
 **Settled**:
-The state of a PR or a **Stack** in which the last review of each PR reports no Critical and no
-Important **Finding**. `skills/settle/SKILL.md` ("2. Loop") gives the rule.
+The state of a PR or a **Stack** in which the last review of each PR names its current head, or a
+head that the current head is a **Catch-up** of, and reports no Critical and no Important
+**Finding**. `skills/settle/SKILL.md` ("2. Loop") gives the rule.
+
+**Header**:
+The first line of the PR comment of a `settle` subagent. It names the kind of pass, the head and
+the run id, and gives the counts that the pass reports.
 
 **Scaffold stack**:
 One language toolchain that a `scaffold-<stack>` skill makes a new project for.
@@ -99,8 +117,8 @@ exact diff of each **Reserved item**.
 _Avoid_: queue (alone), owner queue
 
 **Routine question**:
-A question that an agent of the **Agent loop** decides alone and records on the **Ticket** or PR, such as
-scope, size, wording or order.
+A question that an agent of the **Agent loop** decides alone and records on the **Ticket** or PR,
+such as scope, size, wording or order.
 _Avoid_: minor question
 
 **Coordinator**:

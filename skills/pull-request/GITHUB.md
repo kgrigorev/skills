@@ -322,8 +322,8 @@ you add `<next>`: if `git rev-parse origin/<default branch>^{tree} <head>^{tree}
 twice, run `git merge -s ours --no-edit origin/<default branch>` and push; else if `<squash
 commit>^{tree}` (`gh api 'repos/{owner}/{repo}/pulls/<merged>' -q .merge_commit_sha`) equals
 `<head>^{tree}`, run `git merge -s ours --no-edit <squash commit>` then
-`git merge --no-edit origin/<default branch>`, merge upward and push; else run
-`git merge --no-edit origin/<default branch>`, resolve, merge upward and push. Wait for `<next>`'s
+`git merge --no-edit origin/<default branch>`, merge up and push; else run
+`git merge --no-edit origin/<default branch>`, resolve, merge up and push. Wait for `<next>`'s
 checks, then repeat. With `REBASE`, the next PR conflicts with the rewritten commits: tell the
 owner, and rebase the rest of the chain only on their OK, since it needs a force-push.
 
