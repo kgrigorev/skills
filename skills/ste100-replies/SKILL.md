@@ -5,7 +5,7 @@ description: Write all prose in ASD-STE100 Simplified Technical English (Issue 9
 
 # STE100 replies
 
-Write every sentence for the owner in Simplified Technical English (STE), ASD-STE100 Issue 9. STE gives
+Write every sentence for the reader in Simplified Technical English (STE), ASD-STE100 Issue 9. STE gives
 a controlled vocabulary and 53 writing rules. The result is text that a non-native reader can read
 quickly and that has only one meaning.
 
@@ -88,7 +88,7 @@ Punctuation: do not use the semicolon (8.1). Use parentheses only for the 7 uses
 - "I" is not in the dictionary, and "WE" is only the organization that writes the document. Make the
   item the subject: "The change adds a lock." If the actor is important, name the component, the job or
   the role of the person ("the job", "the reviewer").
-- "YOU" is the reader. Write "you" for the owner.
+- "YOU" is the reader. Write "you" only for the reader.
 - Frequent words that are not approved, with approved words to use:
 
 | Not approved | Use |
