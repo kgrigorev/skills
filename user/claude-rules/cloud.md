@@ -11,3 +11,6 @@
   `mise run layout:check` fails without them.
 - **Branch after a merge:** the cloud gives the session one branch name and does not accept a
   force push. After a merge, the **Push** rule of `user/AGENTS.md` applies also to that branch.
+- **Handoffs:** save a handoff document in the session scratchpad, not in `$TMPDIR` or in a repo,
+  then send it to me with `SendUserFile`. A new session runs in a new VM and cannot read the files
+  of this session, and the app opens only the scratchpad and the working directory.
