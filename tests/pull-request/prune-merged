@@ -43,6 +43,16 @@ link_tool() { # <tool> <dir>
   case $bin in /*) ;; *) bin=$PWD/$bin ;; esac
   ln -s "$bin" "$2/$1"
 }
+next_bin() { # <tool>: the second <tool> on PATH, which a stand-in first on PATH runs
+  set -f
+  IFS=: found=''
+  for entry in $PATH; do
+    [ -x "$entry/$1" ] || continue
+    [ -z "$found" ] || { printf '%s\n' "$entry/$1"; return 0; }
+    found=1
+  done
+  return 1
+}
 ln -s "$here/fake-gh" "$root/bin/gh"
 for tool in git jq python3; do link_tool "$tool" "$root/bin"; done
 # lsof answers the two calls of the script, as the real one does on macOS and Linux:
@@ -437,12 +447,13 @@ scenario_lists_three_ignored_files_at_most() {
 scenario_keeps_worktree_when_lsof_is_missing() {
   git -C "$t/work" branch topic main
   addwt topic
-  mkdir "$t/nobin"
+  mkdir "$t/nobin" "$t/nextbin"
   ln -s "$here/fake-gh" "$t/nobin/gh"
   for tool in git jq python3 sh sed awk mktemp rm grep cat tr head env dirname uname sort mkdir; do
     (link_tool "$tool" "$t/nobin") 2>/dev/null || true
+    next=$(next_bin "$tool") && ln -s "$next" "$t/nextbin/$tool"
   done
-  run_path=$t/nobin
+  run_path=$t/nobin:$t/nextbin
   prune --apply
   expect_status 0
   expect_output 'keep topic cannot check for processes'
