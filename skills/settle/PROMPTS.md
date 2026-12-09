@@ -145,9 +145,10 @@ starts with `Question: `.
 
 ```
 You are the fixer for PR #<n> (<PR URL>) only. Work from head <sha>. Merge origin/<lower branch>
-into this branch. Resolve each conflict so both sides keep their intent, and run the tests the
-conflict touches. Keep every statement, check and test of either side that is still true of the
-merged code. When you cannot keep one, push nothing and put your question in the comment, on one
+into this branch with `git merge --no-stat origin/<lower branch>`. Resolve each conflict so both
+sides keep their intent, and run the tests the conflict touches. Keep every statement, check
+and test of either side that is still true of the merged code. When you cannot keep one, push
+nothing and put your question in the comment, on one
 line that starts with `Question: `, with `unclear` above 0. Where an `Owner decision:` line settles
 it, follow that line.
 Leave the protected paths unchanged: <protected paths>. If a conflict needs one, push nothing and
