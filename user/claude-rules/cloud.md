@@ -9,5 +9,9 @@
   `git fetch -q origin 'refs/tags/archive/*:refs/tags/archive/*'` before your first reply. The
   setup script cannot fetch them, because the build has no GitHub login, and
   `mise run layout:check` fails without them.
+- **Shallow clones:** the cloud can clone a repo with a short history. Before you merge
+  `origin/main` in a checkout where `git rev-parse --is-shallow-repository` prints `true`, run
+  `git fetch -q --unshallow origin`. Without the full history, the merge stops with
+  "refusing to merge unrelated histories".
 - **Branch after a merge:** the cloud gives the session one branch name and does not accept a
   force push. After a merge, the **Push** rule of `user/AGENTS.md` applies also to that branch.

@@ -18,8 +18,8 @@ Checked against mise `2026.11.15` (2026-11-29). mise ships several releases a we
    ([configuration.md](references/configuration.md#trust)). Untrusted, it makes
    `mise ls`/`env`/`tasks` fail in your Bash tool, while `mise exec`, `mise run`,
    `mise install` and `mise watch` trust it silently, which runs the repo's hooks, `_.source`
-   scripts and tasks. In a repo the user did not author, ask before the first of those
-   commands. Inspect without trusting via `MISE_SAFE=1 mise <cmd>`. Done when the user
+   scripts and tasks. In a repo the owner did not author, ask before the first of those
+   commands. Inspect without trusting via `MISE_SAFE=1 mise <cmd>`. Done when the owner
    approved trust, or the repo is theirs.
 3. **Change.** Write config through the CLI: `mise use tool@ver` (pin + install),
    `mise set KEY=val`, `mise tasks add name -- cmd`. Hand-edit only what the CLI can't
@@ -45,7 +45,7 @@ mise flags go before the task name; everything after it goes to the task. `:::` 
 tasks.
 
 Inside a task, tools and env are already loaded: call `go`, `node`, `uv` directly. When the
-user wants the agent shell itself to follow the project, offer mise's Claude Code hook
+owner wants the agent shell itself to follow the project, offer mise's Claude Code hook
 ([troubleshooting.md](references/troubleshooting.md#tools-or-env-missing-in-a-script-ci-step-or-agent-shell));
 it edits their settings, so add it only on their yes.
 
