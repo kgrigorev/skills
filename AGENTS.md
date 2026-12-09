@@ -24,8 +24,9 @@
 - User setup: `user/AGENTS.md` holds the owner's user-wide instructions. `user/install` links
   them and every skill into the home folder; `tests/user/install` tests it, and `scripts/check`
   runs that test.
-  Before you change `user/install`, `user/cloud-setup` or `user/claude-rules`, read `README.md`
-  (Claude Code cloud sessions). It lists the steps that the cloud does not run.
+  `README.md` (Claude Code cloud sessions) gives the setup script of a cloud environment and the
+  steps that the cloud does not run. Read it before you change `user/install`, `user/cloud-setup`
+  or `user/claude-rules`.
   `user/claude-rules` holds the rules for Claude Code only. `user/install` links them into
   `~/.claude/rules`, and `~/.claude/CLAUDE.md` keeps only the import line.
 - Coding standards: read `CODING_STANDARDS.md` before editing or reviewing repository files.
