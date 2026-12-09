@@ -27,8 +27,8 @@ command**, a hook or a CI workflow runs it.
 A file, or a part of a file, that the repository names as a gate file. Check scripts, hooks, CI
 workflows, linter and test configs, and the tests that a change finds in the repository are also
 **Gate files**. Each edit to a **Gate file** is **Weaker verification**. In an **Agent loop**,
-the repo profile of `skills/agent-loop/SKILL.md` lists the **Gate files**. The test-edit grant of
-the **Kickoff** lets the **Writer** and the fixers change existing tests.
+the **Repo profile** lists the **Gate files**. The test-edit **Grant** of the **Kickoff** lets
+the **Writer** and the fixers change existing tests.
 _Avoid_: protected file
 
 **Weaker verification**:
@@ -47,9 +47,15 @@ A path from the fixed list of the `settle` skill that a fixer must not change. T
 A chain of PRs in which each PR has the PR below it as its base.
 _Avoid_: PR chain, PR train
 
+**Layer**:
+One PR of a **Stack**, with its branch.
+
+**Linked stack**:
+A **Stack** that GitHub holds as one unit, so that one command merges all of it.
+
 **Merge up**:
-To bring the branch of each lower PR of a **Stack** into each branch above it, from the bottom up.
-In a stack that GitHub links, a rebase does the merge up.
+To bring the branch of each lower **Layer** of a **Stack** into each **Layer** above it, from the
+bottom up. In a **Linked stack**, a rebase does the merge up.
 _Avoid_: merge upward
 
 **Pin**:
@@ -105,11 +111,19 @@ limits that the **Owner** agrees before it starts.
 
 **Kickoff**:
 The text that the **Owner** agrees before an **Agent loop** starts: its goal and limits, its
-grants, its **Reserved items** and its start state.
+**Grants**, its **Reserved items** and its start state.
+
+**Grant**:
+An action that the **Kickoff** lets the agents of an **Agent loop** do with no question to the
+**Owner**. It is the opposite of a **Reserved item**.
 
 **Reserved item**:
 An action that the **Kickoff** keeps for the **Owner**, such as a change to a **Gate file** of
-the repo profile or a new dependency.
+the **Repo profile** or a new dependency.
+
+**Repo profile**:
+The facts of one repository that the **Coordinator** records before the **Kickoff**, such as the
+**Check command**, the **Gate files** and the tracker doc.
 
 **Needs you queue**:
 The list in the log of an **Agent loop** that holds each question for the **Owner**, with the
@@ -163,6 +177,9 @@ the `settle` subagent prompts are briefs.
 **Handoff**:
 A **Brief** that gives a task in progress, with its state, to the next session.
 
+**Child session**:
+A separate session, not a subagent, that another session starts with a **Brief**.
+
 **Reader**:
 An agent that changes no code. It can review, write a ticket or examine a transcript.
 _Avoid_: read-only agent
@@ -174,3 +191,9 @@ are writers.
 **Reviewer**:
 An agent that reviews a diff or a screen and reports findings. A **Reviewer** can
 be a **Reader**.
+
+## Code
+
+**Seam**:
+The place where the interface of a module is, and where a test examines behavior from outside.
+The line between two **Layers** is a cut, not a **Seam**.
