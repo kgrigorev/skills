@@ -96,7 +96,8 @@ session and make sure that:
 ## Contributing
 
 Commits and PR text carry no AI attribution and use conventional commit subjects of at most 72
-characters. `scripts/no-ai-attribution` checks this in CI. To run the same check before each
+characters. Only PR text can end with the footer that a cloud session adds, and a squash merge
+removes it. `scripts/no-ai-attribution` checks this in CI. To run the same check before each
 commit and push, run this once:
 
 ```sh

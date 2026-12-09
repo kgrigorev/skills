@@ -1,6 +1,6 @@
 #!/bin/sh
 # Tests skills/pull-request/scripts/land-squash-stack against a bare repo that plays GitHub and a
-# stand-in gh (tests/pull-request/fake-gh). Needs git, jq and python3.
+# stand-in gh (tests/pull-request/fake-gh). Needs git, jq, perl and python3.
 # Usage: tests/pull-request/land-squash-stack [scenario...]   (KEEP=1 keeps the temporary repos)
 #
 # Each scenario builds the stack main <- #1 (b1) <- #2 (b2) <- #3 (b3). #1 and #2 change the same
@@ -141,6 +141,17 @@ scenario_lands_the_stack() {
   [ "$(git -C "$t/origin.git" log -3 --format=%b main | grep . | tr '\n' '|')" = 'Three.|Two.|One.|' ] ||
     fail 'squash bodies on main are wrong'
   for b in b1 b2 b3; do ! branch_exists "$b" || fail "branch $b was not deleted"; done
+}
+
+scenario_squash_message_drops_the_cloud_footer() {
+  # The fixture holds the footer, since lines added to this file must pass the attribution check.
+  footer=$(tail -n 2 "$here/../attribution/pr-allowed/platform-footer.txt")
+  export footer
+  state '.prs["1"].body = "One.\n\n" + env.footer'
+  land 1 2 3
+  expect_status 0
+  [ "$(git -C "$t/origin.git" log -3 --format=%b main | grep . | tr '\n' '|')" = 'Three.|Two.|One.|' ] ||
+    fail 'a squash body on main keeps the cloud footer'
 }
 
 scenario_lands_with_delete_on_merge() {

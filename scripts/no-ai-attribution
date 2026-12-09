@@ -24,7 +24,8 @@
 #
 # pr-text is the strict check, but it accepts the footer that the Claude Code
 # cloud adds at the end of each PR body. A commit message gets no such exception,
-# thus a squash merge removes the footer (skills/pull-request/GITHUB.md).
+# thus a squash merge removes the footer
+# (skills/pull-request/scripts/strip-cloud-footer).
 #
 # Exit codes: 0 clean, 1 violation or bad arguments.
 use strict;

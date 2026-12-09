@@ -57,7 +57,8 @@ comments and replies; commit messages; code comments; documentation; chat replie
   `pull-request` skill does this when it opens a PR.
 - No tool or AI attribution: no agent `Co-Authored-By` trailer, no "Generated with" line, no
   tool or model name as an author. Remove the attribution that a harness adds before you commit
-  or publish. Rewrite pushed history to remove it only when I ask.
+  or publish. Only the footer that a cloud session adds at the end of PR text can stay there, but
+  a squash message must not keep it. Rewrite pushed history to remove it only when I ask.
 - **Language:** at the start of each session, load the `ste100-replies` skill. Write all text for
   persons in ASD-STE100 Simplified Technical English (STE). If a rule in this file and STE do not
   agree (sentence fragments, semicolons, word choice), use STE.

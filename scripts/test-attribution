@@ -52,6 +52,14 @@ for dir in blocked allowed files-blocked files-allowed pr-blocked pr-allowed; do
   done
 done
 
+# A squash merge takes the PR text through the pull-request skill's strip-cloud-footer, and the
+# commit message gets the strict check. Both copies of the footer pattern must agree.
+strip=$repo/skills/pull-request/scripts/strip-cloud-footer
+for f in "$fixtures"/pr-allowed/*.txt; do
+  expect pass "strip-cloud-footer, then scan: $(basename "$f")" \
+    sh -c "perl \"\$0\" <\"\$1\" >\"\$2\" && \"\$3\" scan <\"\$2\"" "$strip" "$f" "$work/stripped" "$check"
+done
+
 # --- git modes -------------------------------------------------------------
 
 mkdir "$work/hooks" "$work/repo"
