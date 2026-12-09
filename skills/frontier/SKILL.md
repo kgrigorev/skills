@@ -1,6 +1,6 @@
 ---
 name: frontier
-description: Ship the frontier ticket of a ticket set, from claim to PRs ready for review. Use when the owner or an agent-loop writer asks to ship the next ready ticket.
+description: Ship the frontier ticket of a ticket set, from claim to PRs ready for review. Use when the owner or an agent-loop writer asks to ship the next ready ticket of a ticket set, or one named ticket.
 argument-hint: <ticket set or ticket>
 ---
 
