@@ -269,7 +269,7 @@ scenario_linked_stack_is_refused() {
   state '.githubStack = {"number": 184}'
   land 1 2 3
   expect_status 1
-  expect_output 'STOP: #1 is in GitHub stack 184. A linked stack merges with: gh stack merge 184 --yes --squash'
+  expect_output 'STOP: #1 is in GitHub stack 184. A linked stack merges with: gh stack merge 184 --yes <--squash|--merge|--rebase>'
   expect_untouched
 }
 
@@ -608,7 +608,7 @@ scenario_docs_point_at_the_linked_merge() {
   agents=$here/../../AGENTS.md
   : >"$t/out"
   expect_file() { grep -qF -- "$2" "$1" || fail "$1 lacks: $2"; }
-  expect_file "$gh_doc" 'gh stack merge <stack number> --yes --squash'
+  expect_file "$gh_doc" 'gh stack merge <stack number> --yes <--squash|--merge|--rebase>'
   expect_file "$gh_doc" 'stack{number}'
   expect_file "$gh_doc" 'origin/<default>^{tree}'
   expect_file "$gh_doc" 'name each context you remove'

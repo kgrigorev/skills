@@ -11,15 +11,34 @@
   `gh stack merge <stack number> --yes --squash` (`skills/pull-request/GITHUB.md`).
   `skills/pull-request/scripts/land-squash-stack` lands a stack GitHub has not linked.
   `tests/pull-request/land-squash-stack` tests it, and `scripts/check` runs that test.
+- Branch cleanup: `skills/pull-request/scripts/prune-merged` removes merged local branches and
+  worktrees. `tests/pull-request/prune-merged` tests it, and `scripts/check` runs that test.
 - Settle: `skills/settle/scripts` holds the header, pin, protected-path and catch-up checks of
   the `settle` skill. `tests/settle/scripts` tests them, and `scripts/check` runs that test.
+- STE checker: `tests/ste100-replies/check_ste` tests the report of
+  `skills/ste100-replies/scripts/check_ste.py`, and `scripts/check` runs that test.
 - Commit messages and PR titles and bodies must pass `scripts/no-ai-attribution`, whose header
   lists the rules, among them a conventional subject of at most 72 characters. `.githooks` and the
-  `attribution` workflow run it, and `scripts/test-attribution` tests it. Enable the hooks with
-  `git config core.hooksPath "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.githooks"`.
-  It sets the main checkout's absolute path, also when run in a worktree, so worktrees of older
-  branches still run them.
+  `attribution` workflow run it, and `scripts/test-attribution` tests it. `README.md` (Contributing)
+  gives the one-time setup of the hooks and of mise.
 - User setup: `user/AGENTS.md` holds the owner's user-wide instructions. `user/install` links
   them and every skill into the home folder; `tests/user/install` tests it, and `scripts/check`
   runs that test.
+  `README.md` (Claude Code cloud sessions) gives the setup script of a cloud environment.
+  `user/claude-rules` holds the rules for Claude Code only. `user/install` links them into
+  `~/.claude/rules`, and `~/.claude/CLAUDE.md` keeps only the import line.
 - Coding standards: read `CODING_STANDARDS.md` before editing or reviewing repository files.
+
+## Agent skills
+
+### Issue tracker
+
+Issues are GitHub issues in `kgrigorev/skills`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Each triage role uses the label of the same name, such as `needs-triage`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and one `docs/adr/` at the repo root. See `docs/agents/domain.md`.

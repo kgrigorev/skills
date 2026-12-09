@@ -1,16 +1,17 @@
 ---
 name: settle
-description: Use when asked to settle, babysit, or review and merge an open GitHub PR, or a stack of open PRs, that agents built for one ticket. Skip for a merge with no review and fix loop (`pull-request`), for opening a PR and for building a stack.
+description: Use when asked to settle, babysit, or review and merge an open GitHub PR, or a stack of open PRs, that agents built for one ticket. Skip for a merge with no review and fix loop (`pull-request`), for a lone docs-only PR of a few lines that needs only CI and the owner's word (`pull-request`), for opening a PR and for building a stack.
 ---
 
 # Settle a PR or a stack
 
 You coordinate; fresh subagents review and fix, each in its own worktree. Each posts one PR comment
-whose first line is a header with its run id. Read the headers, never the findings. Keep one table:
-per PR its last review, last stack review and last fix, each with head, counts and URL. After a
-restart, begin again at step 1. Only you start a merge up, retarget and merge. Without a harness
-that starts subagents in worktrees, say so and stop. A stack here is one PR or more; the steps say
-where a stack of one PR differs.
+whose first line is a header with its run id. Read the headers and the question lines that
+`scripts/read-header` prints with them, never the findings. Keep one table: per PR its last review,
+last stack review and last fix, each with head, counts and URL. After a restart, begin again at
+step 1. Only you start a merge up, retarget and merge. Without a harness that starts subagents in
+worktrees, say so and stop. A stack here is one PR or more; the steps say where a stack of one PR
+differs.
 
 **Limits.** Every subagent holds your `gh` and git rights, so the write lists in the prompts are
 rules, not barriers. A steered subagent can still push, post as you, copy a sibling's run id into a
@@ -44,10 +45,25 @@ Check whether GitHub linked the stack, with the query in `GITHUB.md` "Merge a st
 PR. A lone PR that prints a stack number stops the run for the owner: GitHub holds a stack this walk
 did not find.
 
+**Rights.** The run writes with the owner's rights: PR comments, pushes to the PR branches, title
+and body edits, and the merge of step 4. Before step 2, ask the owner one question for each of
+these that their messages in this session do not give. The answer holds for the whole run. Without
+the merge, the run ends at step 3 with the stack ready.
+
 Done when you hold the PRs bottom to top, the bottom one based on the default branch and each other
-one on the PR below.
+one on the PR below, and the owner's word on each right.
 
 ## 2. Loop
+
+**Trivial PR.** A PR is trivial when it is a lone PR (no stack), each changed file is Markdown, and
+its diff has at most 30 changed lines, added plus deleted. After `git fetch origin`, list the files
+with `git diff --name-only origin/<base>...<head>`: every name must end in `.md`. Count the lines
+with the repo's own counter when its instructions name one, else with
+`git diff --shortstat origin/<base>...<head>`. A trivial PR gets one Review and no Address pass.
+When that review reports critical=0 and important=0, report its Minor findings (`minor` in the
+header, with the comment URL) and go on to step 3: no Fixer, no second review. A new head from a
+merge of the default branch in step 3 gets one Review, as step 3 says. Otherwise the normal loop
+applies.
 
 **Pin.** To pin a branch, run this skill's [`scripts/pin`](scripts/pin) `<pr number> <branch>` by
 its full path, in a checkout of the repo: it prints the branch's sha on origin once GitHub reports
@@ -75,8 +91,9 @@ Fixer stops, run `git fetch origin` and pin again. If the head moved, run the ch
 missing when the head moved and `pushed` differs, or when it says `pushed=none` with `fixed` above
 0 and neither the head nor the title and body moved: a Fixer fixes a finding in the title or body
 by an edit, with no push. After an `unclear` answer, finish the pass, then stop and give the owner
-each comment URL. When the owner answers, add the answer to each later prompt as an
-`Owner decision:` line (`PROMPTS.md` "Shared rules") and go on with the next step.
+each comment URL with its question lines (`PROMPTS.md` "Read a header"). When the owner answers,
+add the answer to each later prompt as an `Owner decision:` line (`PROMPTS.md` "Shared rules") and
+go on with the next step.
 
 **Merge up.** A stack of one PR has no layer above: go straight on. After each fixer, bottom up,
 merge the branch below into each layer above and push (`STACKS.md` "Build a stack"), in a worktree

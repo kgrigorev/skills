@@ -10,12 +10,14 @@ harnesses.
 | `pull-request` | Opens and updates GitHub PRs or GitLab MRs, manages stacked changes, and performs merges. |
 | `frontier` | Ships the next ready ticket from the repo's issue tracker: claim, build with `implement`, review, open the PRs, close. |
 | `settle` | Settles a GitHub PR or a stack of PRs with independent agent reviews and fixes (and a whole-stack review for a stack), then merges it when asked. |
+| `agent-loop` | Runs an unattended loop that merges a repo's tickets one at a time with writer agents, inside the limits and grants of the owner's kickoff. |
 | `mise` | Configures pinned tools, environment variables and mise tasks, and chooses between mise and ecosystem runners. |
 | `type-design` | Makes illegal states unrepresentable and validates external input at boundaries. |
 | `functional-core` | Separates decisions into pure functions from I/O in an imperative shell. |
 | `test-design` | Starts with failing tests, checks outcomes and properties, and avoids mock-driven tests. |
 | `audit` | Reviews a large codebase or subproject in bounded batches with parallel reviewers. |
 | `fact-check` | Checks the claims in docs, PR bodies, commit messages and handoffs against the code, commands and history they describe. |
+| `recommend` | Red-teams a recommendation, plan, brief or review verdict against five tests before it is sent, and names the strongest alternative. |
 | `archive-project` | Moves a finished repository to an archive repository, verifies it, then retires the original after confirmation. |
 | `ste100-replies` | Writes replies and repository text in ASD-STE100 Simplified Technical English, with a dictionary and checker script. |
 
@@ -47,7 +49,8 @@ npx skills update
 
 To use a clone instead, so edits take effect at once, run `user/install` in it. The script links
 every skill into `~/.claude/skills` and `~/.agents/skills` (and `~/.junie/skills` when Junie is set
-up). It also links `user/AGENTS.md` as the user-wide instructions for Claude Code and Codex, turns
+up). It also links `user/AGENTS.md` as the user-wide instructions for Claude Code, Codex and Junie, links each
+`user/claude-rules/*.md` into `~/.claude/rules` (rules for Claude Code only), turns
 off Claude Code's commit and PR attribution, and installs the third-party skills that
 `user/global-skills` pins. `user/AGENTS.md` holds the owner's own working rules: put your own in it
 before you run the script. Run it again after a pull; it leaves any file it would replace in place
@@ -56,6 +59,34 @@ and names it. If you installed these skills with `npx skills add -g`, remove the
 
 The scaffold skills share some files. Edit them in `skills/scaffold/_shared`, then run
 `scripts/sync-scaffold-shared` to copy them into each skill.
+
+### Claude Code cloud sessions
+
+A cloud session does not get the files of your `~/.claude`. To set up the same skills and rules
+in the cloud VM, put these two lines in the setup script of the cloud environment:
+
+```sh
+git clone https://github.com/kgrigorev/skills /root/src/skills
+/root/src/skills/user/install
+```
+
+The cloud keeps a snapshot of the VM after the setup script. It runs the setup script again only
+when the setup script or the allowed hosts change, or after about seven days. Thus, the rule
+`user/claude-rules/cloud.md` tells each cloud session to pull the clone and run `user/install` at
+its start. Changed skills apply in that session, and changed instructions apply from the next
+session. A SessionStart hook in the user settings of the VM does not run in a hosted environment.
+
+The cloud docs do not tell all of these points. Before you use a new environment, start one
+session and make sure that:
+
+1. `/root/.claude/skills` holds the skill links, and the session lists these skills.
+2. The session follows `user/AGENTS.md` (for example, it writes in STE).
+3. A push from `/root/src/skills` to a new branch on GitHub works. The GitHub proxy can stop a
+   push to a repo that is not attached to the session. To review past sessions in the cloud,
+   attach this repo too.
+4. `gh api` can open a pull request. The proxy stops GraphQL, thus `gh pr` does not work.
+5. The session writes its transcript to `/root/.claude/projects/`. A session that reviews
+   past sessions reads it there.
 
 ## Contributing
 

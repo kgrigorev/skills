@@ -1,0 +1,42 @@
+# Kickoff template
+
+The coordinator fills this in "Start" step 3 and shows it to the owner in chat. Each `<...>` is the
+owner's choice: the coordinator proposes the value in the template and asks. The owner removes a
+line to not give it, and says yes to the whole text.
+
+```markdown
+Agent loop on <owner/repo>, ticket set <ticket set>. Agreed with the owner on <UTC date>.
+
+## Goal and limits
+
+- Goal: merge <as many tickets as the limits allow | the tickets ...>, before <UTC date and time>.
+- Scope: the tickets of <ticket set>. Retro tickets do not count.
+- Quota: start limit <85>%, park limit <90>%. Without a usage reading: at most <n> tickets.
+- Parallel: <one ticket at a time | up to n tickets when they touch different areas>.
+
+## Grants for this loop
+
+- Merge a PR or stack when settle reports it settled, the check is green, the gate check passes
+  and all CI checks pass. I do not review these PRs.
+- Test edits: the writer and the fixers may modify existing tests, snapshots and test fixtures for
+  the behavior that the ticket asks for. They must not delete or skip a test, and must not relax an
+  assertion unless the ticket asks for it. This grant wins over a ticket line that says to ask me
+  before such an edit.
+- Decisions: decide minor questions yourself and record each one on the ticket or PR.
+- Tickets: claim, release, label and comment on tickets, and create tickets.
+- Stacks: rebase and resubmit the loop's own stacks; merge the default branch into a stack's
+  bottom branch with a merge commit.
+- Cleanup: remove merged branches and the loop's clean, pushed worktrees with prune-merged.
+
+## Reserved for me
+
+Each goes to the "Needs you" queue with the exact diff:
+
+- A change to a gate file of the repo profile, a new dependency, a deleted test file.
+- An admin merge, a skipped hook or check, a merge without CI, any other force-push.
+- Work outside this repo. <Other items.>
+
+## Start state
+
+<Approved items: ticket, branch, what is approved. Or: none.>
+```

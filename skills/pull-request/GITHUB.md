@@ -163,9 +163,10 @@ gh api graphql -F owner='{owner}' -F name='{repo}' -F number=<bottom PR> \
 When that prints a number, merge the whole stack from this clone. Pass the one flag the repo
 allows, `--squash`, `--merge`, or `--rebase` (see "Merge settings"). When the repo allows more
 than one, use the method its `AGENTS.md` or contributing guide names; when none does, ask the owner.
+When you ask the owner to approve the merge, name that flag.
 
 ```sh
-gh stack merge <stack number> --yes --squash
+gh stack merge <stack number> --yes <--squash|--merge|--rebase>
 ```
 
 The command carries the stack number, so it runs from the default branch and from a detached
@@ -184,7 +185,8 @@ the command that restores those contexts in the report to the owner, and leave e
 protection setting as it was.
 
 `scripts/land-squash-stack` stops when the bottom PR is in a linked stack and prints the
-`gh stack merge` command; follow it, or see above when the checks never start.
+`gh stack merge` command. Run that command with the method flag from above, or see above when the
+checks never start.
 
 Done when every PR's state is `MERGED` and the default branch holds exactly its old tip merged
 with the top branch: with the two shas noted before the first merge, these two commands print the

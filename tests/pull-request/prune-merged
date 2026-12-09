@@ -1,0 +1,628 @@
+#!/bin/sh
+# Tests skills/pull-request/scripts/prune-merged against a bare repo that plays GitHub, a stand-in
+# gh (tests/pull-request/fake-gh) and a stand-in lsof. Needs git, jq and python3.
+# Usage: tests/pull-request/prune-merged [scenario...]   (KEEP=1 keeps the temporary repos)
+#
+# Each scenario builds main with one commit and .gitignore (*.log, node_modules/, __pycache__/),
+# pushed to origin.git, and the clone $t/work, which is the main checkout. Local branches are
+# made with mkbranch (one commit of its own) or `git branch <name> main` (no commit of its own).
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+script=$here/../../skills/pull-request/scripts/prune-merged
+root=$(cd "$(mktemp -d "${TMPDIR:-/tmp}/test-prune-merged.XXXXXX")" && pwd -P)
+pids=''
+cleanup() {
+  for pid in $pids; do kill "$pid" 2>/dev/null || true; done
+  for pid in $pids; do wait "$pid" 2>/dev/null || true; done
+  [ -n "${KEEP:-}" ] || rm -rf "$root" 2>/dev/null || rm -rf "$root"
+}
+trap cleanup EXIT
+trap 'exit 130' HUP INT TERM
+mkdir "$root/bin"
+strip_shims() {
+  set -f
+  IFS=: out=
+  for entry in $PATH; do
+    case $entry in
+      */mise/shims | */mise/shims/) ;;
+      *) out=${out:+$out:}$entry ;;
+    esac
+  done
+  printf '%s\n' "$out"
+}
+no_shims=$(strip_shims)
+real_bin() {
+  p=$(command -v "$1") || { echo "missing required tool: $1" >&2; exit 1; }
+  case $p in
+    */mise/shims/*) mise which "$1" 2>/dev/null || PATH=$no_shims command -v "$1" || printf '%s\n' "$p" ;;
+    *) printf '%s\n' "$p" ;;
+  esac
+}
+link_tool() { # <tool> <dir>
+  bin=$(real_bin "$1")
+  case $bin in /*) ;; *) bin=$PWD/$bin ;; esac
+  ln -s "$bin" "$2/$1"
+}
+ln -s "$here/fake-gh" "$root/bin/gh"
+for tool in git jq python3; do link_tool "$tool" "$root/bin"; done
+# lsof answers the two calls of the script, as the real one does on macOS and Linux:
+#   lsof +d <path>        one process for the folder named in $FAKE_LSOF_BUSY, none for any other
+#   lsof -a -d cwd -Fn    one process per line of $FAKE_LSOF_CWD (paths, one per line): its working folder
+cat >"$root/bin/lsof" <<'EOF'
+#!/bin/sh
+if [ "$*" = '-a -d cwd -Fn' ]; then
+  n=0
+  while IFS= read -r cwd; do
+    [ -n "$cwd" ] || continue
+    n=$((n + 1))
+    printf 'p%s\nfcwd\nn%s\n' "$n" "$cwd"
+  done <<EOT
+${FAKE_LSOF_CWD:-}
+EOT
+  exit 0
+fi
+[ "$1" = +d ] || exit 2
+[ "${FAKE_LSOF_BUSY:-}" = "$2" ] || exit 1
+printf 'COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME\nsh 1 user cwd DIR 1,1 1 1 %s\n' "$2"
+EOF
+chmod +x "$root/bin/lsof"
+export PATH="$root/bin:$PATH"
+export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com
+export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+
+commit() { # <dir> <file> <content> <message>
+  printf '%s\n' "$3" >"$1/$2"
+  git -C "$1" add "$2"
+  git -C "$1" commit -q -m "$4"
+}
+
+# Builds $t/origin.git, the main checkout $t/work and the fake GitHub's state in $t/state.
+setup() {
+  t=$root/$1
+  fake_state=$t/state
+  busy='' cwds='' run_path=''
+  mkdir -p "$t/state"
+  git init -q --bare -b main "$t/origin.git"
+  git clone -q "$t/origin.git" "$t/work" 2>/dev/null
+  git -C "$t/work" checkout -q -b main
+  printf '*.log\nnode_modules/\n__pycache__/\n' >"$t/work/.gitignore"
+  git -C "$t/work" add .gitignore
+  commit "$t/work" a.txt base 'base'
+  git -C "$t/work" push -q -u origin main
+  printf '{"origin": "%s", "user": "me", "prs": {}}\n' "$t/origin.git" >"$t/state/state.json"
+}
+
+tip() { git -C "$t/work" rev-parse "$1"; }
+push() { git -C "$t/work" push -q origin "$@"; }
+# A local branch with one commit of its own, made from main.
+mkbranch() {
+  git -C "$t/work" checkout -q -b "$1" main
+  commit "$t/work" "$1.txt" "$1" "work on $1"
+  git -C "$t/work" checkout -q main
+}
+addwt() { git -C "$t/work" worktree add -q "$t/wt-$1" "$1"; } # <branch>: the worktree is $t/wt-<branch>
+# The fake GitHub gets PR <n> in <state> with head <head> and base <base>, merged by <merged by>.
+pr() { # <n> <state> <head> <base> [<merged by> [<head oid>]]
+  jq --arg n "$1" --arg s "$2" --arg h "$3" --arg b "$4" --arg by "${5:-}" --arg oid "${6:-$(tip "$3")}" \
+    '.prs[$n] = {title: "t", body: "b", headRefName: $h, baseRefName: $b, state: $s, isDraft: false, mergedBy: $by, headRefOid: $oid}' \
+    "$t/state/state.json" >"$t/state/next.json"
+  mv "$t/state/next.json" "$t/state/state.json"
+}
+
+# Runs the script in <dir> (default $t/work); sets $status and leaves its output in $t/out.
+prune() {
+  dir=$t/work
+  if [ "${1:-}" = -C ]; then dir=$2; shift 2; fi
+  status=0
+  (cd "$dir" && PATH=${run_path:-$PATH} FAKE_GH_STATE=$fake_state FAKE_LSOF_BUSY=$busy FAKE_LSOF_CWD=$cwds \
+    sh "$script" "$@") >"$t/out" 2>&1 || status=$?
+}
+
+fail() {
+  echo "FAIL $scenario: $*" >&2
+  [ -n "$this_failed" ] || sed 's/^/  | /' "$t/out" >&2
+  this_failed=1
+}
+expect_status() { [ "$status" = "$1" ] || fail "exit status $status, want $1"; }
+expect_output() { grep -qxF -- "$1" "$t/out" || fail "output lacks the line: $1"; }
+expect_no_output() { ! grep -qF -- "$1" "$t/out" || fail "output has: $1"; }
+has_branch() { git -C "$t/work" rev-parse -q --verify "refs/heads/$1" >/dev/null; }
+has_remote_branch() { git -C "$t/origin.git" rev-parse -q --verify "refs/heads/$1" >/dev/null; }
+expect_kept() { has_branch "$1" || fail "branch $1 was removed"; }
+expect_gone() { ! has_branch "$1" || fail "branch $1 is still there"; }
+
+scenario_dry_run_changes_nothing() {
+  mkbranch feat
+  addwt feat
+  push feat
+  pr 1 MERGED feat main me
+  prune
+  expect_status 0
+  expect_output 'remove feat merged in PR #1'
+  expect_kept feat
+  [ -d "$t/wt-feat" ] || fail 'the worktree is gone'
+  has_remote_branch feat || fail 'the remote branch is gone'
+}
+
+scenario_removes_branch_merged_by_the_current_user() {
+  mkbranch feat
+  pr 1 MERGED feat main me
+  prune --apply
+  expect_status 0
+  expect_output 'removed feat merged in PR #1'
+  expect_gone feat
+}
+
+scenario_removes_worktree_branch_and_remote_branch_of_a_merged_pr() {
+  mkbranch feat
+  addwt feat
+  push feat
+  pr 1 MERGED feat main me
+  prune --apply feat
+  expect_status 0
+  expect_output 'removed feat merged in PR #1'
+  expect_gone feat
+  [ ! -e "$t/wt-feat" ] || fail 'the worktree is still there'
+  [ "$(git -C "$t/work" worktree list | wc -l | tr -d ' ')" = 1 ] || fail 'git still lists the worktree'
+  ! has_remote_branch feat || fail 'the remote branch is still there'
+}
+
+scenario_keeps_a_remote_branch_that_is_ahead_of_the_pr_head() {
+  mkbranch feat
+  oid=$(tip feat)
+  git -C "$t/work" checkout -q feat
+  commit "$t/work" extra.txt extra 'pushed after the PR head'
+  push feat
+  git -C "$t/work" checkout -q main
+  git -C "$t/work" branch -f feat "$oid"
+  pr 1 MERGED feat main me "$oid"
+  prune --apply feat
+  expect_status 0
+  expect_output 'removed feat merged in PR #1'
+  expect_output 'kept origin/feat: it has commits that the PR does not hold'
+  expect_gone feat
+  has_remote_branch feat || fail 'the remote branch was deleted'
+}
+
+scenario_keeps_branch_merged_by_another_user() {
+  mkbranch feat
+  pr 1 MERGED feat main someone
+  prune --apply
+  expect_status 0
+  expect_output 'keep feat no proof of merge: PR #1 was merged by someone'
+  expect_kept feat
+}
+
+scenario_keeps_branch_merged_into_another_base() {
+  mkbranch feat
+  pr 1 MERGED feat release me
+  prune --apply
+  expect_output 'keep feat no proof of merge: PR #1 was merged into release'
+  expect_kept feat
+}
+
+scenario_keeps_branch_when_its_tip_is_not_in_the_pr_head() {
+  mkbranch feat
+  oid=$(tip feat)
+  git -C "$t/work" checkout -q feat
+  commit "$t/work" more.txt more 'later work'
+  git -C "$t/work" checkout -q main
+  pr 1 MERGED feat main me "$oid"
+  prune --apply
+  expect_output 'keep feat no proof of merge: its tip is not in the head of PR #1'
+  expect_kept feat
+}
+
+scenario_keeps_branch_when_the_pr_head_is_not_in_the_repo() {
+  mkbranch feat
+  pr 1 MERGED feat main me 0123456789012345678901234567890123456789
+  prune --apply
+  expect_output 'keep feat no proof of merge: its tip is not in the head of PR #1'
+  expect_kept feat
+}
+
+scenario_keeps_branch_with_unique_commits_and_no_pr() {
+  mkbranch feat
+  prune --apply
+  expect_status 0
+  expect_output 'keep feat no proof of merge'
+  expect_kept feat
+}
+
+scenario_removes_branch_whose_tip_is_on_the_default_branch() {
+  git -C "$t/work" branch topic main
+  prune --apply
+  expect_output 'removed topic tip is on origin/main'
+  expect_gone topic
+}
+
+scenario_keeps_branch_on_the_remote_without_a_merged_pr() {
+  git -C "$t/work" branch data main
+  push data
+  prune --apply
+  expect_output 'keep data on the remote, no merged PR'
+  expect_kept data
+  has_remote_branch data || fail 'the remote branch was deleted'
+}
+
+scenario_keeps_branch_with_an_open_pr_as_head() {
+  git -C "$t/work" branch topic main
+  push topic
+  pr 1 OPEN topic main
+  prune --apply
+  expect_output 'keep topic open PR #1 has it as head'
+  expect_kept topic
+}
+
+scenario_keeps_branch_with_an_open_pr_as_base() {
+  git -C "$t/work" branch parent main
+  push parent
+  mkbranch child
+  push child
+  pr 2 OPEN child parent
+  prune --apply
+  expect_output 'keep parent open PR #2 is based on it'
+  expect_kept parent
+  expect_kept child
+}
+
+scenario_keeps_worktree_with_a_local_change() {
+  git -C "$t/work" branch topic main
+  addwt topic
+  printf 'x\n' >"$t/wt-topic/new.txt"
+  prune --apply
+  expect_output 'keep topic uncommitted changes'
+  expect_kept topic
+  [ -d "$t/wt-topic" ] || fail 'the worktree is gone'
+}
+
+scenario_keeps_worktree_with_an_ignored_file_outside_the_list() {
+  git -C "$t/work" branch topic main
+  addwt topic
+  printf 'x\n' >"$t/wt-topic/debug.log"
+  prune --apply
+  expect_output 'keep topic ignored files: debug.log'
+  expect_kept topic
+  [ -d "$t/wt-topic" ] || fail 'the worktree is gone'
+}
+
+scenario_removes_worktree_with_only_build_output() {
+  git -C "$t/work" branch topic main
+  addwt topic
+  mkdir -p "$t/wt-topic/node_modules/pkg" "$t/wt-topic/src/__pycache__"
+  printf 'x\n' >"$t/wt-topic/node_modules/pkg/index.js"
+  printf 'x\n' >"$t/wt-topic/src/__pycache__/a.pyc"
+  prune --apply
+  expect_output 'removed topic tip is on origin/main'
+  expect_gone topic
+  [ ! -e "$t/wt-topic" ] || fail 'the worktree is still there'
+}
+
+scenario_keeps_worktree_that_a_process_uses() {
+  git -C "$t/work" branch topic main
+  addwt topic
+  busy=$t/wt-topic
+  prune --apply
+  expect_output 'keep topic a process uses it'
+  expect_kept topic
+}
+
+scenario_keeps_worktree_with_a_process_two_folders_below() {
+  git -C "$t/work" branch topic main
+  addwt topic
+  mkdir -p "$t/wt-topic/src/app"
+  cwds=$t/wt-topic/src/app
+  prune --apply
+  expect_output 'keep topic a process uses it'
+  expect_kept topic
+}
+
+scenario_keeps_worktree_with_a_process_in_its_top_folder() {
+  git -C "$t/work" branch topic main
+  addwt topic
+  cwds=$t/wt-topic
+  prune --apply
+  expect_output 'keep topic a process uses it'
+  expect_kept topic
+}
+
+scenario_removes_worktree_when_a_process_is_in_a_folder_with_a_longer_name() {
+  git -C "$t/work" branch topic main
+  addwt topic
+  mkdir "$t/wt-topic-2"
+  cwds=$t/wt-topic-2
+  prune --apply
+  expect_output 'removed topic tip is on origin/main'
+  expect_gone topic
+}
+
+scenario_removes_a_branch_that_has_the_name_of_a_tag() {
+  git -C "$t/work" branch topic main
+  git -C "$t/work" tag topic main
+  prune --apply
+  expect_status 0
+  expect_output 'removed topic tip is on origin/main'
+  expect_gone topic
+}
+
+scenario_keeps_the_remote_branch_when_it_changes_during_the_run() {
+  mkbranch feat
+  push feat
+  pr 1 MERGED feat main me
+  git clone -q "$t/origin.git" "$t/other" 2>/dev/null
+  git -C "$t/other" checkout -q feat
+  mkdir "$t/hookbin"
+  # The first `gh api user` runs after the fetch of the script: another clone pushes to feat then.
+  cat >"$t/hookbin/gh" <<EOF
+#!/bin/sh
+if [ "\$1 \$2" = 'api user' ] && [ ! -e "$t/pushed" ]; then
+  : >"$t/pushed"
+  printf 'late\n' >"$t/other/late.txt"
+  git -C "$t/other" add late.txt
+  git -C "$t/other" commit -q -m 'pushed during the run'
+  git -C "$t/other" push -q origin feat
+fi
+exec "$here/fake-gh" "\$@"
+EOF
+  chmod +x "$t/hookbin/gh"
+  run_path=$t/hookbin:$PATH
+  prune --apply feat
+  expect_status 0
+  expect_output 'removed feat merged in PR #1'
+  expect_output 'kept origin/feat: it changed'
+  expect_gone feat
+  has_remote_branch feat || fail 'the remote branch was deleted'
+}
+
+scenario_exits_130_on_a_signal() {
+  mkbranch feat
+  mkdir "$t/slowbin"
+  # A gh that waits, so that the signal arrives while the script waits for a command.
+  cat >"$t/slowbin/gh" <<EOF
+#!/bin/sh
+echo \$\$ >"$t/gh.pid"
+exec sleep 30
+EOF
+  chmod +x "$t/slowbin/gh"
+  (cd "$t/work" && exec env PATH="$t/slowbin:$PATH" FAKE_GH_STATE="$fake_state" sh "$script" --apply >"$t/out" 2>&1) &
+  runner=$!
+  n=0
+  while [ ! -s "$t/gh.pid" ] && [ "$n" -lt 100 ]; do sleep 0.1; n=$((n + 1)); done
+  [ -s "$t/gh.pid" ] || { fail 'gh did not start'; return 0; }
+  kill -TERM "$runner"
+  kill "$(cat "$t/gh.pid")" 2>/dev/null || true
+  status=0
+  wait "$runner" || status=$?
+  expect_status 130
+  expect_no_output 'STOP'
+  expect_kept feat
+}
+
+scenario_keeps_a_worktree_whose_folder_is_missing() {
+  git -C "$t/work" branch topic main
+  addwt topic
+  rm -rf "$t/wt-topic"
+  prune --apply
+  expect_output 'keep topic worktree folder is missing'
+  expect_kept topic
+}
+
+scenario_keeps_a_worktree_that_has_the_default_branch() {
+  git -C "$t/work" checkout -q -b topic
+  git -C "$t/work" worktree add -q "$t/wt-main" main
+  prune --apply
+  expect_status 0
+  expect_output "keep $t/wt-main default branch is checked out there"
+  [ -d "$t/wt-main" ] || fail 'the worktree is gone'
+}
+
+scenario_judges_a_branch_named_twice_once() {
+  git -C "$t/work" branch topic main
+  prune --apply topic topic
+  expect_status 0
+  [ "$(grep -c topic "$t/out")" = 1 ] || fail 'the output does not name topic once'
+  expect_gone topic
+}
+
+scenario_lists_three_ignored_files_at_most() {
+  git -C "$t/work" branch topic main
+  addwt topic
+  for n in 1 2 3 4; do printf 'x\n' >"$t/wt-topic/f$n.log"; done
+  prune --apply
+  expect_output 'keep topic ignored files: f1.log, f2.log, f3.log'
+  expect_kept topic
+}
+
+scenario_keeps_worktree_when_lsof_is_missing() {
+  git -C "$t/work" branch topic main
+  addwt topic
+  mkdir "$t/nobin"
+  ln -s "$here/fake-gh" "$t/nobin/gh"
+  for tool in git jq python3 sh sed awk mktemp rm grep cat tr head env dirname uname sort mkdir; do
+    (link_tool "$tool" "$t/nobin") 2>/dev/null || true
+  done
+  run_path=$t/nobin
+  prune --apply
+  expect_status 0
+  expect_output 'keep topic cannot check for processes'
+  expect_kept topic
+}
+
+scenario_keeps_locked_worktree() {
+  git -C "$t/work" branch topic main
+  addwt topic
+  git -C "$t/work" worktree lock "$t/wt-topic"
+  prune --apply
+  expect_output 'keep topic worktree is locked'
+  expect_kept topic
+}
+
+scenario_removes_squash_merged_branch_without_a_pr() {
+  mkbranch feat
+  commit "$t/work" feat.txt feat 'squash of feat'
+  commit "$t/work" later.txt later 'later work'
+  push main
+  prune --apply
+  expect_output 'removed feat merging it into origin/main adds nothing'
+  expect_gone feat
+}
+
+scenario_skips_the_branch_of_the_main_checkout_without_an_argument() {
+  git -C "$t/work" checkout -q -b topic
+  git -C "$t/work" branch other main
+  prune --apply
+  expect_status 0
+  expect_output 'removed other tip is on origin/main'
+  expect_no_output 'topic'
+  expect_kept topic
+}
+
+scenario_removes_the_branch_of_the_main_checkout_given_as_an_argument() {
+  git -C "$t/work" checkout -q -b topic
+  prune --apply topic
+  expect_status 0
+  expect_output 'removed topic tip is on origin/main'
+  expect_gone topic
+  [ "$(git -C "$t/work" symbolic-ref --short HEAD)" = main ] || fail 'the main checkout is not on main'
+}
+
+scenario_keeps_the_branch_of_the_main_checkout_when_it_has_changes() {
+  git -C "$t/work" checkout -q -b topic
+  printf 'changed\n' >"$t/work/a.txt"
+  prune --apply topic
+  expect_output 'keep topic checked out in the main checkout, which has uncommitted changes'
+  [ "$(git -C "$t/work" symbolic-ref --short HEAD)" = topic ] || fail 'the main checkout left topic'
+}
+
+scenario_removes_detached_worktree_on_the_default_branch() {
+  git -C "$t/work" worktree add -q --detach "$t/wt-d" main
+  prune --apply
+  expect_output "removed $t/wt-d tip is on origin/main"
+  [ ! -e "$t/wt-d" ] || fail 'the worktree is still there'
+}
+
+scenario_keeps_detached_worktree_with_a_commit_nothing_holds() {
+  git -C "$t/work" worktree add -q --detach "$t/wt-d" main
+  commit "$t/wt-d" lost.txt lost 'only here'
+  prune --apply
+  expect_output "keep $t/wt-d no proof of merge"
+  [ -d "$t/wt-d" ] || fail 'the worktree is gone'
+}
+
+scenario_removes_detached_worktree_whose_tip_a_staying_branch_holds() {
+  mkbranch keepme
+  git -C "$t/work" checkout -q keepme
+  commit "$t/work" more.txt more 'second commit'
+  git -C "$t/work" checkout -q main
+  git -C "$t/work" worktree add -q --detach "$t/wt-d" keepme~1
+  prune --apply
+  expect_output 'keep keepme no proof of merge'
+  expect_output "removed $t/wt-d tip is on branch keepme, which stays"
+  expect_kept keepme
+  [ ! -e "$t/wt-d" ] || fail 'the worktree is still there'
+}
+
+scenario_keeps_detached_worktree_whose_only_holder_is_removed() {
+  git -C "$t/work" branch topic main
+  git -C "$t/work" worktree add -q --detach "$t/wt-d" main
+  commit "$t/wt-d" held.txt held 'held by topic'
+  git -C "$t/work" branch -f topic "$(git -C "$t/wt-d" rev-parse HEAD)"
+  pr 1 MERGED topic main me
+  prune --apply
+  expect_output 'removed topic merged in PR #1'
+  expect_output "keep $t/wt-d no proof of merge"
+  [ -d "$t/wt-d" ] || fail 'the worktree is gone'
+}
+
+scenario_works_from_a_linked_worktree() {
+  mkbranch other
+  addwt other
+  git -C "$t/work" branch topic main
+  prune -C "$t/wt-other" --apply
+  expect_status 0
+  expect_output 'removed topic tip is on origin/main'
+  expect_output 'keep other no proof of merge'
+  expect_gone topic
+}
+
+scenario_keeps_the_default_branch_and_an_unknown_branch_given_as_arguments() {
+  prune --apply main nosuch
+  expect_status 0
+  expect_output 'keep main default branch'
+  expect_output 'keep nosuch no such local branch'
+}
+
+scenario_works_without_an_origin_remote() {
+  s=$t/solo
+  git init -q -b main "$s"
+  commit "$s" a.txt base 'base'
+  git -C "$s" branch merged
+  git -C "$s" checkout -q -b unmerged
+  commit "$s" b.txt b 'own commit'
+  git -C "$s" checkout -q main
+  prune -C "$s" --apply
+  expect_status 0
+  expect_output 'removed merged tip is on main'
+  expect_output 'keep unmerged no proof of merge'
+  ! git -C "$s" rev-parse -q --verify refs/heads/merged >/dev/null || fail 'merged is still there'
+  [ ! -e "$t/state/calls" ] || fail 'it called gh'
+}
+
+scenario_stops_when_gh_fails() {
+  mkbranch feat
+  fake_state=$t/missing
+  prune --apply
+  expect_status 1
+  expect_output 'STOP: gh failed: api user'
+  expect_kept feat
+}
+
+scenario_stops_when_gh_pr_list_fails() {
+  git -C "$t/work" branch topic main
+  jq '.prListError = "boom"' "$t/state/state.json" >"$t/state/next.json"
+  mv "$t/state/next.json" "$t/state/state.json"
+  prune --apply
+  expect_status 1
+  expect_kept topic
+}
+
+scenario_refuses_an_unknown_option() {
+  prune --force
+  expect_status 2
+  grep -qF 'Usage: prune-merged' "$t/out" || fail 'no usage line'
+}
+
+all=$(sed -n 's/^scenario_\([a-z_]*\)().*/\1/p' "$0")
+failed=''
+# shellcheck disable=SC2086 # scenario names, split on purpose
+[ "$#" -gt 0 ] || set -- $all
+i=0
+for scenario in "$@"; do
+  i=$((i + 1))
+  (
+    this_failed=''
+    setup "$i-$scenario"
+    "scenario_$scenario"
+    [ -z "$this_failed" ]
+  ) >"$root/$i.log" 2>&1 &
+  pids="$pids $!"
+done
+i=0
+for pid in $pids; do
+  i=$((i + 1))
+  scenario=$1
+  shift
+  rc=0
+  wait "$pid" || rc=$?
+  pids=${pids# "$pid"}
+  cat "$root/$i.log" >&2
+  if [ "$rc" = 0 ]; then
+    echo "ok   $scenario"
+  else
+    grep -q '^FAIL ' "$root/$i.log" || echo "FAIL $scenario: exited with status $rc" >&2
+    failed=1
+  fi
+done
+[ -z "$failed" ] || { echo 'Some scenarios failed.' >&2; exit 1; }
+echo 'All scenarios passed.'
