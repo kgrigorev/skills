@@ -39,7 +39,7 @@ cat >"$bin/curl" <<'EOF'
 #!/bin/sh
 # The installer that curl returns puts the stand-in mise into ~/.local/bin.
 cat <<'INSTALLER'
-echo "mise installer" >>"$LOG"
+echo "mise installer $MISE_VERSION" >>"$LOG"
 mkdir -p "$HOME/.local/bin"
 cp "$MISE_STUB" "$HOME/.local/bin/mise"
 INSTALLER
@@ -59,7 +59,7 @@ git -C "$seed" push -q origin main archive/old
 workdir=$root/work
 mkdir "$workdir"
 git clone -q --no-tags "$origin" "$workdir/aeon"
-for repo in kesk trmn; do
+for repo in skills kesk trmn; do
   git init -q "$workdir/$repo"
   : >"$workdir/$repo/mise.toml"
 done
@@ -78,8 +78,8 @@ home=$root/home1
 mkdir "$home"
 check 'first run exits 0' 'run "$home"'
 check 'user/install runs first' '[ "$(sed -n 1p "$LOG")" = user/install ]'
-check 'mise is installed when missing' 'grep -qx "mise installer" "$LOG"'
-for repo in aeon kesk trmn; do
+check 'mise is installed when missing, at a pinned version' 'grep -Eqx "mise installer v[0-9.]+" "$LOG"'
+for repo in aeon skills kesk trmn; do
   check "$repo trusts its mise.toml and installs its tools" \
     'grep -qx "$repo mise trust -q" "$LOG" && grep -qx "$repo mise install -q" "$LOG"'
 done
@@ -88,7 +88,7 @@ check 'kesk runs its own setup task' 'grep -qx "kesk mise run setup" "$LOG"'
 check 'trmn installs the locked packages' 'grep -qx "trmn mise exec -- pnpm install --frozen-lockfile" "$LOG"'
 
 check 'second run exits 0' 'run "$home"'
-check 'mise is not installed twice' '! grep -qx "mise installer" "$LOG"'
+check 'mise is not installed twice' '! grep -q "^mise installer" "$LOG"'
 
 # A missing repo is skipped.
 rm -rf "$workdir/trmn"
@@ -97,6 +97,18 @@ check 'a missing repo is skipped' '! grep -q "^trmn " "$LOG"'
 
 # A failing step stops the script with an error.
 check 'a failing step gives a non-zero exit' '! (MISE_FAILS_ON="install -q"; export MISE_FAILS_ON; run "$home")'
+
+# A failing download stops the script and leaves no temporary file.
+cat >"$bin/curl" <<'EOF2'
+#!/bin/sh
+exit 22
+EOF2
+tmp=$root/tmp
+mkdir "$tmp"
+home2=$root/home2
+mkdir "$home2"
+check 'a failing download gives a non-zero exit' '! (TMPDIR=$tmp; export TMPDIR; run "$home2")'
+check 'a failing download leaves no temporary file' '[ -z "$(ls -A "$tmp")" ]'
 
 [ "$fails" -eq 0 ] || { echo "$fails check(s) failed" >&2; exit 1; }
 echo "All checks passed."
