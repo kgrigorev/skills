@@ -134,12 +134,34 @@ _Avoid_: pause, hold
 To end a **Ticket** that the **Agent loop** cannot finish. The causes are the `settle` pass
 limit, two time-outs, and a check that stays red after two fix attempts.
 
+**Ticket cost**:
+The part of the usage, in percent, that the **Agent loop** expects one **Ticket** to take. It
+comes from the **Tickets** that the loop finished.
+
+**Start limit**:
+The usage percent in the **Kickoff** at which the **Agent loop** starts no more **Tickets**. The
+**Ticket cost** tells the loop if a **Ticket** fits below it.
+
+**Park limit**:
+The usage percent in the **Kickoff** at which the **Agent loop** parks each **Ticket** in
+progress.
+
+**Retro**:
+A step of the **Agent loop** in which a **Reader** examines the transcripts of the run for usage
+that problems spent, such as tool errors and repeated reads.
+
+**Retro ticket**:
+A **Ticket** that a **Retro** makes to remove such a problem. It is not in the scope of the
+**Kickoff**.
+
 ## Agent roles
 
 **Brief**:
 The text that starts an agent or a session for one task. The `agent-loop` writer template and
 the `settle` subagent prompts are briefs.
-_Avoid_: handoff
+
+**Handoff**:
+A **Brief** that gives a task in progress, with its state, to the next session.
 
 **Reader**:
 An agent that changes no code. It can review, write a ticket or examine a transcript.

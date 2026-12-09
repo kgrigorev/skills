@@ -114,7 +114,7 @@ commits twice.
 
 Before landing the bottom MR, run `git fetch origin` and check that every branch in the stack
 holds the tip of the one below it (`git merge-base --is-ancestor origin/<lower> origin/<upper>`);
-merge any missing commits upward and push first.
+merge up any missing commits and push first.
 
 1. Run `git fetch origin` and poll the bottom MR's `detailed_merge_status` past transitional
    states until it is `mergeable` or `ci_still_running` (starting a pipeline as in "Merge an MR"

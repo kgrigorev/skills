@@ -313,8 +313,8 @@ The `To continue` command keeps the flag.
 
 **On a branch with a merge queue**, `land-squash-stack` refuses to run. With `SQUASH`, before
 adding the first PR, run `git fetch origin` and check that every branch in the stack holds the
-tip of the one below it (`git merge-base --is-ancestor origin/<lower> origin/<upper>`); merge any
-missing commits upward first. For each layer, record `<head>` (`git rev-parse origin/<branch>`),
+tip of the one below it (`git merge-base --is-ancestor origin/<lower> origin/<upper>`); merge up any
+missing commits first. For each layer, record `<head>` (`git rev-parse origin/<branch>`),
 add the PR as in "Merge queue", and wait until it says `MERGED` before you move the next PR as in
 step 2 above. With a `mergeMethod` of `MERGE`, wait for `<next>`'s checks and repeat. With
 `SQUASH`, run `git fetch origin` and check out `<next branch>` at `origin/<next branch>` before
