@@ -90,7 +90,8 @@ for repo in aeon skills kesk trmn; do
   check "$repo trusts its mise.toml and installs its tools" \
     'grep -qx "$repo mise trust -q" "$LOG" && grep -qx "$repo mise install -q" "$LOG"'
 done
-check 'gaux installs the tools that it pins' 'grep -qx "gaux mise install -q --locked" "$LOG"'
+check 'gaux trusts its mise.toml and installs the tools that it pins' \
+  'grep -qx "gaux mise trust -q" "$LOG" && grep -qx "gaux mise install -q --locked" "$LOG"'
 check 'the ssh client is installed' 'grep -qx "apt-get install -y -qq openssh-client" "$LOG"'
 check 'aeon gets its archive tags' '[ "$(git -C "$workdir/aeon" tag --list "archive/*")" = archive/old ]'
 check 'kesk runs its own setup task' 'grep -qx "kesk mise run setup" "$LOG"'
