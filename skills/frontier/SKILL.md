@@ -22,7 +22,7 @@ tracker doc does not say how to do one of the three, stop and name what is missi
 `$ARGUMENTS` is a ticket set or one ticket. Ship one ticket only if it is the frontier ticket of
 its set. Otherwise, say what blocks it. With no argument, ask for the ticket set.
 
-The repo's `AGENTS.md` names the gate command and the rules for pushes and weaker verification.
+The repo's `AGENTS.md` names the check command and the rules for pushes and weaker verification.
 Before every push, run `git fetch` and `git status`. Once a PR exists, `gh pr view <PR> --json
 state -q .state` must print `OPEN`.
 
@@ -64,7 +64,7 @@ state -q .state` must print `OPEN`.
 
 ## Stop and ask
 
-Quote the exact words at stake, and stop until the user answers:
+Quote the exact words at stake, and stop until the owner answers:
 
 - **No frontier:** list each ready ticket and what blocks it.
 - **Blocker closed without a fix:** ask if the ticket still stands.
@@ -74,4 +74,4 @@ Quote the exact words at stake, and stop until the user answers:
 - **No split:** a PR over the budget has no self-contained split.
 - **Force-push:** a push would need `--force`.
 
-Every criterion stays as written, and every test keeps its strength, until the user answers.
+Every criterion stays as written, and every test keeps its strength, until the owner answers.
