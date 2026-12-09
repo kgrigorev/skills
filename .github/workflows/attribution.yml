@@ -38,7 +38,8 @@ jobs:
 
       # On a PR, the base branch's copy of the script judges the PR. The workflow file itself
       # comes from the PR, though, so a PR that edits this file can still weaken the job. A PR
-      # whose base does not have the script yet runs its own copy.
+      # whose base does not have the script yet runs its own copy. When the base's copy has no
+      # pr-text mode, the PR title and body step fails with a usage line.
       - name: Take the check from the base branch
         run: |
           git show "$FROM:scripts/no-ai-attribution" >"$RUNNER_TEMP/no-ai-attribution" 2>/dev/null ||
@@ -56,7 +57,7 @@ jobs:
         env:
           TITLE: ${{ github.event.pull_request.title }}
           BODY: ${{ github.event.pull_request.body }}
-        run: printf '%s\n\n%s\n' "$TITLE" "$BODY" | "$RUNNER_TEMP/no-ai-attribution" scan
+        run: printf '%s\n\n%s\n' "$TITLE" "$BODY" | "$RUNNER_TEMP/no-ai-attribution" pr-text
 
       - name: Tests of the check
         if: success() || failure()
