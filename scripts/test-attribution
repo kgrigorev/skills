@@ -6,6 +6,8 @@
 #   allowed/        scan accepts it
 #   files-blocked/  scan --files (the check for added lines) rejects it
 #   files-allowed/  scan --files accepts it
+#   pr-blocked/     pr-text (the check for PR text) rejects it
+#   pr-allowed/     pr-text accepts it
 # Then a few cases run the git modes in a throwaway repo, with the banned text from git/. This
 # file holds no banned text itself, since only tests/attribution is exempt from the check.
 set -eu
@@ -35,18 +37,27 @@ expect() {
 work=$(mktemp -d "${TMPDIR:-/tmp}/test-attribution.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 
-for dir in blocked allowed files-blocked files-allowed; do
+for dir in blocked allowed files-blocked files-allowed pr-blocked pr-allowed; do
   case $dir in
-    blocked | files-blocked) want=block ;;
+    *blocked) want=block ;;
     *) want=pass ;;
   esac
   case $dir in
     files-*) mode='scan --files' ;;
+    pr-*) mode=pr-text ;;
     *) mode=scan ;;
   esac
   for f in "$fixtures/$dir"/*.txt; do
     expect "$want" "$dir/$(basename "$f")" sh -c "\"\$0\" $mode <\"\$1\"" "$check" "$f"
   done
+done
+
+# A squash merge takes the PR text through the pull-request skill's strip-cloud-footer, and the
+# commit message gets the strict check. Both copies of the footer pattern must agree.
+strip=$repo/skills/pull-request/scripts/strip-cloud-footer
+for f in "$fixtures"/pr-allowed/*.txt; do
+  expect pass "strip-cloud-footer, then scan: $(basename "$f")" \
+    sh -c "perl \"\$0\" <\"\$1\" >\"\$2\" && \"\$3\" scan <\"\$2\"" "$strip" "$f" "$work/stripped" "$check"
 done
 
 # --- git modes -------------------------------------------------------------
@@ -109,6 +120,12 @@ for msg in 'style: format' 'docs(Readme): fix a typo' 'doc: fix a typo' 'fix(a/b
   printf '%s\n' "$msg" >"$work/msg"
   expect block "commit-msg: $msg" "$check" commit-msg "$work/msg"
 done
+
+# A PR body may end with the platform footer, but a commit message and other text may not.
+footer=$fixtures/pr-allowed/platform-footer.txt
+expect block 'commit-msg: platform footer' "$check" commit-msg "$footer"
+expect block 'scan: platform footer' sh -c "\"\$0\" scan <\"\$1\"" "$check" "$footer"
+expect block 'pr-text --files: bad arguments' sh -c "\"\$0\" pr-text --files <\"\$1\"" "$check" "$footer"
 
 [ "$failed" = 0 ] || { echo 'Some attribution tests failed.' >&2; exit 1; }
 echo 'All attribution tests passed.'

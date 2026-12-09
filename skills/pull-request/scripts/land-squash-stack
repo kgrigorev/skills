@@ -22,7 +22,8 @@
 # checks never started. With --admin-if-unstarted it squashes that PR with --admin instead, once two
 # reads $poll seconds apart show the same checks, unless a failing commit status or a required review
 # would be skipped too. With the flag it first stops when the default branch has a rule that --admin
-# would skip and the script does not check.
+# would skip and the script does not check. The squash message drops the footer that the cloud
+# adds to a PR body (strip-cloud-footer, next to this script).
 set -eu
 
 usage() { sed -n '3p' "$0" >&2; exit 2; }
@@ -405,7 +406,8 @@ while [ "$#" -gt 0 ]; do
   if [ "$squash_msg" = BLANK ]; then
     gh pr merge "$n" --squash ${wr_admin:+--admin} --match-head-commit "$head"
   else
-    gh pr view "$n" --json body --jq .body >"$work/body"
+    gh pr view "$n" --json body --jq .body >"$work/pr-body"
+    perl "$(dirname "$0")/strip-cloud-footer" <"$work/pr-body" >"$work/body"
     gh pr merge "$n" --squash ${wr_admin:+--admin} --match-head-commit "$head" \
       --subject "$(field "$n" title) (#$n)" --body-file "$work/body"
   fi

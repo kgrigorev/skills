@@ -9,6 +9,7 @@ harnesses.
 | `commit` | Keeps each commit to one logical change and writes conventional messages with short subjects and no AI attribution. |
 | `pull-request` | Opens and updates GitHub PRs or GitLab MRs, manages stacked changes, and performs merges. |
 | `frontier` | Ships the next ready ticket from the repo's issue tracker: claim, build with `implement`, review, open the PRs, close. |
+| `ticket-fit` | Compares the frontier ticket of each ticket set with the quota that is left, and gives a model and an effort for each. Reads only. |
 | `settle` | Settles a GitHub PR or a stack of PRs with independent agent reviews and fixes (and a whole-stack review for a stack), then merges it when asked. |
 | `agent-loop` | Runs an unattended loop that merges a repo's tickets one at a time with writer agents, inside the limits and grants of the owner's kickoff. |
 | `mise` | Configures pinned tools, environment variables and mise tasks, and chooses between mise and ecosystem runners. |
@@ -67,14 +68,19 @@ in the cloud VM, put these two lines in the setup script of the cloud environmen
 
 ```sh
 git clone https://github.com/kgrigorev/skills /root/src/skills
-/root/src/skills/user/install
+/root/src/skills/user/cloud-setup
 ```
+
+`user/cloud-setup` runs `user/install`, installs mise, and installs the tools and packages of each
+of your repos that the session has. The environment settings do not live in git, so the script body
+lives here and the environment holds only these two lines.
 
 The cloud keeps a snapshot of the VM after the setup script. It runs the setup script again only
 when the setup script or the allowed hosts change, or after about seven days. Thus, the rule
-`user/claude-rules/cloud.md` tells each cloud session to pull the clone and run `user/install` at
-its start. Changed skills apply in that session, and changed instructions apply from the next
-session. A SessionStart hook in the user settings of the VM does not run in a hosted environment.
+`user/claude-rules/cloud.md` tells each cloud session to pull the clone and run `user/install`
+before its first reply. Changed skills apply in that session, and changed instructions apply from
+the next session. A SessionStart hook in the user settings of the VM does not run in a hosted
+environment.
 
 The cloud docs do not tell all of these points. Before you use a new environment, start one
 session and make sure that:
@@ -91,7 +97,8 @@ session and make sure that:
 ## Contributing
 
 Commits and PR text carry no AI attribution and use conventional commit subjects of at most 72
-characters. `scripts/no-ai-attribution` checks this in CI. To run the same check before each
+characters. Only PR text can end with the footer that a cloud session adds, and a squash merge
+removes it. `scripts/no-ai-attribution` checks this in CI. To run the same check before each
 commit and push, run this once:
 
 ```sh

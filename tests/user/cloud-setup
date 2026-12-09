@@ -1,0 +1,120 @@
+#!/bin/sh
+# Tests user/cloud-setup against temporary checkouts and stand-ins for mise, curl and pnpm.
+# Needs git.
+# Usage: tests/user/cloud-setup   (KEEP=1 keeps the temporary directory)
+# shellcheck disable=SC2016 # check() evaluates its second argument, so it stays unexpanded
+set -eu
+src=$(cd "$(dirname "$0")/../.." && pwd -P)
+root=$(mktemp -d "${TMPDIR:-/tmp}/test-cloud-setup.XXXXXX")
+root=$(cd "$root" && pwd -P)
+trap '[ -n "${KEEP:-}" ] || rm -rf "$root"' EXIT
+trap 'exit 130' HUP INT TERM
+export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com
+export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+fails=0
+ok() { echo "ok   $1"; }
+fail() { echo "FAIL $1" >&2; fails=$((fails + 1)); }
+check() { if eval "$2"; then ok "$1"; else fail "$1"; fi; }
+
+# The skills clone holds the script and a stand-in for user/install.
+skills=$root/clone
+mkdir -p "$skills/user"
+cp "$src/user/cloud-setup" "$skills/user/"
+cat >"$skills/user/install" <<'EOF'
+#!/bin/sh
+echo "user/install" >>"$LOG"
+EOF
+chmod +x "$skills/user/install"
+
+# Stand-ins: each one logs the folder it runs in and its arguments.
+bin=$root/bin
+mkdir "$bin"
+cat >"$bin/mise-stub" <<'EOF'
+#!/bin/sh
+echo "$(basename "$PWD") mise $*" >>"$LOG"
+[ "${MISE_FAILS_ON:-}" != "$*" ]
+EOF
+cat >"$bin/curl" <<'EOF'
+#!/bin/sh
+# The installer that curl returns puts the stand-in mise into ~/.local/bin.
+cat <<'INSTALLER'
+echo "mise installer $MISE_VERSION" >>"$LOG"
+mkdir -p "$HOME/.local/bin"
+cp "$MISE_STUB" "$HOME/.local/bin/mise"
+INSTALLER
+EOF
+chmod +x "$bin/mise-stub" "$bin/curl"
+export MISE_STUB="$bin/mise-stub"
+
+# Checkouts: aeon has a remote with an archive tag, the other repos are plain folders.
+origin=$root/origin
+git init -q --bare -b main "$origin"
+seed=$root/seed
+git init -q -b main "$seed"
+git -C "$seed" commit -q --allow-empty -m init
+git -C "$seed" tag archive/old
+git -C "$seed" remote add origin "$origin"
+git -C "$seed" push -q origin main archive/old
+workdir=$root/work
+mkdir "$workdir"
+git clone -q --no-tags "$origin" "$workdir/aeon"
+for repo in skills kesk trmn; do
+  git init -q "$workdir/$repo"
+  : >"$workdir/$repo/mise.toml"
+done
+: >"$workdir/aeon/mise.toml"
+
+# run <home>: run the script from the folder of the checkouts, with the stand-ins first on PATH
+# and a mise that is on PATH only when the home folder has one.
+run() {
+  : >"$LOG"
+  (cd "$workdir" && HOME=$1 PATH="$bin:/usr/bin:/bin" "$skills/user/cloud-setup") >"$root/out" 2>&1
+}
+LOG=$root/log
+export LOG
+
+home=$root/home1
+mkdir "$home"
+check 'first run exits 0' 'run "$home"'
+check 'user/install runs first' '[ "$(sed -n 1p "$LOG")" = user/install ]'
+check 'mise is installed when missing, at a pinned version' 'grep -Eqx "mise installer v[0-9.]+" "$LOG"'
+for repo in aeon skills kesk trmn; do
+  check "$repo trusts its mise.toml and installs its tools" \
+    'grep -qx "$repo mise trust -q" "$LOG" && grep -qx "$repo mise install -q" "$LOG"'
+done
+check 'aeon gets its archive tags' '[ "$(git -C "$workdir/aeon" tag --list "archive/*")" = archive/old ]'
+check 'kesk runs its own setup task' 'grep -qx "kesk mise run setup" "$LOG"'
+check 'trmn installs the locked packages' 'grep -qx "trmn mise exec -- pnpm install --frozen-lockfile" "$LOG"'
+
+check 'second run exits 0' 'run "$home"'
+check 'mise is not installed twice' '! grep -q "^mise installer" "$LOG"'
+
+# A missing repo is skipped.
+rm -rf "$workdir/trmn"
+check 'run without trmn exits 0' 'run "$home"'
+check 'a missing repo is skipped' '! grep -q "^trmn " "$LOG"'
+
+# Without a GitHub login the tag fetch fails, and the steps after it still run.
+git -C "$workdir/aeon" remote set-url origin "$root/missing"
+check 'run without a login exits 0' 'run "$home"'
+check 'a failed tag fetch is reported' 'grep -q "cannot fetch the archive tags of aeon" "$root/out"'
+check 'kesk still runs its setup task' 'grep -qx "kesk mise run setup" "$LOG"'
+
+# A failing step stops the script with an error.
+check 'a failing step gives a non-zero exit' '! (MISE_FAILS_ON="install -q"; export MISE_FAILS_ON; run "$home")'
+
+# A failing download stops the script and leaves no temporary file.
+cat >"$bin/curl" <<'EOF2'
+#!/bin/sh
+exit 22
+EOF2
+tmp=$root/tmp
+mkdir "$tmp"
+home2=$root/home2
+mkdir "$home2"
+check 'a failing download gives a non-zero exit' '! (TMPDIR=$tmp; export TMPDIR; run "$home2")'
+check 'a failing download leaves no temporary file' '[ -z "$(ls -A "$tmp")" ]'
+
+[ "$fails" -eq 0 ] || { echo "$fails check(s) failed" >&2; exit 1; }
+echo "All checks passed."

@@ -1,0 +1,40 @@
+#!/bin/sh
+# Sets up a Claude Code cloud VM after the environment cloned its repos: the user's skills and
+# rules, mise, and the tools and packages of the repos that are present. A repo that is not
+# present is skipped, and a second run of this script changes nothing.
+# Run it from the folder that holds the checkouts. The environment's setup script is:
+#   git clone https://github.com/kgrigorev/skills /root/src/skills
+#   /root/src/skills/user/cloud-setup
+# The clone fails when /root/src/skills exists, so these two lines are for a fresh VM only.
+# Usage: user/cloud-setup
+set -eu
+repo=$(cd "$(dirname "$0")/.." && pwd -P)
+
+"$repo/user/install"
+
+PATH=$HOME/.local/bin:$PATH
+# The mise version matches the one of the CI workflows.
+if ! command -v mise >/dev/null 2>&1; then
+  installer=$(mktemp)
+  trap 'rm -f "$installer"' EXIT
+  curl -fsSL https://mise.run >"$installer"
+  MISE_VERSION=v2026.11.8 sh "$installer"
+fi
+
+# These are folders of the current directory. A "skills" folder there can differ from the clone
+# in $repo.
+for name in aeon skills kesk trmn; do
+  [ -d "$name" ] || continue
+  (cd "$name" && mise trust -q && mise install -q)
+done
+
+# aeon checks that its archive tags exist, and the cloud clone has none. The repo is private and
+# the build has no GitHub login, so this fetch can fail. user/claude-rules/cloud.md fetches the
+# tags again before the first reply of each session.
+if [ -d aeon ]; then
+  git -C aeon fetch -q origin 'refs/tags/archive/*:refs/tags/archive/*' ||
+    echo "cloud-setup: cannot fetch the archive tags of aeon" >&2
+fi
+# kesk's own task installs its packages and turns on its pre-push hook.
+if [ -d kesk ]; then (cd kesk && mise run setup); fi
+if [ -d trmn ]; then (cd trmn && mise exec -- pnpm install --frozen-lockfile); fi

@@ -18,8 +18,9 @@ export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
 # The stand-in gh. `api user` prints $FAKE/login. The comments read runs its --jq filter over
 # $FAKE/page1.json, and with --paginate over each $FAKE/page*.json in turn, as gh does per page.
-# `pr view` prints the first line of $FAKE/heads
-# and drops it while more lines follow, so a list of heads plays GitHub's stale reads.
+# `api repos/{owner}/{repo}/pulls/<n>` runs its -q filter over a PR whose head sha is the first
+# line of $FAKE/heads, and drops that line while more lines follow, so a list of heads plays
+# GitHub's stale reads.
 mkdir "$root/bin"
 cat >"$root/bin/gh" <<'GH'
 #!/bin/sh
@@ -39,8 +40,13 @@ case "$1 $2" in
       shift
     done
     for page in $pages; do jq -r "$filter" "$page"; done ;;
-  'pr view')
-    sed -n 1p "$FAKE/heads"
+  'api repos/{owner}/{repo}/pulls/'*)
+    filter=.
+    while [ "$#" -gt 0 ]; do
+      [ "$1" != -q ] || filter=$2
+      shift
+    done
+    sed -n 1p "$FAKE/heads" | jq -R '{head: {sha: .}}' | jq -r "$filter"
     [ "$(wc -l <"$FAKE/heads")" -le 1 ] || { sed 1d "$FAKE/heads" >"$FAKE/heads.new"; mv "$FAKE/heads.new" "$FAKE/heads"; } ;;
   *) echo "fake gh: unexpected call: $*" >&2; exit 64 ;;
 esac
@@ -264,7 +270,8 @@ expect 'pin waits through stale reads of the head' 0 "$new" "$bin/pin" 61 featur
 fresh pin-never
 printf '%s\n' "$old" >"$FAKE/heads"
 expect 'pin gives up when GitHub keeps the old head' 1 '' env SETTLE_PIN_TRIES=3 "$bin/pin" 61 feature
-[ "$(grep -c '^pr view' "$FAKE/calls")" = 3 ] || { echo 'FAIL pin did not read the head 3 times'; failed=1; }
+[ "$(grep -c '^api repos/{owner}/{repo}/pulls/61 ' "$FAKE/calls")" = 3 ] ||
+  { echo 'FAIL pin did not read the head 3 times'; failed=1; }
 
 fresh pin-missing
 printf '%s\n' "$new" >"$FAKE/heads"
@@ -273,7 +280,7 @@ expect 'pin fails on a branch origin lacks' 1 '' "$bin/pin" 61 gone
 
 fresh pin-view-fails
 printf '%s\n' "$new" >"$FAKE/heads"
-echo ' view ' >"$FAKE/fail"
+echo '/pulls/' >"$FAKE/fail"
 expect 'pin reports a failed head read as an error' 2 '' "$bin/pin" 61 feature
 
 fresh pin-usage
