@@ -36,6 +36,11 @@ bases=$(git merge-base --all "$reviewed" "$default") || status=$?
   { echo "$reviewed has more than one merge base with $name"; exit 1; }
 base=$bases
 
+dir=$(mktemp -d "${TMPDIR:-/tmp}/catch-up.XXXXXX") ||
+  { echo 'catch-up: mktemp failed' >&2; exit 2; }
+trap 'rm -rf "$dir"' EXIT
+trap 'exit 130' HUP INT TERM
+
 commit=$head
 while [ "$commit" != "$reviewed" ]; do
   parents=$(git rev-list --parents -n 1 "$commit") ||
@@ -47,8 +52,15 @@ while [ "$commit" != "$reviewed" ]; do
   ancestor "$second" "$default" ||
     { echo "$commit merges $second, which $name does not hold"; exit 1; }
   status=0
-  merged=$(git -c merge.directoryRenames=conflict merge-tree --write-tree "$first" "$second") ||
-    status=$?
+  merged=$(git -c merge.directoryRenames=conflict merge-tree --write-tree "$first" "$second" \
+    2>"$dir/merge-errors") || status=$?
+  cat "$dir/merge-errors" >&2
+  # Some git versions report a tree that they cannot read only with an error line, then merge an
+  # empty tree. A warning or a trace line is not an error.
+  found=0
+  grep -q '^error: ' "$dir/merge-errors" || found=$?
+  [ "$found" -le 1 ] || { echo 'catch-up: could not search the git errors' >&2; exit 2; }
+  [ "$found" -eq 1 ] || status=2
   [ "$status" -ne 1 ] || { echo "$commit merges with a conflict"; exit 1; }
   [ "$status" -eq 0 ] ||
     { echo "catch-up: git could not merge the parents of $commit" >&2; exit 2; }
@@ -58,9 +70,6 @@ while [ "$commit" != "$reviewed" ]; do
   commit=$first
 done
 
-dir=$(mktemp -d "${TMPDIR:-/tmp}/catch-up.XXXXXX") ||
-  { echo 'catch-up: mktemp failed' >&2; exit 2; }
-trap 'rm -rf "$dir"' EXIT
 # paths <old> <new> <file>: writes the paths that differ, one quoted path per line, sorted.
 paths() {
   git -c core.quotePath=true diff-tree -r --name-only --no-renames "$1" "$2" >"$3.raw" ||
