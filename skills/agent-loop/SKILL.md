@@ -55,10 +55,11 @@ After a restart or a context loss, read the log and continue from it.
    and a Goal that names the tickets that fit the quota:
    - **Candidates:** the ready tickets of the set with no assignee, no open PR that closes them and
      no open blocker.
-   - **Estimate:** for each candidate, "% at end" minus "% at claim" of the most similar ticket
-     (same area, about the same number of PRs) in the earlier agent loop logs of this repo. Use
-     only a ticket whose percent range overlaps no other ticket's range in its log (two ranges that
-     share only an end point do not overlap). Without such a ticket, use 1.5.
+   - **Estimate:** for each candidate, "% at end" minus "% at claim" of the most similar clean
+     ticket of the same area in the earlier agent loop logs of this repo. A clean ticket has a
+     percent range that overlaps no other ticket's range in its log (two ranges that share only an
+     end point do not overlap). Without a clean ticket of the area, use the largest value of a
+     clean ticket of any area, or 1.5 without a log.
    - **Room:** the `start` limit minus the percent now, minus an estimate for each ticket that
      another session works on now: an assignee or an open PR outside this loop, with an update in
      the last 24 hours.
