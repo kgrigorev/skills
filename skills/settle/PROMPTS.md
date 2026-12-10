@@ -45,8 +45,9 @@ Remove a subagent's worktree after the subagent stops, and your merge-up worktre
 merge-up pass. A merge can delete the PR branch. Thus, before the first merge of step 4, remove each
 of these worktrees that remains.
 
-To remove a worktree that is still on the disk, run `git worktree remove <path>`, without
-`--force`, when `git -C <path> log --oneline HEAD --not --remotes` prints nothing. If
+To remove a worktree that is still on the disk, find its `HEAD` sha in the output of
+`git worktree list --porcelain`. Run `git worktree remove <path>`, without `--force`, when
+`git log --oneline <that sha> --not --remotes` prints nothing. If
 `git worktree remove` gives an error, for example because the harness locked the worktree, keep the
 worktree. Write that error in your report. Name in your report each subagent or merge-up worktree
 that you keep, harness worktrees too, and each process that still runs from one.
@@ -209,8 +210,7 @@ First line of the comment, on one line, with the run id as given:
 /requesting-code-review thoroughly and critically review the stack <top PR URL> as a whole.
 You are the reviewer of the stack, for problems between PRs only. Pinned heads and run ids:
 <PR number: sha: run id, one per line>. Range:
-`git diff $(git merge-base origin/<default> <top sha>)..<top sha>`; leave vendored files out with
-`':!<path>'`.
+`git diff origin/<default>...<top sha>`; leave vendored files out with `':!<path>'`.
 Look for a layer that assumes a stub a higher layer replaced, a test that still expects it, names
 or types that differ across layers, half-migrated state at a cut, and a requirement no layer
 delivers.

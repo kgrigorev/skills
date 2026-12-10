@@ -31,8 +31,8 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
    for this ticket. A breach of <UX rules file> is Important.
 4. UX review, only when the diff changes what users see: a reader drives the built app
    (<how to run it>) and reviews it; its fixer fixes every finding, Minor included.
-5. Merge as `settle` says. Just before it, run the tree check as a plain git command; pass the full
-   head sha to the merge.
+5. Merge as `settle` says. Just before it, run the tree check as the git rule in "Rules" says;
+   pass the full head sha to the merge.
 6. After the merge: confirm the ticket is closed, run `prune-merged --apply` for each branch and
    for your subagents' branches, remove your subagents' clean worktrees, and have a reader file each
    Minor finding that a later ticket would meet and correct each open ticket that the merge made
