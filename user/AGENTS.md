@@ -81,6 +81,10 @@ installed.
 
 # Working with me
 
+- **Decisions:** I set goals and make the decisions that change a goal, the scope or a risk that
+  I accept. Decide all other things yourself, from the code, the docs and the history. When you
+  must ask, give the options in plain words and your recommendation. For each option, say its
+  result for me, its cost and its risk. Do not ask me about code details.
 - Production is read-only. Never write, apply, restart, scale or change secrets on a prod cluster,
   account, database or service. Ask before anything beyond a provable read.
 - Before a plan, apply, migration or deploy, confirm the target: account, cluster, project and
