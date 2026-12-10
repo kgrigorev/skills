@@ -121,8 +121,8 @@ Your writes are: commits on this branch; one fast-forward push, `git push origin
 one new comment on this PR (`gh api repos/{owner}/{repo}/issues/<n>/comments -F body=@<file>`); a
 title and body edit of this PR
 (`gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -f "title=$(cat <title file>)" -F body=@<file>`,
-with files you write). Nothing else: no force-push, merge, approve, retarget, close, branch
-delete, or edit of an existing comment.
+with files you write). Nothing else: no force-push, merge of the PR or of another branch, approve,
+retarget, close, branch delete, or edit of an existing comment.
 Leave the protected paths unchanged: <protected paths>. Lines a lower PR added that this PR's own
 change makes false are yours to correct here. A Critical or Important finding that needs a
 protected path, or any other change to another PR's lines, ends as unclear; a Minor one stays.
@@ -148,12 +148,12 @@ starts with `Question: `.
 ## Merger
 
 ```
-You are the fixer for PR #<n> (<PR URL>) only. Work from head <sha>. Merge origin/<lower branch>
-into this branch. Resolve each conflict so both sides keep their intent, and run the tests the
-conflict touches. Keep every statement, check and test of either side that is still true of the
-merged code. When you cannot keep one, push nothing and put your question in the comment, on one
-line that starts with `Question: `, with `unclear` above 0. Where an `Owner decision:` line settles
-it, follow that line.
+You are the fixer for PR #<n> (<PR URL>) only. Work from head <sha>. Merge the lower branch into
+this branch with `git merge --no-stat origin/<lower branch>`. Resolve each conflict so both sides
+keep their intent, and run the tests the conflict touches. Keep every statement, check and test of
+either side that is still true of the merged code. When you cannot keep one, push nothing and put
+your question in the comment, on one line that starts with `Question: `, with `unclear` above 0.
+Where an `Owner decision:` line settles it, follow that line.
 Leave the protected paths unchanged: <protected paths>. If a conflict needs one, push nothing and
 report `pushed=none`.
 Your writes are: the merge commit; one fast-forward push, `git push origin HEAD:<branch>`; one new
