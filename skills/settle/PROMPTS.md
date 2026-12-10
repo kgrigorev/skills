@@ -21,24 +21,27 @@ sentence; the rest stands alone.
 
 ## Worktrees
 
-Each subagent works in a worktree of its own. When the harness starts a subagent in a worktree that
-the harness makes, use that worktree. If the harness gives no worktree, add one with
+Each subagent works in a worktree of its own. If the harness can start a subagent in a worktree
+that the harness makes, start the subagent there. Only when the harness cannot, add a worktree with
 `git worktree add -q --detach <path> <sha>` in a clone of the repo. Add your own worktree for
-merge-up with the same command. When the repo doc (step 1) asks for an install task in a fresh
-worktree, run it one time in each worktree that you add. Run it before the work there starts. In a
-harness worktree, the subagent runs it: put `Then run <install task>.` after the `git checkout`
-sentence of its prompt line.
+merge-up with the same command.
 
-Remove only the worktrees that you added and the worktree that the harness gave each subagent,
-because removal also deletes ignored files. Never remove the worktree that you work in. Get the
-path of a harness worktree from the result that the harness gives for that subagent, or from the
-entry of `git worktree list` whose path or branch names that subagent. If no path or branch names
-it, keep the worktree. Remove a subagent's worktree after the subagent
-stops, and your merge-up worktree after each merge-up pass. Before the first merge of step 4,
-remove each of these worktrees that remains, because a merge can delete the PR branch. To remove
-one that is still on the disk, run `git worktree remove <path>`, without `--force`, when
-`git -C <path> log --oneline HEAD --not --remotes` prints nothing. Name in your report each of
-these worktrees that you keep, harness worktrees too, and each process that still runs from one.
+When the repo doc (step 1) asks for an install task in a fresh worktree, run it one time in each
+worktree that you add. Run it before the work there starts. In a harness worktree, the subagent runs
+it: put `Then run <install task>.` after the `git checkout` sentence of its prompt line.
+
+Remove only the worktrees that you added and the worktree that the harness gave each subagent.
+Removal also deletes ignored files. Get the path of a harness worktree from the result that the
+harness gives for that subagent. If the result gives no path, use `git worktree list`: find the
+entry with a path or branch that names that subagent. If no path or branch names it, keep the
+worktree. Then write in your report that you could not find the worktree of that subagent.
+
+Remove a subagent's worktree after the subagent stops, and your merge-up worktree after each
+merge-up pass. Do not remove the worktree that you work in. A merge can delete the PR branch. Thus,
+before the first merge of step 4, remove each of these worktrees that remains. To remove one that
+is still on the disk, run `git worktree remove <path>`, without `--force`, when
+`git -C <path> log --oneline HEAD --not --remotes` prints nothing. Name in your report each of these
+worktrees that you keep, harness worktrees too, and each process that still runs from one.
 
 ## Protected paths
 
