@@ -33,8 +33,8 @@ every `gh` and `glab` command.
    over several unrelated directories, whatever its size. For bigger work read
    [`STACKS.md`](STACKS.md) and split it. Done when each PR is one concern within the budget.
 2. **Template.** Read the repo's PR template now, even if you read it earlier; the platform file
-   says where it lives. It is the format. Fill its slots in order and add no sections. Without a
-   template, write three short paragraphs of prose:
+   says where it lives. It is the format. Fill its slots in order and add no sections. Decision
+   lines (step 4) are not a section. Without a template, write three short paragraphs of prose:
 
    ```
    <what the PR does, starting with a verb: "Adds ...", "Makes ...", "Splits ...">
@@ -58,8 +58,9 @@ every `gh` and `glab` command.
    only for a real list of parallel items. When the change relies on an open PR outside its
    stack, such as a PR in another repo, open this PR after that PR merges if you can. If you
    cannot, end the body with the line `Merge after <PR URL>`. When your instructions ask for
-   decision lines, put them after the last paragraph, or in the template's slot for them. Then
-   reread it and delete every sentence a reviewer would not miss. Done when the body without its
+   decision lines, put them in the template's slot for them. With no template or no such slot,
+   put them after the last slot or paragraph and before a `Merge after` line. Then reread the body
+   and delete every sentence a reviewer would not miss. Done when the body without its
    decision lines is about 60 to 100 words and each slot is within its limit.
 5. **Create.** In a public repo, check before the first push that the commit messages, the diff
    (test data, code comments), the title and the body use generic examples only: no ticket IDs,

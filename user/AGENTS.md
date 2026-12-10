@@ -85,7 +85,8 @@ installed.
   docs, the history or a run gives the data for it. Read and run as much as is necessary, then do
   the work. Ask me only about a decision that no source gives the data for. That decision must
   also change a goal, the scope, a cost, a risk or the result for the users. This rule changes no
-  step where this file or a skill tells you to ask me first or to wait until I ask.
+  step where this file or a skill tells you to ask me first, to stop and report, or to wait until
+  I ask.
 - **Decision lines:** some selections between two or more alternatives that work are not clear
   to a reviewer or a subsequent reader. For each such selection, write one line with the decision
   and its sources. Put the lines in the PR body, as the `pull-request` skill shows. If the change
