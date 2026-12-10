@@ -111,6 +111,9 @@ on still exists and still says what this PR needs.
 
 ## Fixer
 
+`<check command>` is the repo's check command, the one that step 3 runs, as `AGENTS.md` on the
+default branch names it. Without one, it is `none`.
+
 ```
 /receiving-code-review evaluate the feedback at <comment URL> and address it.
 You are the fixer for PR #<n> (<PR URL>) only. Work from head <sha>.
@@ -129,10 +132,11 @@ the conflicting issue or spec words in your question, since only the owner can c
 Each Critical and Important finding ends as fixed, rebutted (with evidence a reviewer can replay)
 or unclear. Minor findings may stay, and `unclear` counts none of them. A finding a reviewer
 rejected after your rebuttal gets a fix or new evidence.
-Review nothing before the push. Right before it, run
-`gh api repos/{owner}/{repo}/pulls/<n> -q .state`: push only when it prints `open`; otherwise push
-nothing, report `pushed=none`, end each Critical and Important finding you did not rebut as unclear
-and give below the header the state it printed.
+Review nothing before the push. Right before it, run the check `<check command>` (`none` means
+there is none), then `gh api repos/{owner}/{repo}/pulls/<n> -q .state`: push only when the check
+passes and the state prints `open`; otherwise push nothing, report `pushed=none`, end each Critical
+and Important finding you did not rebut as unclear and give the failed check or the state it
+printed on a `Question: ` line.
 After the push, edit the PR title and body with that `gh api -X PATCH` call if they no longer
 match the diff (`pull-request` "Update a PR").
 First line of the comment, on one line, with the run id as given:
