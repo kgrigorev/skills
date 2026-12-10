@@ -1,8 +1,9 @@
 # Kickoff template
 
-The coordinator fills this in "Start" step 3 and shows it to the owner in chat. Each `<...>` is the
-owner's choice: the coordinator proposes the value in the template and asks. The owner removes a
-line to not give it, and says yes to the whole text.
+The coordinator fills this in "Start" step 3 and shows it to the owner in chat. The coordinator
+fills the Goal and the deadline as step 3 says. Each other `<...>` is the owner's choice: the
+coordinator proposes the value in the template and asks. The owner can change each value, removes
+a line to not give it, and says yes to the whole text.
 
 ```markdown
 Agent loop on <owner/repo>, ticket set <ticket set>. Agreed with the owner on <UTC date>.

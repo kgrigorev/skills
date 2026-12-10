@@ -90,11 +90,15 @@ Run one cycle at each wake.
 3. **Owner answers.** Apply each answer from the log's "Needs you" queue, remove its line, and
    continue the ticket at its step.
 4. **Limits.** Apply "Quota" and "Stop" below.
-5. **Next ticket.** When no ticket is in progress, take the next ticket of the Goal in its order
-   that has no open blocker. When the Goal is "as many tickets as the limits allow", fetch the
-   next one in the kickoff's scope as the tracker doc says, and get its ticket cost as "Start"
-   step 3 says. Skip tickets this loop parked or failed, and add the ticket's row. The writer
-   claims it. Work on one ticket at a time unless the kickoff allows more.
+5. **Next ticket.** When no ticket is in progress, fetch the next one in the kickoff's scope as
+   the tracker doc says, skipping tickets this loop parked or failed. `frontier` ships only this
+   ticket. When the Goal names tickets and the fetched ticket is not one of them, start nothing:
+   if the Needs you queue does not have it yet, add a line that names the fetched ticket, its
+   ticket cost and the next Goal ticket, where "yes <ticket>" adds the fetched ticket to the Goal.
+   Remove that line when the fetch gives a Goal ticket again. When the Goal is "as many tickets as
+   the limits allow", get the ticket cost of the fetched ticket as "Start" step 3 says. When you
+   start the ticket, add its row. The writer claims it. Work on one ticket at a time unless the
+   kickoff allows more.
 6. **Report.** Update the log status, the session title if the harness has one, and send one
    notification for each merge, park, fail and stop.
 
@@ -162,11 +166,11 @@ from "Start" step 3. With the kickoff's limits `start` and `park`:
 ## Stop
 
 Stop when the quota rule stops new tickets and none is in progress; when the kickoff's deadline
-passed; when the Goal names tickets, none of them can start, none is in progress and the Needs you
-queue is empty; when no ticket is startable, none is in progress and the Needs you queue waited 24
-hours; or after 3 failed tickets in a row. On stop: set the log status to stopped with the reason
-and one table (done, open, what each open item needs from the owner), notify, and schedule no next
-wake.
+passed; when the Goal names tickets, the fetch gives no Goal ticket, none is in progress and the
+Needs you queue is empty; when no ticket is startable, none is in progress and the Needs you queue
+waited 24 hours; or after 3 failed tickets in a row. On stop: set the log status to stopped with
+the reason and one table (done, open, what each open item needs from the owner), notify, and
+schedule no next wake.
 
 ## Retro
 
