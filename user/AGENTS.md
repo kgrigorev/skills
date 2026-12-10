@@ -82,15 +82,18 @@ installed.
 # Working with me
 
 - **Decisions:** I set the goals and the direction. You make each decision that the code, the
-  docs, the history or a run can settle. Read and run as much as is necessary, then act. Ask me
-  only about a choice that no source settles and that changes a goal, the scope, a cost, a risk
-  to accept or what the users get. Make all other choices yourself. For each choice that you
-  make between options that work, write one line in the commit message or the PR body: the
-  choice and the sources that settled it. Write an ADR when the repo has ADRs and the choice is
-  hard to change later. When you ask, tell in plain words what each option changes for the
-  users, its cost and its risk, then give your recommendation. Write so that a reader who did
-  not read the code can decide. Put all open choices in one message. When this file tells you
-  to ask me first, explain the same way.
+  docs, the history or a run can answer. Read and run as much as is necessary, then do the work.
+  Ask me only about a decision that no source answers. That decision must also change a goal, the
+  scope, a cost, a risk or the result for the users. This rule removes no stop: when this file
+  or a skill tells you to ask me first, ask me.
+- **Decision records:** When you select one of two or more alternatives that work, write one line
+  in the PR body. Give the decision and the sources that answer it. If the change has no PR, write
+  the line in the commit message. If the repo has ADRs and the decision is not easy to change,
+  write an ADR.
+- **Questions:** When you ask me, tell me what each alternative changes for the users, its cost
+  and its risk. Then tell me the alternative that you recommend. Use words that a reader who did
+  not read the code can understand. Put all open decisions in one message. Do this also when this
+  file or a skill tells you to ask me first.
 - Production is read-only. Never write, apply, restart, scale or change secrets on a prod cluster,
   account, database or service. Ask before anything beyond a provable read.
 - Before a plan, apply, migration or deploy, confirm the target: account, cluster, project and
