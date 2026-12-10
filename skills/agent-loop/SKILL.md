@@ -57,10 +57,11 @@ After a restart or a context loss, read the log and continue from it.
      no open blocker.
    - **Estimate:** for each candidate, "% at end" minus "% at claim" of the most similar ticket
      (same area, about the same number of PRs) in the earlier agent loop logs of this repo. Use
-     only a ticket whose percent range overlaps no other ticket's range in its log. Without such a
-     ticket, use 1.5.
+     only a ticket whose percent range overlaps no other ticket's range in its log (two ranges that
+     share only an end point do not overlap). Without such a ticket, use 1.5.
    - **Room:** the `start` limit minus the percent now, minus an estimate for each ticket that
-     another session works on now (an assignee or an open PR outside this loop).
+     another session works on now: an assignee or an open PR outside this loop, with an update in
+     the last 24 hours.
    - **Goal:** the candidates in the tracker doc's order, while the sum of their estimates stays
      within the room, each with its estimate.
 
