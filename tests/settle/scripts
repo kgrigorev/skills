@@ -1,11 +1,11 @@
 #!/bin/sh
-# Tests skills/settle/scripts/{read-header,pin,protected-paths,catch-up} against a stand-in gh and real git
+# Tests skills/settle/scripts/{read-header,pin,protected-paths,catch-up,holds-tip} against a stand-in gh and real git
 # repositories. Needs git and jq.
 # Usage: tests/settle/scripts   (KEEP=1 keeps the temporary directory)
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 bin=$here/../../skills/settle/scripts
-for script in read-header pin protected-paths catch-up; do
+for script in read-header pin protected-paths catch-up holds-tip; do
   [ -x "$bin/$script" ] || { echo "missing script: $bin/$script" >&2; exit 1; }
 done
 for tool in git jq; do command -v "$tool" >/dev/null || { echo "missing required tool: $tool" >&2; exit 1; }; done
@@ -64,7 +64,7 @@ expect() {
   out=$("$@" 2>"$root/stderr") || status=$?
   said=yes
   if [ "$want_status" != 0 ] && [ -z "$want_out" ]; then
-    grep -qE '^(read-header|pin|protected-paths|catch-up): |^Usage: ' "$root/stderr" || said=no
+    grep -qE '^(read-header|pin|protected-paths|catch-up|holds-tip): |^Usage: ' "$root/stderr" || said=no
   fi
   if [ "$status" = "$want_status" ] && [ "$out" = "$want_out" ] && [ "$said" = yes ]; then
     echo "ok   $name"
@@ -524,6 +524,42 @@ expect 'a merge that moves a PR file by directory rename is not' 1 "$dirs_head m
   "$bin/catch-up" "$dirs_pr" "$dirs_head" main
 rm -f "$(git rev-parse --git-dir)/objects/$(git rev-parse "main^{tree}" | sed 's|^..|&/|')"
 expect 'a tree git cannot read is an error, not a pass' 2 '' "$bin/catch-up" "$dirs_pr" "$dirs_head" main
+
+# holds-tip: a PR head in a clone, and a second clone that moves main on origin.
+git init -q --bare -b main "$root/holds-origin.git"
+git clone -q "$root/holds-origin.git" "$root/tip" 2>/dev/null
+cd "$root/tip"
+echo base >base.txt
+git add . && git commit -q -m base
+git push -q origin main
+git checkout -q -b pr
+echo pr >pr.txt
+git add pr.txt && git commit -q -m pr
+tip_head=$(git rev-parse HEAD)
+expect 'a head that holds the tip of main passes' 0 '' "$bin/holds-tip" main "$tip_head"
+git clone -q "$root/holds-origin.git" "$root/mover" 2>/dev/null
+(cd "$root/mover" && echo moved >moved.txt && git add moved.txt && git commit -q -m moved &&
+  git push -q origin main)
+moved=$(git -C "$root/mover" rev-parse HEAD)
+expect 'main moved on origin after the last fetch' 1 "$tip_head does not hold main at $moved" \
+  "$bin/holds-tip" main "$tip_head"
+git fetch -q origin
+expect 'main moved and was fetched' 1 "$tip_head does not hold main at $moved" \
+  "$bin/holds-tip" main "$tip_head"
+git merge -q --no-edit origin/main >/dev/null
+expect 'a head with the moved main merged in passes' 0 '' "$bin/holds-tip" main "$(git rev-parse HEAD)"
+expect 'holds-tip: a branch origin does not have is an error' 2 '' "$bin/holds-tip" no-such "$tip_head"
+expect 'holds-tip: an unknown head is an error' 2 '' \
+  "$bin/holds-tip" main 1111111111111111111111111111111111111111
+expect 'holds-tip: a missing argument is an error' 2 '' "$bin/holds-tip" main
+git commit -q --allow-empty -m gap
+gap=$(git rev-parse HEAD)
+git commit -q --allow-empty -m 'after gap'
+rm -f "$(git rev-parse --git-dir)/objects/$(echo "$gap" | sed 's|^..|&/|')"
+expect 'holds-tip: a commit git cannot read is an error, not a pass' 2 '' \
+  "$bin/holds-tip" main "$(git rev-parse HEAD)"
+git remote set-url origin "$root/no-such.git"
+expect 'holds-tip: an origin it cannot read is an error' 2 '' "$bin/holds-tip" main "$tip_head"
 
 [ "$failed" -eq 0 ] || { printf '\nSome settle script tests failed.\n'; exit 1; }
 printf '\nAll settle script tests passed.\n'
