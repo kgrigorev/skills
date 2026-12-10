@@ -87,7 +87,8 @@ environment.
 
 The Skill tool can give the previous text of a changed skill. Thus, the session reads the
 `SKILL.md` of each skill that the pull changed, also of a third-party skill that
-`user/global-skills` pins. Changed instructions apply from the next session.
+`user/global-skills` pins. A new session loads the instructions from the clone of the snapshot,
+before its pull. Thus, changed instructions apply only after the cloud makes a new snapshot.
 
 The cloud docs do not tell all of these points. Before you use a new environment, start one
 session and make sure that:
