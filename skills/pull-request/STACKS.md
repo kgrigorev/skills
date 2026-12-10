@@ -23,7 +23,7 @@ the ceiling; at 300 lines they are 600 and 1,500:
      default branch.
   2. Dependent pieces go out as sequential stacks: land the foundation stack first, then start
      the next stack from the default branch.
-  3. A stack past 5 layers needs a very good reason: a strict dependency chain where every seam
+  3. A stack past 5 layers needs a very good reason: a strict dependency chain where every cut
      is a natural boundary and every non-bulk layer is at the ceiling. State the reason to the
      owner and wait for their OK before you build it, then name the reason in the bottom PR's
      body.
@@ -40,7 +40,7 @@ Slice by dependency: each layer builds and passes the checks on its own. Cut lay
 
 Tests stay in the layer with the code they cover. A mechanical-bulk layer counts as a layer. Its
 lines are exempt from the budget only when the count in use leaves them out, as the `git diff`
-count in SKILL.md does. Done when the stack fits its size, every seam is one of these
+count in SKILL.md does. Done when the stack fits its size, every cut is one of these
 boundaries, and each layer builds and passes the checks on its own.
 
 ## Build a stack
