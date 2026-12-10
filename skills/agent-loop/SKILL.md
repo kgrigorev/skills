@@ -107,9 +107,9 @@ reviewed top head merged onto the base. Remove leftover clean, pushed worktrees 
 agents.
 
 **Decide** each routine question yourself: scope, size, wording, order, a follow-up split, a code
-design choice, a UX detail that the rules leave open. Write the decision and its reason on the
-ticket or PR. Before you park for a question, read all the ticket's comments: the owner's answer is
-often there.
+design choice, a UX detail that the rules leave open. Write the decision and its reason as a
+decision line of the PR body (`pull-request` step 4), or on the ticket when no PR holds the work.
+Before you park for a question, read all the ticket's comments: the owner's answer is often there.
 
 **Park** a ticket only for a reserved item or a refused command. The agent that needs a reserved
 change commits the rest, does not push, and returns the exact diff. The Needs you line holds the

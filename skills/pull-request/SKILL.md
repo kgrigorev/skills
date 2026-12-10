@@ -57,9 +57,10 @@ every `gh` and `glab` command.
    a file only when the reader must find it), code, renames, lists of details. Use a bullet list
    only for a real list of parallel items. When the change relies on an open PR outside its
    stack, such as a PR in another repo, open this PR after that PR merges if you can. If you
-   cannot, end the body with the line `Merge after <PR URL>`. Then reread it and delete every
-   sentence a reviewer would not miss. Done when the body is about 60 to 100 words and each slot
-   is within its limit.
+   cannot, end the body with the line `Merge after <PR URL>`. When your instructions ask for
+   decision lines, put them after the last paragraph, or in the template's slot for them. Then
+   reread it and delete every sentence a reviewer would not miss. Done when the body without its
+   decision lines is about 60 to 100 words and each slot is within its limit.
 5. **Create.** In a public repo, check before the first push that the commit messages, the diff
    (test data, code comments), the title and the body use generic examples only: no ticket IDs,
    internal repo or host names, or real version numbers. Then push the branch and open the PR
