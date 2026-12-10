@@ -59,17 +59,18 @@ bottom up. In a **Linked stack**, a rebase does the merge up.
 _Avoid_: merge upward
 
 **Pin**:
-To record the commit that GitHub reports as the head of a PR, so that each later review, fix and
-merge applies to that commit only.
+To wait until GitHub reports the commit of a branch on origin as the head of its PR, then record
+that commit. The next review or fix names that commit. `skills/settle/SKILL.md` ("Pin") gives the
+rule.
 
 **Catch-up**:
-A merge of the default branch into a PR that is not in a **Stack**, which adds no change of its
-own and keeps each file of the PR as the last reviewed head has it.
+One or more merges of the default branch into a PR that is not in a **Stack**. A **Catch-up**
+adds no change of its own and keeps each file of the PR as the last reviewed head has it.
 
 **Settled**:
-The state of a PR or a **Stack** in which the last review of each PR names its current head, or a
-head that the current head is a **Catch-up** of, and reports no Critical and no Important
-**Finding**. `skills/settle/SKILL.md` ("2. Loop") gives the rule.
+The state of a PR or a **Stack** in which the last review of each PR reports no Critical and no
+Important **Finding**. That review names the current head of the PR, or a head that the current
+head is a **Catch-up** of. `skills/settle/SKILL.md` ("2. Loop") gives the rule.
 
 **Header**:
 The first line of the PR comment of a `settle` subagent. It names the kind of pass, the head and
@@ -149,8 +150,9 @@ To end a **Ticket** that the **Agent loop** cannot finish. The causes are the `s
 limit, two time-outs, and a check that stays red after two fix attempts.
 
 **Ticket cost**:
-The part of the usage, in percent, that the **Agent loop** expects one **Ticket** to take. It
-comes from the **Tickets** that the loop finished.
+The part of the usage, in percent, that the **Agent loop** expects one **Ticket** to take. Until
+2 **Tickets** are finished, it is 1.5. Then it comes from the **Tickets** that the loop finished.
+`skills/agent-loop/SKILL.md` ("Quota") gives the rule.
 
 **Start limit**:
 The usage percent in the **Kickoff** at which the **Agent loop** starts no more **Tickets**. The
@@ -161,12 +163,12 @@ The usage percent in the **Kickoff** at which the **Agent loop** parks each **Ti
 progress.
 
 **Retro**:
-A step of the **Agent loop** in which a **Reader** examines the transcripts of the run for usage
-that problems spent, such as tool errors and repeated reads.
+A step of the **Agent loop** in which a **Reader** examines the transcripts of the run. The
+**Reader** finds the usage that problems spent, such as tool errors and repeated reads.
 
 **Retro ticket**:
-A **Ticket** that a **Retro** makes to remove such a problem. It is not in the scope of the
-**Kickoff**.
+A **Ticket** that a **Retro** makes to remove such a problem. The scope line of the **Kickoff**
+template tells: "Retro tickets do not count".
 
 ## Agent roles
 
