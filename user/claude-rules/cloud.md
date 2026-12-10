@@ -1,12 +1,13 @@
 # Cloud sessions
 
-- **Skill update:** when `CLAUDE_CODE_REMOTE` is `true`, before your first reply, run
-  `git -C /root/src/skills pull -q --ff-only && /root/src/skills/user/install`. If the command is
-  not satisfactory, give its output to me in one line and continue with the task. The cloud VM
-  starts from a snapshot, and the cloud makes a new snapshot only after about seven days. Changed
-  skills apply in this session, changed instructions from the next session. A skill that loaded
-  before the update, such as a slash command in the first message, keeps its previous text, also
-  after a second Skill call. Thus, read its `~/.claude/skills/<name>/SKILL.md` again.
+- **Skill update:** when `CLAUDE_CODE_REMOTE` is `true`, before your first reply and before your
+  first Skill call, run
+  `old=$(git -C /root/src/skills rev-parse HEAD) && git -C /root/src/skills pull -q --ff-only && /root/src/skills/user/install && git -C /root/src/skills diff --name-only "$old" HEAD -- skills`.
+  If the command is not satisfactory, give its output to me in one line and continue with the
+  task. The cloud VM starts from a snapshot, and the cloud makes a new snapshot only after about
+  seven days. Changed instructions apply from the next session. The Skill tool can give the
+  previous text of a skill that the pull changed. Thus, before you follow a skill, look for its
+  folder in the output of the command. If it is there, read its `SKILL.md` in `/root/src/skills`.
 - **aeon tags:** in the `aeon` checkout, run
   `git fetch -q origin 'refs/tags/archive/*:refs/tags/archive/*'` before your first reply. The
   setup script cannot fetch them, because the build has no GitHub login, and
