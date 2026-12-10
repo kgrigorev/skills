@@ -15,3 +15,7 @@
   "refusing to merge unrelated histories".
 - **Branch after a merge:** the cloud gives the session one branch name and does not accept a
   force push. After a merge, the **Push** rule of `user/AGENTS.md` applies also to that branch.
+- **Briefs for a new session:** save the brief in the session scratchpad, not in a different
+  folder of `$TMPDIR` or in a repo. Then send it to me with `SendUserFile`. A new session runs in
+  a new VM and cannot read the files of this session. The app opens only the scratchpad and the
+  working directory.
