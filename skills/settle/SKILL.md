@@ -225,9 +225,21 @@ passed as `<head>`. With a merge queue (`GITHUB.md` "Merge queue") add `--match-
 that head to `gh pr merge`; the `merge-async` fallback is sent no head sha, so repeat the head
 check right before it. The default branch can move during these checks. Thus, for a lone PR, put
 this skill's [`scripts/holds-tip`](scripts/holds-tip) `<default> <head>`, run by its full path,
-and `&&` immediately before the merge command, in one command. The script reads the tip from
-`origin` at that time, and the merge starts only if the branch holds that tip. Exit 1 sends you
-back to step 3, and exit 2 stops the run for the owner. If a landing stops midway, report which PRs merged and which stay open.
+in the `&&` chain of the merge, so that the merge starts only if the branch holds the tip that the
+script reads from `origin` at that time. In "Merge a PR", put it on its own line after the `pr=`
+line and end it with `&&`, as here:
+
+```sh
+pr='repos/{owner}/{repo}/pulls/<number>'
+<this-skill-dir>/scripts/holds-tip <default> <head> &&
+  msg=$(...) &&
+  gh api -X PUT "$pr/merge" ...
+```
+
+With a merge queue, start the `gh pr merge` command, or the `merge-async` command of the
+fallback, with `<this-skill-dir>/scripts/holds-tip <default> <head> &&`. Exit 1 sends you back to
+step 3, and exit 2 stops the run for the owner. If a landing stops midway, report which PRs merged
+and which stay open.
 
 Done when every PR is merged (`GITHUB.md` "Merge a PR") and the default branch passes the tree
 check of `GITHUB.md` "Merge a stack", with the top head the tree check passed; another tree means

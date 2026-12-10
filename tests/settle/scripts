@@ -552,6 +552,12 @@ expect 'holds-tip: a branch origin does not have is an error' 2 '' "$bin/holds-t
 expect 'holds-tip: an unknown head is an error' 2 '' \
   "$bin/holds-tip" main 1111111111111111111111111111111111111111
 expect 'holds-tip: a missing argument is an error' 2 '' "$bin/holds-tip" main
+git commit -q --allow-empty -m gap
+gap=$(git rev-parse HEAD)
+git commit -q --allow-empty -m 'after gap'
+rm -f "$(git rev-parse --git-dir)/objects/$(echo "$gap" | sed 's|^..|&/|')"
+expect 'holds-tip: a commit git cannot read is an error, not a pass' 2 '' \
+  "$bin/holds-tip" main "$(git rev-parse HEAD)"
 git remote set-url origin "$root/no-such.git"
 expect 'holds-tip: an origin it cannot read is an error' 2 '' "$bin/holds-tip" main "$tip_head"
 
