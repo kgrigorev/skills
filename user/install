@@ -1,7 +1,8 @@
 #!/bin/sh
 # Sets up this machine from the repo: links every skill, user/AGENTS.md and each
 # user/claude-rules/*.md into the agents' home folders, turns off Claude Code's commit and PR
-# attribution, and installs the third-party skills that user/global-skills pins. It changes only what
+# attribution, adds a Claude Code SessionStart hook that pulls the main checkout and runs this script
+# again, and installs the third-party skills that user/global-skills pins. It changes only what
 # differs, so run it again after a pull: it also removes its links to skills and rule files that the
 # repo no longer has.
 # A file or link it would replace stays as it is: the script names it and exits 1.
@@ -86,15 +87,16 @@ else
   done
 fi
 
-# Claude Code attribution: empty commit and PR text, no session link. The rewrite keeps the
-# file's mode and writes through a symlinked settings file.
+# Claude Code settings: empty commit and PR text, no session link, and a SessionStart hook that
+# pulls the main checkout and runs this script, so a local session gets the skills of the remote.
+# The hook replaces an earlier hook of this script, also one for another repo path, and keeps the
+# other hooks. The rewrite keeps the file's mode and writes through a symlinked settings file.
 mkdir -p "$claude"
 perl -MJSON::PP -MCwd=abs_path -MFcntl -e '
-  my $file = shift;
+  my ($file, $repo) = @ARGV;
   die "$file is a link to a missing file\n" if -l $file && !-e $file;
   $file = abs_path($file) if -e $file;
   my $json = JSON::PP->new->utf8->pretty->canonical;
-  my $want = { commit => "", pr => "", sessionUrl => JSON::PP::false };
   my ($settings, $mode) = ({}, 0600);
   if (-e $file) {
     open my $in, "<", $file or die "$file: $!\n";
@@ -102,16 +104,28 @@ perl -MJSON::PP -MCwd=abs_path -MFcntl -e '
     $settings = eval { $json->decode(<$in>) } or die "$file is not valid JSON: $@";
     $mode = (stat $file)[2] & 07777;
   }
-  exit 0 if $json->encode($settings->{attribution} // {}) eq $json->encode($want);
-  $settings->{attribution} = $want;
+  my $before = $json->encode($settings);
+  $settings->{attribution} = { commit => "", pr => "", sessionUrl => JSON::PP::false };
+  my $quote = sub { (my $s = shift) =~ s/\x27/\x27\\\x27\x27/g; "\x27$s\x27" };
+  my $ours = qr{^git -C \x27.*\x27 pull -q --ff-only && \x27.*/user/install\x27 >/dev/null$};
+  my @groups;
+  for my $group (@{ $settings->{hooks}{SessionStart} // [] }) {
+    my @kept = grep { ($_->{command} // "") !~ $ours } @{ $group->{hooks} // [] };
+    push @groups, { %$group, hooks => \@kept } if @kept;
+  }
+  push @groups, { matcher => "startup", hooks => [ { type => "command", timeout => 30,
+    command => "git -C " . $quote->($repo) . " pull -q --ff-only && "
+      . $quote->("$repo/user/install") . " >/dev/null" } ] };
+  $settings->{hooks}{SessionStart} = \@groups;
+  exit 0 if $json->encode($settings) eq $before;
   sysopen my $out, "$file.tmp", O_WRONLY | O_CREAT | O_TRUNC, 0600
     or die "$file.tmp: $!\n";
   print $out $json->encode($settings);
   close $out or die "$file.tmp: $!\n";
   chmod $mode, "$file.tmp" or die "$file.tmp: $!\n";
   rename "$file.tmp", $file or die "$file: $!\n";
-  print "set attribution in $file\n";
-' "$claude/settings.json"
+  print "set attribution and the SessionStart hook in $file\n";
+' "$claude/settings.json" "$repo"
 
 # Third-party skills: install a line again when the skills lock records another commit.
 pins=$(sed -e '/^#/d' -e '/^[[:space:]]*$/d' "$repo/user/global-skills")

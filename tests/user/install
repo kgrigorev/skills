@@ -48,10 +48,28 @@ export PATH="$root/bin:$PATH" NPX_LOG="$root/npx.log"
 
 run() { HOME=$1 "$root/wt/user/install" >"$root/out" 2>&1; }
 
-# A new machine with Codex and Junie folders and settings that hold another key.
+# session_hooks <settings file>: one line "<matcher> <timeout> <command>" for each SessionStart hook.
+session_hooks() {
+  perl -MJSON::PP -e '
+    local $/;
+    for my $group (@{ decode_json(<>)->{hooks}{SessionStart} // [] }) {
+      print join(" ", map { $_ // "" } $group->{matcher}, $_->{timeout}, $_->{command}), "\n"
+        for @{ $group->{hooks} };
+    }
+  ' "$1"
+}
+want_hook() { printf '%s\n' "startup 30 git -C '$main' pull -q --ff-only && '$main/user/install' >/dev/null"; }
+# run_hook <home>: run the command of the hook of this script, as Claude Code would, into $root/out.
+run_hook() {
+  hook=$(session_hooks "$1/.claude/settings.json" | sed -n 's/^startup 30 \(.*user\/install.*\)$/\1/p')
+  [ -n "$hook" ] && HOME=$1 sh -c "$hook" >"$root/out" 2>&1
+}
+
+# A new machine with Codex and Junie folders, and settings that hold another key, a SessionStart
+# hook of the user and the hook of a repo at another path.
 home=$root/home1
 mkdir -p "$home/.codex" "$home/.junie" "$home/.claude"
-printf '{ "theme": "dark", "name": "caf\303\251", "han": "\\u4e2d" }\n' >"$home/.claude/settings.json"
+printf '{ "theme": "dark", "name": "caf\303\251", "han": "\\u4e2d", "hooks": { "SessionStart": [ { "matcher": "startup", "hooks": [ { "type": "command", "command": "echo mine" }, { "type": "command", "command": "git -C \047/old/skills\047 pull -q --ff-only && \047/old/skills/user/install\047 >/dev/null" } ] } ] } }\n' >"$home/.claude/settings.json"
 check 'first run exits 0' 'run "$home"'
 for dest in .claude/skills .agents/skills .junie/skills; do
   check "$dest/commit links to the main checkout" '[ "$(readlink "$home/$dest/commit")" = "$main/skills/commit" ]'
@@ -68,6 +86,9 @@ check 'CLAUDE.md imports the shared file' '[ "$(cat "$home/.claude/CLAUDE.md")" 
 check 'settings keep their other keys' 'grep -q "\"theme\" : \"dark\"" "$home/.claude/settings.json"'
 check 'settings keep non-ASCII text' 'perl -MJSON::PP -e "local \$/; my \$s = decode_json(<>); exit !(\$s->{name} eq qq(caf\x{e9}) && \$s->{han} eq qq(\x{4e2d}))" "$home/.claude/settings.json"'
 check 'settings turn off attribution' 'perl -MJSON::PP -e "local \$/; my \$a = decode_json(<>)->{attribution}; exit !(\$a->{commit} eq q() && \$a->{pr} eq q() && JSON::PP::is_bool(\$a->{sessionUrl}) && !\$a->{sessionUrl})" "$home/.claude/settings.json"'
+check 'settings pull the main checkout at session start' '[ "$(session_hooks "$home/.claude/settings.json" | grep -c user/install)" -eq 1 ] && session_hooks "$home/.claude/settings.json" | grep -qxF "$(want_hook)"'
+check 'the hook of the other path is gone' '! grep -q /old/skills "$home/.claude/settings.json"'
+check 'the hook of the user stays' 'session_hooks "$home/.claude/settings.json" | grep -qx "startup  echo mine"'
 check 'the pins come from the main checkout' 'grep -q "/tree/$pin/" "$NPX_LOG" && ! grep -q /tree/0000 "$NPX_LOG"'
 check 'npx installs the pinned skills for every agent' 'grep -q -- "-g -a claude-code -a codex -a junie -s requesting-code-review -s receiving-code-review -y" "$NPX_LOG"'
 
@@ -80,6 +101,21 @@ check 'second run exits 0' 'run "$home"'
 check 'second run reports nothing but Done.' '[ "$(cat "$root/out")" = Done. ]'
 check 'second run leaves settings as they are' 'cmp -s "$root/settings.before" "$home/.claude/settings.json"'
 check 'second run calls no npx' '[ ! -s "$NPX_LOG" ]'
+
+# The SessionStart hook pulls the main checkout and links a skill that the pull brings.
+git clone -q --bare "$main" "$root/origin.git"
+git -C "$main" remote add origin "$root/origin.git"
+git -C "$main" fetch -q origin
+git -C "$main" branch -q -u origin/main main
+git clone -q "$root/origin.git" "$root/other"
+mkdir "$root/other/skills/pulled"
+echo skill >"$root/other/skills/pulled/SKILL.md"
+git -C "$root/other" add -A
+git -C "$root/other" commit -q -m 'add a skill'
+git -C "$root/other" push -q origin main
+check 'the hook exits 0 and prints nothing' 'run_hook "$home" && [ ! -s "$root/out" ]'
+check 'the hook pulls the main checkout' 'git -C "$main" cat-file -e HEAD:skills/pulled/SKILL.md'
+check 'the hook links the pulled skill' '[ "$(readlink "$home/.claude/skills/pulled")" = "$main/skills/pulled" ]'
 
 # A machine with its own files: they stay, the rest is linked, and the run exits 1.
 home=$root/home2

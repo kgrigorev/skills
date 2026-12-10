@@ -53,9 +53,12 @@ every skill into `~/.claude/skills` and `~/.agents/skills` (and `~/.junie/skills
 up). It also links `user/AGENTS.md` as the user-wide instructions for Claude Code, Codex and Junie, links each
 `user/claude-rules/*.md` into `~/.claude/rules` (rules for Claude Code only), turns
 off Claude Code's commit and PR attribution, and installs the third-party skills that
-`user/global-skills` pins. `user/AGENTS.md` holds the owner's own working rules: put your own in it
-before you run the script. Run it again after a pull; it leaves any file it would replace in place
-and names it. If you installed these skills with `npx skills add -g`, remove them first with
+`user/global-skills` pins. It also adds a SessionStart hook to the Claude Code user settings. At the
+start of each new session, the hook pulls the clone with `--ff-only` and runs the script again, so
+the session gets the skills of the remote. If the pull is not possible, the session shows the error
+and starts with the skills of the clone. `user/AGENTS.md` holds the owner's own working rules: put
+your own in it before you run the script. It leaves any file it would replace in place and names
+it. If you installed these skills with `npx skills add -g`, remove them first with
 `npx skills remove -g -s <name> -y`.
 
 The scaffold skills share some files. Edit them in `skills/scaffold/_shared`, then run
