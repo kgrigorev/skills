@@ -52,10 +52,21 @@ After a restart or a context loss, read the log and continue from it.
    - the **agent types** for code work and for read-only work; else use the default agent
    Done when each item has a value or "none".
 3. **Kickoff.** Fill [KICKOFF.md](KICKOFF.md) with the ticket set, the repo profile's gate files
-   and the ready tickets of the set, and show it to the owner in chat with each open value as a
-   short question (deadline, quota limits, start state) and each value you could not find in step
-   2. Change it as the owner answers. Done when the owner says yes to the whole text; start no
-   ticket before that.
+   and a Goal that names the tickets that fit the quota:
+   - **Candidates:** the ready tickets of the set with no assignee, no open PR that closes them and
+     no open blocker.
+   - **Estimate:** for each candidate, "% at end" minus "% at claim" of the most similar ticket
+     (same area, about the same number of PRs) in the earlier agent loop logs of this repo. Without
+     a log, use 1.5.
+   - **Room:** the `start` limit minus the percent now, minus an estimate for each ticket that
+     another session works on now (an assignee or an open PR outside this loop).
+   - **Goal:** the candidates in the tracker doc's order, while the sum of their estimates stays
+     within the room, each with its estimate.
+
+   The deadline is the reset time of the weekly window, unless the owner gives a different time.
+   Show the kickoff to the owner in chat with each open value as a short question (quota limits,
+   start state) and each value you could not find in step 2. Change it as the owner answers. Done
+   when the owner says yes to the whole text; start no ticket before that.
 4. **Log.** Create the log as [LOG.md](LOG.md) says. Keep your own files in one folder from
    `mktemp -d`, never in a shared scratch folder. Write the folder path, the repo profile and the
    agreed kickoff, word for word, into the loop data.
@@ -71,9 +82,10 @@ Run one cycle at each wake.
 3. **Owner answers.** Apply each answer from the log's "Needs you" queue, remove its line, and
    continue the ticket at its step.
 4. **Limits.** Apply "Quota" and "Stop" below.
-5. **Next ticket.** When no ticket is in progress, fetch the next one as the tracker doc says,
-   in the kickoff's scope, skipping tickets this loop parked or failed, and add its row. The writer
-   claims it. Work on one ticket at a time unless the kickoff allows more.
+5. **Next ticket.** When no ticket is in progress, take the next ticket of the Goal in its order.
+   When the Goal names no tickets, fetch the next one in the kickoff's scope as the tracker doc
+   says. Skip tickets this loop parked or failed, and add the ticket's row. The writer claims it.
+   Work on one ticket at a time unless the kickoff allows more.
 6. **Report.** Update the log status, the session title if the harness has one, and send one
    notification for each merge, park, fail and stop.
 
