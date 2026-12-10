@@ -46,9 +46,13 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
 
 ## Rules
 - One check run at a time on the machine.
-- Write files with your file tool in a `mktemp -d` folder. Run git as plain commands in your
-  worktree.
-- After a refused command, return `parked` with the command and the reason.
+- Write files with your file tool in a `mktemp -d` folder.
+- Run each git command as the only command of one Bash call, from your worktree, with literal
+  arguments. Do not put `cd`, `git -C`, `git -c`, `$(...)`, shell variables, loops or heredocs in
+  that call. Write each message file with your file tool. Give this rule word for word to each
+  subagent that you start.
+- If the harness tells you to split a refused call, split it and run the parts. After a different
+  refusal, return `parked` with the command and the cause.
 - Keep `settle`'s pass limits; never wait for the owner.
 - Delete a branch only after its push succeeded or its PR merged.
 

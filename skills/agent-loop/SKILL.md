@@ -113,9 +113,10 @@ reviewer. Write a decision about the diff and its sources as a decision line of 
 split, on the ticket. When no PR holds the work, write each decision on the ticket. Before you
 park for a question, read all the ticket's comments: the owner's answer is often there.
 
-**Park** a ticket only for a reserved item or a refused command. The agent that needs a reserved
-change commits the rest, does not push, and returns the exact diff. The Needs you line holds the
-ticket, the PR, the head sha, one question in plain words, what "yes <ticket>" does, and the diff.
+**Park** a ticket only for a reserved item or for a refusal that is not a request to split a call.
+The agent that needs a reserved change commits the rest, does not push, and returns the exact diff.
+The Needs you line holds the ticket, the PR, the head sha, one question in plain words, what
+"yes <ticket>" does, and the diff.
 When the owner answers "yes <ticket>", apply exactly that diff and continue.
 
 **Fail** a ticket after the pass limit of `settle`, two time-outs, or a red check that two fix
@@ -173,9 +174,11 @@ counts into the loop data's retro lines.
   average over 20), wait 5 minutes before the next one.
 - Read only what decides the next step: `--jq`, `| tail`, `settle`'s header reader. Ask each agent
   for 10 lines or less.
-- Agents write files with their file tool, in a `mktemp -d` folder, and run git as plain commands
-  in their own worktree.
-- After a refused command, park the ticket with the command and the reason; run it no other way.
+- Agents write files with their file tool, in a `mktemp -d` folder. They run git in their own
+  worktree, as the git rule of `BRIEF.md` "Rules" says.
+- If the harness tells an agent to split a refused call, the agent splits it and runs the parts.
+  After a different refusal, park the ticket with the command and the cause. Run the command no
+  other way.
 - Remove a worktree only when it is clean, its commits are pushed and no agent works in it.
   Delete a branch only after its push succeeded or its PR merged.
 - After the kickoff is agreed, never wait for the owner in chat: park and continue with the next

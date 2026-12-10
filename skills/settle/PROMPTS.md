@@ -12,7 +12,10 @@ For a worktree that the harness gives the subagent:
 
 ```
 Your checkout: the worktree that you start in. In it, first run `git fetch origin`, then
-`git checkout --detach <sha>`. Work there; run `gh` from it.
+`git checkout --detach <sha>`. Work there; run `gh` from it. Run each git command as the only
+command of one Bash call, from your worktree, with literal arguments. Do not put `cd`, `git -C`,
+`git -c`, `$(...)`, shell variables, loops or heredocs in that call. Write each message file with
+your file tool.
 ```
 
 The first sentence of the Reviewer, Fixer and Whole-stack prompts calls a skill
