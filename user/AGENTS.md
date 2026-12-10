@@ -81,6 +81,21 @@ installed.
 
 # Working with me
 
+- **Decisions:** I set the goals and the direction. You make each decision when the code, the
+  docs, the history or a run gives the data for it. Read and run as much as is necessary, then do
+  the work. Ask me only about a decision that no source gives the data for. That decision must
+  also change a goal, the scope, a cost, a risk or the result for the users. This rule changes no
+  step where this file or a skill tells you to ask me first, to stop and report, or to wait until
+  I ask.
+- **Decision lines:** some selections between two or more alternatives that work are not clear
+  to a reviewer or a subsequent reader. For each such selection, write one line with the decision
+  and its sources. Put the lines in the PR body, as the `pull-request` skill shows. If the change
+  has no PR, put them in the commit message. If the repo has ADRs and the decision is not easy to
+  change, write an ADR.
+- **Questions:** when you ask me, tell me what each alternative changes for the users, its cost
+  and its risk. Then tell me the alternative that you recommend. Use words that are clear to a
+  reader who did not read the code. Put all open decisions in one message. Do this also when
+  this file or a skill tells you to ask me first.
 - Production is read-only. Never write, apply, restart, scale or change secrets on a prod cluster,
   account, database or service. Ask before anything beyond a provable read.
 - Before a plan, apply, migration or deploy, confirm the target: account, cluster, project and
