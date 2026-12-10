@@ -14,7 +14,7 @@ sentence; the rest stands alone.
 
 ## Worktrees
 
-Add every worktree the run needs with `git worktree add --detach <path> <sha>` in a clone of the
+Add every worktree the run needs with `git worktree add -q --detach <path> <sha>` in a clone of the
 repo: one for each subagent, and one of your own for merge-up. When the repo doc (step 1) asks for
 an install task in a fresh worktree, run it once in each worktree before the work there starts.
 Remove only worktrees you added so, since removal also deletes ignored files. Remove a subagent's

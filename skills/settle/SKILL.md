@@ -23,8 +23,9 @@ lone PR merged directly is pinned to its reviewed head, or to the catch-up of it
 on. A PR can also close or merge between its state check and a push. Use a repo whose PR branches
 get no CI secrets, or give subagents a narrow token. A header's counts are the reviewer's own claim.
 
-Read `pull-request` first (`STACKS.md`, `GITHUB.md`): it owns merge-up, checks, reviews and the
-merge. Read [`PROMPTS.md`](PROMPTS.md) before you start a subagent. Reach GitHub with the `gh api`
+Read `pull-request` first (`SKILL.md`, `GITHUB.md`): it owns checks, reviews and the merge. When
+step 1 finds two PRs or more, also read its `STACKS.md`, which owns merge-up and the stack review.
+Read [`PROMPTS.md`](PROMPTS.md) before you start a subagent. Reach GitHub with the `gh api`
 REST calls that the steps and `GITHUB.md` give. For a step that needs GraphQL, obey the rule at the
 top of `GITHUB.md`.
 
