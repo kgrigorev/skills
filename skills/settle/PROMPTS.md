@@ -118,8 +118,8 @@ Your writes are: commits on this branch; one fast-forward push, `git push origin
 one new comment on this PR (`gh api repos/{owner}/{repo}/issues/<n>/comments -F body=@<file>`); a
 title and body edit of this PR
 (`gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -f "title=$(cat <title file>)" -F body=@<file>`,
-with files you write). Nothing else: no force-push, merge, approve, retarget, close, branch
-delete, or edit of an existing comment.
+with files you write). Nothing else: no force-push, merge of the PR or of another branch, approve,
+retarget, close, branch delete, or edit of an existing comment.
 Leave the protected paths unchanged: <protected paths>. Lines a lower PR added that this PR's own
 change makes false are yours to correct here. A Critical or Important finding that needs a
 protected path, or any other change to another PR's lines, ends as unclear; a Minor one stays.
