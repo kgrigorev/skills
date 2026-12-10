@@ -114,7 +114,7 @@ commits twice.
 
 Before landing the bottom MR, run `git fetch origin` and check that every branch in the stack
 holds the tip of the one below it (`git merge-base --is-ancestor origin/<lower> origin/<upper>`);
-merge any missing commits upward and push first.
+merge up any missing commits and push first.
 
 1. Run `git fetch origin` and poll the bottom MR's `detailed_merge_status` past transitional
    states until it is `mergeable` or `ci_still_running` (starting a pipeline as in "Merge an MR"
@@ -134,11 +134,11 @@ merge any missing commits upward and push first.
      landed commit (`glab mr view <merged> -F json --jq '(.merge_commit_sha | select(. != null and . != "")) // .squash_commit_sha'`):
      if its `^{tree}` equals `<recorded tip>^{tree}` (`<target>` moved after the squash), run
      `git merge -s ours --no-edit <landed sha>` then `git merge --no-edit origin/<target>`, and
-     merge upward; else (`<target>` moved before the squash) run
-     `git merge --no-edit origin/<target>`, resolve, and merge upward.
+     merge up; else (`<target>` moved before the squash) run
+     `git merge --no-edit origin/<target>`, resolve, and merge up.
    - **When `! git merge-base --is-ancestor origin/<target> origin/<next branch>`** (under
      `rebase_merge`, or after `<target>` moved under `merge`): run
-     `git merge --no-edit origin/<target>` (and merge upward if `<target>` gained outside
+     `git merge --no-edit origin/<target>` (and merge up if `<target>` gained outside
      commits).
    - **Otherwise:** nothing to push; its diff shrinks to its own commits on its own.
 5. When step 4 pushed nothing, an automatic retarget left the MR with no pipeline; if CI is

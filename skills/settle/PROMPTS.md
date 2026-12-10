@@ -14,7 +14,7 @@ sentence; the rest stands alone.
 
 ## Worktrees
 
-Add every worktree the run needs with `git worktree add --detach <path> <sha>` in a clone of the
+Add every worktree the run needs with `git worktree add -q --detach <path> <sha>` in a clone of the
 repo: one for each subagent, and one of your own for merge-up. When the repo doc (step 1) asks for
 an install task in a fresh worktree, run it once in each worktree before the work there starts.
 Remove only worktrees you added so, since removal also deletes ignored files. Remove a subagent's
@@ -111,6 +111,9 @@ on still exists and still says what this PR needs.
 
 ## Fixer
 
+`<check command>` is the repo's check command, the one that step 3 runs, as `AGENTS.md` on the
+default branch names it. Without one, it is `none`.
+
 ```
 /receiving-code-review evaluate the feedback at <comment URL> and address it.
 You are the fixer for PR #<n> (<PR URL>) only. Work from head <sha>.
@@ -118,8 +121,8 @@ Your writes are: commits on this branch; one fast-forward push, `git push origin
 one new comment on this PR (`gh api repos/{owner}/{repo}/issues/<n>/comments -F body=@<file>`); a
 title and body edit of this PR
 (`gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -f "title=$(cat <title file>)" -F body=@<file>`,
-with files you write). Nothing else: no force-push, merge, approve, retarget, close, branch
-delete, or edit of an existing comment.
+with files you write). Nothing else: no force-push, merge of the PR or of another branch, approve,
+retarget, close, branch delete, or edit of an existing comment.
 Leave the protected paths unchanged: <protected paths>. Lines a lower PR added that this PR's own
 change makes false are yours to correct here. A Critical or Important finding that needs a
 protected path, or any other change to another PR's lines, ends as unclear; a Minor one stays.
@@ -129,10 +132,11 @@ the conflicting issue or spec words in your question, since only the owner can c
 Each Critical and Important finding ends as fixed, rebutted (with evidence a reviewer can replay)
 or unclear. Minor findings may stay, and `unclear` counts none of them. A finding a reviewer
 rejected after your rebuttal gets a fix or new evidence.
-Review nothing before the push. Right before it, run
-`gh api repos/{owner}/{repo}/pulls/<n> -q .state`: push only when it prints `open`; otherwise push
-nothing, report `pushed=none`, end each Critical and Important finding you did not rebut as unclear
-and give below the header the state it printed.
+Review nothing before the push. Right before it, run the check `<check command>` (`none` means
+there is none), then `gh api repos/{owner}/{repo}/pulls/<n> -q .state`: push only when the check
+passes and the state prints `open`; otherwise push nothing, report `pushed=none`, end each Critical
+and Important finding you did not rebut as unclear and give the failed check or the state it
+printed on a `Question: ` line.
 After the push, edit the PR title and body with that `gh api -X PATCH` call if they no longer
 match the diff (`pull-request` "Update a PR").
 First line of the comment, on one line, with the run id as given:
@@ -144,12 +148,12 @@ starts with `Question: `.
 ## Merger
 
 ```
-You are the fixer for PR #<n> (<PR URL>) only. Work from head <sha>. Merge origin/<lower branch>
-into this branch. Resolve each conflict so both sides keep their intent, and run the tests the
-conflict touches. Keep every statement, check and test of either side that is still true of the
-merged code. When you cannot keep one, push nothing and put your question in the comment, on one
-line that starts with `Question: `, with `unclear` above 0. Where an `Owner decision:` line settles
-it, follow that line.
+You are the fixer for PR #<n> (<PR URL>) only. Work from head <sha>. Merge the lower branch into
+this branch with `git merge --no-stat origin/<lower branch>`. Resolve each conflict so both sides
+keep their intent, and run the tests the conflict touches. Keep every statement, check and test of
+either side that is still true of the merged code. When you cannot keep one, push nothing and put
+your question in the comment, on one line that starts with `Question: `, with `unclear` above 0.
+Where an `Owner decision:` line settles it, follow that line.
 Leave the protected paths unchanged: <protected paths>. If a conflict needs one, push nothing and
 report `pushed=none`.
 Your writes are: the merge commit; one fast-forward push, `git push origin HEAD:<branch>`; one new
@@ -171,7 +175,7 @@ You are the reviewer of the stack, for problems between PRs only. Pinned heads a
 `git diff $(git merge-base origin/<default> <top sha>)..<top sha>`; leave vendored files out with
 `':!<path>'`.
 Look for a layer that assumes a stub a higher layer replaced, a test that still expects it, names
-or types that differ across layers, half-migrated state at a seam, and a requirement no layer
+or types that differ across layers, half-migrated state at a cut, and a requirement no layer
 delivers.
 Your only writes are new comments
 (`gh api repos/{owner}/{repo}/issues/<n>/comments -F body=@<file>`): exactly one on every
