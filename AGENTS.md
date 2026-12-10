@@ -13,7 +13,7 @@
   `tests/pull-request/land-squash-stack` tests it, and `scripts/check` runs that test.
 - Branch cleanup: `skills/pull-request/scripts/prune-merged` removes merged local branches and
   worktrees. `tests/pull-request/prune-merged` tests it, and `scripts/check` runs that test.
-- Settle: `skills/settle/scripts` holds the header, pin, protected-path and catch-up checks of
+- Settle: `skills/settle/scripts` holds the header, pin, protected-path, catch-up and tip checks of
   the `settle` skill. `tests/settle/scripts` tests them, and `scripts/check` runs that test.
 - STE checker: `tests/ste100-replies/check_ste` tests the report of
   `skills/ste100-replies/scripts/check_ste.py`, and `scripts/check` runs that test.

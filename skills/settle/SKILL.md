@@ -215,9 +215,7 @@ never-started one stops the run. Then run `git fetch origin` and check that:
 - each PR head's tree (`git rev-parse <sha>^{tree}`) equals the tree of the head its last review
   named; a lone PR's head is instead the head step 3's check ran on, and that sha itself or a
   catch-up of it (`scripts/catch-up` exits 0). Another head, or exit 1, sends you back to step 3;
-  exit 2 stops the run for the owner;
-- a lone PR's branch still holds the default branch's tip (the test in step 3); a failure sends you
-  back to step 3.
+  exit 2 stops the run for the owner.
 
 A refusal stops the run with its message; `--admin` options and clearing a required check need the
 owner's word. Before the first merge, note the sha of `origin/<default>` for the last check below.
@@ -225,7 +223,11 @@ Merge as `pull-request` says, and repeat the tree check before each layer you me
 yourself. A stack of one PR merges by `GITHUB.md` "Merge a PR", with the head the tree check
 passed as `<head>`. With a merge queue (`GITHUB.md` "Merge queue") add `--match-head-commit` with
 that head to `gh pr merge`; the `merge-async` fallback is sent no head sha, so repeat the head
-check right before it. If a landing stops midway, report which PRs merged and which stay open.
+check right before it. The default branch can move during these checks. Thus, for a lone PR, put
+this skill's [`scripts/holds-tip`](scripts/holds-tip) `<default> <head>`, run by its full path,
+and `&&` immediately before the merge command, in one command. The script reads the tip from
+`origin` at that time, and the merge starts only if the branch holds that tip. Exit 1 sends you
+back to step 3, and exit 2 stops the run for the owner. If a landing stops midway, report which PRs merged and which stay open.
 
 Done when every PR is merged (`GITHUB.md` "Merge a PR") and the default branch passes the tree
 check of `GITHUB.md` "Merge a stack", with the top head the tree check passed; another tree means
