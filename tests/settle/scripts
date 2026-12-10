@@ -367,6 +367,10 @@ m1=$(on_main main.txt main2)
 c1=$(catch "$reviewed" "$m1")
 expect 'the reviewed head itself is a catch-up' 0 '' "$bin/catch-up" "$reviewed" "$reviewed" main
 expect 'a clean merge of untouched files is a catch-up' 0 '' "$bin/catch-up" "$reviewed" "$c1" main
+expect 'a git trace on stderr keeps a catch-up' 0 '' env GIT_TRACE=1 "$bin/catch-up" "$reviewed" "$c1" main
+closed_stderr() { "$@" 2>&-; }
+expect 'a closed stderr keeps a catch-up' 0 '' \
+  closed_stderr env GIT_TRACE=1 "$bin/catch-up" "$reviewed" "$c1" main
 m2=$(on_main other.txt other)
 c2=$(catch "$c1" "$m2")
 expect 'two clean merges in a row are a catch-up' 0 '' "$bin/catch-up" "$reviewed" "$c2" main

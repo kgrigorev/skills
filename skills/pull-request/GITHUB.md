@@ -315,8 +315,8 @@ The `To continue` command keeps the flag.
 
 **On a branch with a merge queue**, `land-squash-stack` refuses to run. With `SQUASH`, before
 adding the first PR, run `git fetch origin` and check that every branch in the stack holds the
-tip of the one below it (`git merge-base --is-ancestor origin/<lower> origin/<upper>`); merge any
-missing commits upward first. For each layer, record `<head>` (`git rev-parse origin/<branch>`),
+tip of the one below it (`git merge-base --is-ancestor origin/<lower> origin/<upper>`); merge up any
+missing commits first. For each layer, record `<head>` (`git rev-parse origin/<branch>`),
 add the PR as in "Merge queue", and wait until it says `MERGED` before you move the next PR as in
 step 2 above. With a `mergeMethod` of `MERGE`, wait for `<next>`'s checks and repeat. With
 `SQUASH`, run `git fetch origin` and check out `<next branch>` at `origin/<next branch>` before
@@ -324,8 +324,8 @@ you add `<next>`: if `git rev-parse origin/<default branch>^{tree} <head>^{tree}
 twice, run `git merge -s ours --no-edit origin/<default branch>` and push; else if `<squash
 commit>^{tree}` (`gh api 'repos/{owner}/{repo}/pulls/<merged>' -q .merge_commit_sha`) equals
 `<head>^{tree}`, run `git merge -s ours --no-edit <squash commit>` then
-`git merge --no-edit origin/<default branch>`, merge upward and push; else run
-`git merge --no-edit origin/<default branch>`, resolve, merge upward and push. Wait for `<next>`'s
+`git merge --no-edit origin/<default branch>`, merge up and push; else run
+`git merge --no-edit origin/<default branch>`, resolve, merge up and push. Wait for `<next>`'s
 checks, then repeat. With `REBASE`, the next PR conflicts with the rewritten commits: tell the
 owner, and rebase the rest of the chain only on their OK, since it needs a force-push.
 

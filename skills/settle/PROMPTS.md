@@ -171,7 +171,7 @@ You are the reviewer of the stack, for problems between PRs only. Pinned heads a
 `git diff $(git merge-base origin/<default> <top sha>)..<top sha>`; leave vendored files out with
 `':!<path>'`.
 Look for a layer that assumes a stub a higher layer replaced, a test that still expects it, names
-or types that differ across layers, half-migrated state at a seam, and a requirement no layer
+or types that differ across layers, half-migrated state at a cut, and a requirement no layer
 delivers.
 Your only writes are new comments
 (`gh api repos/{owner}/{repo}/issues/<n>/comments -F body=@<file>`): exactly one on every
