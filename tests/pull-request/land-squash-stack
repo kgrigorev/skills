@@ -154,6 +154,19 @@ scenario_squash_message_drops_the_cloud_footer() {
     fail 'a squash body on main keeps the cloud footer'
 }
 
+scenario_footer_that_stays_stops_the_squash() {
+  # strip-cloud-footer cannot remove a footer in the middle of a body, so #2 must not merge.
+  body=$(cat "$here/../attribution/pr-blocked/footer-mid-body.txt")
+  export body
+  state '.prs["2"].body = env.body'
+  land 1 2 3
+  expect_status 1
+  expect_states MERGED OPEN OPEN
+  ! grep -q '^pr merge 2 ' "$t/state/calls" || fail 'it called gh pr merge for #2'
+  expect_output 'strip-cloud-footer: a Claude Code footer stays in the PR body'
+  expect_output "To continue: sh $script --after 1 2 3"
+}
+
 scenario_lands_with_delete_on_merge() {
   state '.deleteBranchOnMerge = true'
   land 1 2 3

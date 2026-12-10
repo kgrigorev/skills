@@ -288,6 +288,7 @@ below it, and holds that PR's head; a fix that was never merged up fails this ch
 stops, for example because the default branch moved during the run, it says what to fix and
 prints the command that continues the run. It squashes with the PR's title and its body without
 the cloud footer, or leaves the message to GitHub when `squash_merge_commit_message` is `BLANK`.
+When a footer stays in the body, it stops before that squash.
 When a check fails, the stop line includes each failing check run's annotation. When every
 failing run has annotations and all of them say the job was not started, it stops and says the
 checks never started. The local check on the PR's head is the evidence.
