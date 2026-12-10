@@ -166,7 +166,8 @@ explanation lifts the budget for that reply; interactive triage lists still page
 for in full.
 
 The reader reads chat, not files: a path in a reply delivers nothing on its own. Write a file
-only when the repo keeps it (a spec, a workflow report), and still put its findings in the reply.
+only when the repo keeps it (a spec, a workflow report) or a new session reads it (a brief), and
+still put its findings in the reply.
 
 ## Shape
 
