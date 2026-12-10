@@ -15,7 +15,7 @@ Edit the body only when one of its values changes. Each time comes from `date -u
 State: <running | waiting for me | stopped: reason>. Now: <tickets and steps>.
 For you: <n> items
 Done: <m> merged, <p> parked, <f> failed.
-Quota: <percent>% (<start>% at the start, about <cost>% for each ticket). Room for about <N> more tickets.
+Quota: <percent>% (<start>% at the start). Goal: <N> tickets left, with a ticket cost of <sum>% in all.
 Last update: <UTC time>. Next wake by <UTC time>.
 
 ## Needs you

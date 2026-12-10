@@ -53,18 +53,23 @@ After a restart or a context loss, read the log and continue from it.
    Done when each item has a value or "none".
 3. **Kickoff.** Fill [KICKOFF.md](KICKOFF.md) with the ticket set, the repo profile's gate files
    and a Goal that names the tickets that fit the quota:
-   - **Candidates:** the ready tickets of the set with no assignee, no open PR that closes them and
-     no open blocker.
-   - **Estimate:** for each candidate, "% at end" minus "% at claim" of the most similar clean
-     ticket of the same area in the earlier agent loop logs of this repo. A clean ticket has a
-     percent range that overlaps no other ticket's range in its log (two ranges that share only an
-     end point do not overlap). Without a clean ticket of the area, use the largest value of a
-     clean ticket of any area, or 1.5 without a log.
-   - **Room:** the `start` limit minus the percent now, minus an estimate for each ticket that
-     another session works on now: an assignee or an open PR outside this loop, with an update in
-     the last 24 hours.
-   - **Goal:** the candidates in the tracker doc's order, while the sum of their estimates stays
-     within the room, each with its estimate.
+   - **Candidates:** the ready tickets of the set with no assignee and no open PR that closes them,
+     whose open blockers are all candidates too.
+   - **Ticket cost:** for each candidate, "% at end" minus "% at claim" of the most similar clean
+     ticket of the same area in the earlier agent loop logs of this repo. A clean ticket merged,
+     its claim and its end are in the same weekly window (a "% at end" below the "% at claim"
+     shows a reset), and its percent range overlaps no other ticket's range in its log (two ranges
+     that share only an end point do not overlap). Without a clean ticket of the area, use the
+     largest value of a clean ticket of any area, or 1.5 when no log has a clean ticket.
+   - **Room:** the `start` limit minus the percent now, minus the ticket cost of each ticket that
+     another session works on now: a ticket assigned to the owner's account or an open PR by that
+     account, outside this loop, with an update in the last 24 hours.
+   - **Goal:** the candidates in the order that the tracker doc's fetch gives them when each
+     earlier Goal ticket merges: each time, the first candidate in the tracker doc's order whose
+     open blockers are all earlier Goal tickets. Add each candidate, with its ticket cost, while
+     the costs of the earlier Goal tickets plus 1.5 × its own cost stay within the room, as
+     "Quota" requires. Without a usage reading, the Goal is the first n tickets of this order, with
+     n from the kickoff's quota line.
 
    The deadline is the reset time of the weekly window, unless the owner gives a different time.
    Show the kickoff to the owner in chat with each open value as a short question (quota limits,
@@ -85,10 +90,11 @@ Run one cycle at each wake.
 3. **Owner answers.** Apply each answer from the log's "Needs you" queue, remove its line, and
    continue the ticket at its step.
 4. **Limits.** Apply "Quota" and "Stop" below.
-5. **Next ticket.** When no ticket is in progress, take the next ticket of the Goal in its order.
-   When the Goal names no tickets, fetch the next one in the kickoff's scope as the tracker doc
-   says. Skip tickets this loop parked or failed, and add the ticket's row. The writer claims it.
-   Work on one ticket at a time unless the kickoff allows more.
+5. **Next ticket.** When no ticket is in progress, take the next ticket of the Goal in its order
+   that has no open blocker. When the Goal is "as many tickets as the limits allow", fetch the
+   next one in the kickoff's scope as the tracker doc says, and get its ticket cost as "Start"
+   step 3 says. Skip tickets this loop parked or failed, and add the ticket's row. The writer
+   claims it. Work on one ticket at a time unless the kickoff allows more.
 6. **Report.** Update the log status, the session title if the harness has one, and send one
    notification for each merge, park, fail and stop.
 
@@ -141,15 +147,14 @@ once more.
 
 ## Quota
 
-The percent is the highest weekly usage the harness reports. The **ticket cost** is the larger of
-(percent now − start percent) / finished tickets and the last finished ticket's cost, and 1.5 until
-2 tickets are finished. With the kickoff's limits `start` and `park`:
+The percent is the highest weekly usage the harness reports. The **ticket cost** of a ticket comes
+from "Start" step 3. With the kickoff's limits `start` and `park`:
 
-- Start no ticket when the percent is at `start` or more, or the percent plus 1.5 × the ticket
+- Start no ticket when the percent is at `start` or more, or the percent plus 1.5 × the ticket's
   cost is more than `start`.
 - At `park` or more, park each ticket in progress at its step.
 - A ticket that the owner names as small may start beside this rule, as the owner says. When the
-  rule stops the loop, name the next ticket and its expected size in the stop message, so the
+  rule stops the loop, name the next ticket and its ticket cost in the stop message, so the
   owner can allow a small one.
 - When another usage window is at the kickoff's `start` limit or more, start no agent; wake again
   one hour later.
@@ -157,9 +162,11 @@ The percent is the highest weekly usage the harness reports. The **ticket cost**
 ## Stop
 
 Stop when the quota rule stops new tickets and none is in progress; when the kickoff's deadline
-passed; when no ticket is startable, none is in progress and the Needs you queue waited 24 hours; or
-after 3 failed tickets in a row. On stop: set the log status to stopped with the reason and one
-table (done, open, what each open item needs from the owner), notify, and schedule no next wake.
+passed; when the Goal names tickets, none of them can start, none is in progress and the Needs you
+queue is empty; when no ticket is startable, none is in progress and the Needs you queue waited 24
+hours; or after 3 failed tickets in a row. On stop: set the log status to stopped with the reason
+and one table (done, open, what each open item needs from the owner), notify, and schedule no next
+wake.
 
 ## Retro
 

@@ -9,7 +9,8 @@ Agent loop on <owner/repo>, ticket set <ticket set>. Agreed with the owner on <U
 
 ## Goal and limits
 
-- Goal: merge <as many tickets as the limits allow | the tickets ...>, before <UTC date and time>.
+- Goal: merge <as many tickets as the limits allow | these tickets in this order, each with its
+  ticket cost: ...>, before <UTC date and time of the weekly reset>.
 - Scope: the tickets of <ticket set>. Retro tickets do not count.
 - Quota: start limit <85>%, park limit <90>%. Without a usage reading: at most <n> tickets.
 - Parallel: <one ticket at a time | up to n tickets when they touch different areas>.
