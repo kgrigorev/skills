@@ -104,6 +104,13 @@ First line of the comment, on one line, with the run id as given:
 Then each finding: id, severity, file:line, evidence, fix.
 ```
 
+For a lone PR, append this to each review. A conflict with the default branch goes to step 3.
+
+```
+A conflict of this PR with <default> is not a finding: the coordinator merges <default> into
+this branch, or stops for the owner.
+```
+
 From the second review of a PR or of the stack, append. The URLs are its last review, its last
 stack review if it has one, and its last fix comment (for the stack: its last stack review and last
 fix comment on each PR); `<old sha>` is the head that review named.
