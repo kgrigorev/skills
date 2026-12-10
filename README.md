@@ -82,9 +82,9 @@ environment variables to your identity. Git gives these variables priority over 
 The cloud keeps a snapshot of the VM after the setup script. It runs the setup script again only
 when the setup script or the allowed hosts change, or after about seven days. Thus, the rule
 `user/claude-rules/cloud.md` tells each cloud session to pull the clone and run `user/install`
-before its first reply. Changed skills apply in that session, and changed instructions apply from
-the next session. A SessionStart hook in the user settings of the VM does not run in a hosted
-environment.
+before its first reply. Changed skills apply in that session, but not a skill that loaded before
+the update. Changed instructions apply from the next session. A SessionStart hook in the user
+settings of the VM does not run in a hosted environment.
 
 The cloud docs do not tell all of these points. Before you use a new environment, start one
 session and make sure that:
