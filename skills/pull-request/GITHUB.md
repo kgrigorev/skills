@@ -3,8 +3,15 @@
 Commands for [`SKILL.md`](SKILL.md) and [`STACKS.md`](STACKS.md) on GitHub, with the `gh` CLI.
 The commands use `gh api` REST calls, because some harnesses refuse GitHub GraphQL. `gh stack`,
 `gh pr`, `gh repo view`, `gh api graphql`, `scripts/land-squash-stack` and `scripts/prune-merged`
-use GraphQL. If the harness refuses
-GraphQL, tell the owner what you cannot see or do. Continue only when the owner tells you to.
+use GraphQL. If the harness refuses GraphQL, continue with the REST calls and do not wait for the
+owner. In your report, tell the owner which data you could not see and which steps you could not
+do. These two queries select the merge command:
+
+- The query in "Merge a stack" that reads the stack number.
+- The query in "Merge queue" that finds the queue of a branch.
+
+If the harness refuses one of these two queries, continue until the merge. Then stop and let the
+owner do the merge. Without the stack query, the run cannot know if GitHub linked the stack.
 
 ## Open and update
 
