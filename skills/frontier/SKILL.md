@@ -31,8 +31,9 @@ state -q .state` must print `OPEN`.
 1. **Find:** run `git fetch` and fetch the frontier ticket. State its number and title, and the
    version that you read. Done when your reply gives these three items.
 2. **Base:** make a worktree on a new branch from a fresh `origin/<default branch>`. Read the
-   project's `AGENTS.md` and run its install task one time. Done when the install task passes
-   in the new worktree.
+   project's `AGENTS.md` and run its setup command (such as a dependency install) one time, if
+   it has one. Done when the worktree is on the new branch and, if the project has a setup
+   command, that command passes.
 3. **Claim:** claim the ticket before any other work. If the claim changes a file, commit it,
    push, and open a draft PR with the `pull-request` skill. Done when the tracker shows the
    ticket as taken.
