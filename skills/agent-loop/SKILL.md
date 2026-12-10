@@ -113,7 +113,8 @@ reviewer. Write a decision about the diff and its sources as a decision line of 
 split, on the ticket. When no PR holds the work, write each decision on the ticket. Before you
 park for a question, read all the ticket's comments: the owner's answer is often there.
 
-**Park** a ticket only for a reserved item or for a refusal that is not a request to split a call.
+**Park** a ticket only for a reserved item or a refusal. Do not park for a refusal that tells you to
+split a call.
 The agent that needs a reserved change commits the rest, does not push, and returns the exact diff.
 The Needs you line holds the ticket, the PR, the head sha, one question in plain words, what
 "yes <ticket>" does, and the diff.
