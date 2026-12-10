@@ -77,8 +77,8 @@ its diff has at most 30 changed lines, added plus deleted. After `git fetch orig
 with `git diff --name-only origin/<base>...<head>`: every name must end in `.md`. Count the lines
 with the repo's own counter when its instructions name one, else with
 `git diff --shortstat origin/<base>...<head>`. Decide this one time, on the head of the first
-review. A fix that makes the PR larger does not change it. A trivial PR gets one address pass. When
-its first review reports critical=0 and important=0, report its Minor findings (`minor` in the
+review. A fix that makes the PR larger does not change it. A trivial PR gets two address passes.
+When its first review reports critical=0 and important=0, report its Minor findings (`minor` in the
 header, with the comment URL) and go on to step 3: no Fixer, no second review. A new head from a
 merge of the default branch in step 3 gets one Review, as step 3 says.
 
@@ -154,7 +154,7 @@ This loop replaces the pre-push review in `pull-request` "Update a PR" and the "
 each finding" rule in `STACKS.md` "Review a stack": the next review reads every pushed fix, and the
 findings go in the comment.
 
-Run at most three address passes, each followed by a review. A trivial PR gets one address pass.
+Run at most three address passes, each followed by a review. A trivial PR gets two address passes.
 Done when the stack is settled. A PR still above 0 after the review that follows the last pass
 stops the run: merge nothing, and give the owner each PR's counts and comment URL.
 
