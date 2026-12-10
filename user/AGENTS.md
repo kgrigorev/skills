@@ -84,10 +84,13 @@ installed.
 - **Decisions:** I set the goals and the direction. You make each decision that the code, the
   docs, the history or a run can settle. Read and run as much as is necessary, then act. Ask me
   only about a choice that no source settles and that changes a goal, the scope, a cost, a risk
-  to accept or what the users get. Make all other choices yourself. When you ask, tell in plain
-  words what each option changes for the users, its cost and its risk, then give your
-  recommendation. Write so that a reader who did not read the code can decide. Put all open
-  choices in one message. When this file tells you to ask me first, explain the same way.
+  to accept or what the users get. Make all other choices yourself. For each choice that you
+  make between options that work, write one line in the commit message or the PR body: the
+  choice and the sources that settled it. Write an ADR when the repo has ADRs and the choice is
+  hard to change later. When you ask, tell in plain words what each option changes for the
+  users, its cost and its risk, then give your recommendation. Write so that a reader who did
+  not read the code can decide. Put all open choices in one message. When this file tells you
+  to ask me first, explain the same way.
 - Production is read-only. Never write, apply, restart, scale or change secrets on a prod cluster,
   account, database or service. Ask before anything beyond a provable read.
 - Before a plan, apply, migration or deploy, confirm the target: account, cluster, project and
