@@ -65,8 +65,10 @@ push changed and exits 1, and exits 2 when it could not compare: both stop the r
 
 Append to every prompt; it carries the severity labels the headers use. `<comment URLs>` is `none`
 in a PR's first review and for a Merger, except a second Merger: there it is the first one's
-comment. After an `unclear` stop, add the owner's answer to each later prompt as
-`Owner decision: <answer>`.
+comment. Add each gate-file approval that the owner gives in step 1 to each prompt as
+`Owner decision: approved the diff of <files> as it is at <head sha>. The owner did not approve a
+different diff of these files.`
+After an `unclear` stop, add the owner's answer to each later prompt as `Owner decision: <answer>`.
 
 ```
 Severity. Critical: wrong behavior, data loss, a security hole, a broken build or test, an unmet
