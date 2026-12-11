@@ -33,7 +33,9 @@ state -q .state` must print `OPEN`.
 ## Steps
 
 1. **Find:** run `git fetch` and fetch the frontier ticket, or read the named ticket and check
-   the three conditions of the fetch. State its number and title, and the version that you read. Done when your reply gives these three items.
+   the three conditions of the fetch. State its number and title, and the version that you read.
+   Done when your reply gives these three items and, for a named ticket, the result of each
+   condition.
 2. **Base:** make a worktree on a new branch from a fresh `origin/<default branch>`. Read the
    project's `AGENTS.md` and run its setup command (such as a dependency install) one time, if
    it has one. Done when the worktree is on the new branch and the setup command, if the

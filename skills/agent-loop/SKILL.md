@@ -92,7 +92,7 @@ Run one cycle at each wake.
    the line from the queue, and continue the ticket at its step.
 4. **Limits.** Apply "Quota" and "Stop" below.
 5. **Next ticket.** When no ticket is in progress, fetch the next one in the kickoff's scope as
-   the tracker doc says, skipping tickets this loop parked, failed or skipped. `frontier` ships
+   the tracker doc says, skipping tickets this loop parked, failed or skipped. The loop ships
    only this ticket. When the Goal names tickets and the fetched ticket is not one of them, start
    nothing: if the Needs you queue does not have it yet, add a line that names the fetched ticket,
    its ticket cost and the next Goal ticket, where "yes <ticket>" adds the fetched ticket to the
