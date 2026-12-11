@@ -54,15 +54,18 @@ doc defines it). With no argument, use each ticket set of the repo.
 6. **Fit.** Get the ticket cost of each candidate and the room, as the "Ticket cost" and "Room"
    items of agent-loop [Start](../agent-loop/SKILL.md#start) step 3 say. The percent now is the
    highest percent of step 1, as the [quota rule](../agent-loop/SKILL.md#quota) says. For `start`,
-   find each open log of the repo ([LOG.md](../agent-loop/LOG.md)) with a state other than
-   stopped. Read the kickoff in the loop data comment of each log, and use the lowest `start`
-   limit.
-   Without such a log, use 100 %. A ticket fits when 1.5 × its cost is at most the room. That cost
-   is for the session model. For Sonnet, no measurement exists: write "not measured", and let the
-   owner decide. Done when each candidate has "fits", "does not fit" or "not measured".
+   find each open log of the repo ([LOG.md](../agent-loop/LOG.md)) with a state other than stopped.
+   Read the kickoff and each later owner change to it in the loop data comment of each log, and use
+   the lowest `start` limit. Without such a log, use 100 %. A ticket fits when 1.5 × its cost is at
+   most the room. That cost is for the session model. For Sonnet, no measurement exists: write "not
+   measured", and let the owner decide. Done when each candidate has "fits", "does not fit" or "not
+   measured".
 7. **Report.** Send this, in this order:
-   1. The ticket to start, or "No ticket fits" with the reset time. Do not select a ticket that
-      changes a file that an open PR or a running agent loop also changes.
+   1. The ticket to start. Do not select a ticket that changes a file that an open PR or a
+      running agent loop also changes. Without a ticket to start, write "No ticket to start" and
+      each cause that applies: tickets that do not fit (give the reset time), tickets that fit but
+      change the same files as open work (name the PRs and loops), or "not measured" tickets that
+      the owner must decide on (name them).
    2. One quota line: the percent used in each window, the limit, the room and the reset time.
    3. A table: ticket, work, files, model and effort, ticket cost and fit. Smallest first. The
       work names what the check command must have to run, and the open PRs and loops that change
