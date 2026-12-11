@@ -30,8 +30,7 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
    own worktree and checks out the given sha detached. Give each agent the protected paths
    (`settle`'s list plus <gate files>), the test-edit grant word for word, and each decision made
    for this ticket. A breach of <UX rules file> is Important. Do each merge-up of `settle` in
-   your own worktree, not in a worktree that you add with `git worktree add`. For each layer,
-   check out `origin/<layer>` detached, merge the branch below, and push `HEAD:<layer>`.
+   your own worktree, not in a worktree that you add with `git worktree add`.
 4. UX review, only when the diff changes what users see: a reader drives the built app
    (<how to run it>) and reviews it; its fixer fixes every finding, Minor included.
 5. Merge as `settle` says. Immediately before it, run the tree check as the git rule in "Rules"
