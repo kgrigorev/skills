@@ -47,7 +47,7 @@ every `gh` and `glab` command.
 
 3. **Title.** Follow the repo's convention: `AGENTS.md`, a CI title check, a title rule in the
    platform's settings, or else `git log --format=%s -20`. Default: `type(scope): what changed`,
-   at most 72 characters.
+   at most 72 characters with the ` (#<number>)` that a squash merge adds.
 4. **Body.** Write for a human who reads it once, in **plain** words: say what changes for the
    people who use the code ("Every test file runs, wherever it is"), rather than which settings
    or flags moved. Each paragraph is one or two sentences, and a template slot holds one line

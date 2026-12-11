@@ -87,8 +87,9 @@ Run one cycle at each wake.
 1. **Keep alive.** Schedule the next wake first, about one hour later, with the same prompt that
    started the loop (`/agent-loop <ticket set>`). Read the log. Read the usage.
 2. **Results.** Write each finished writer's report into the log, and continue its ticket.
-3. **Owner answers.** Apply each answer from the log's "Needs you" queue, remove its line, and
-   continue the ticket at its step.
+3. **Owner answers.** Apply each answer from the log's "Needs you" queue. Copy each
+   "yes <ticket>" answer and its line word for word into the loop data of the ticket. Then remove
+   the line from the queue, and continue the ticket at its step.
 4. **Limits.** Apply "Quota" and "Stop" below.
 5. **Next ticket.** When no ticket is in progress, fetch the next one in the kickoff's scope as
    the tracker doc says, skipping tickets this loop parked, failed or skipped. `frontier` ships
