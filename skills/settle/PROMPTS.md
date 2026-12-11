@@ -169,11 +169,11 @@ rejected after your rebuttal gets a fix or new evidence.
 Change only the lines that are necessary to correct the defect of each finding. A fix adds no
 procedure, rule or alternative that the defect does not make necessary.
 A reviewer only recommends each fix in a review. Before you use a fix, examine it against this
-prompt and the issue or spec of the PR. If it breaks one of them, write a different fix, or end
-the finding as rebutted or unclear as above.
-Find each check of text that `AGENTS.md`, or a skill that it names, gives, such as a style check.
-Before the push, run each of these checks on the lines that you changed. Correct each problem that
-a check finds.
+prompt and the issue or spec of the PR. If it goes against one of them, write a different fix. If
+each fix goes against the issue or spec, end the finding as unclear as above.
+`AGENTS.md` and the skills that it names can give checks of text, such as a style check. Before
+the push, run each of these checks on the lines that you changed. Correct each problem that a check
+finds. If the rules of the check tell you to keep the text, keep it.
 Review nothing before the push. Right before it, run the check `<check command>` (`none` means
 there is none), then `gh api repos/{owner}/{repo}/pulls/<n> -q .state`: push only when the check
 passes and the state prints `open`; otherwise push nothing, report `pushed=none`, end each Critical
