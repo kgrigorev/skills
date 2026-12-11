@@ -159,6 +159,11 @@ Run at most three address passes, each followed by a review. A trivial PR gets t
 Done when the stack is settled. A PR still above 0 after the review that follows the last pass
 stops the run: merge nothing, and give the owner each PR's counts and comment URL.
 
+Exception: when every critical and important finding of that review asks only for an edit of the
+PR title, the PR body or Markdown text, run one more address pass and its review. This text pass
+does not count in the three, and a text pass runs once per PR. If that review is still above 0,
+the run stops as before.
+
 ## 3. Whole stack
 
 For two PRs or more, start one Whole-stack reviewer. Read each PR's `Stack review` header as in
