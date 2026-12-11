@@ -22,7 +22,7 @@ check() { if eval "$2"; then ok "$1"; else fail "$1"; fi; }
 # A repo with two skills and the user files, and a worktree of it to run the script from.
 main=$root/main
 mkdir -p "$main/user/claude-rules" "$main/skills/commit" "$main/skills/scaffold/scaffold-go" "$main/skills/commit/references"
-cp "$src/user/install" "$src/user/AGENTS.md" "$src/user/global-skills" "$main/user/"
+cp "$src/user/install" "$src/user/session-start" "$src/user/AGENTS.md" "$src/user/global-skills" "$main/user/"
 echo rule one >"$main/user/claude-rules/one.md"
 echo rule two >"$main/user/claude-rules/two.md"
 echo rule three >"$main/user/claude-rules/three.md"
@@ -58,18 +58,27 @@ session_hooks() {
     }
   ' "$1"
 }
-want_hook() { printf '%s\n' "startup 30 git -C '$main' pull -q --ff-only && '$main/user/install' >/dev/null"; }
-# run_hook <home>: run the command of the hook of this script, as Claude Code would, into $root/out.
+want_hook() { printf '%s\n' "startup 30 '$main/user/session-start'"; }
+# run_hook <home> [suffix]: run the command of the hook of this script, as Claude Code would.
+# Stdout goes into $root/out<suffix>, stderr into $root/err<suffix>.
 run_hook() {
-  hook=$(session_hooks "$1/.claude/settings.json" | sed -n 's/^startup 30 \(.*user\/install.*\)$/\1/p')
-  [ -n "$hook" ] && HOME=$1 sh -c "$hook" >"$root/out" 2>&1
+  hook=$(session_hooks "$1/.claude/settings.json" | sed -n 's/^startup 30 \(.*user\/session-start.*\)$/\1/p')
+  [ -n "$hook" ] && HOME=$1 sh -c "$hook" >"$root/out${2:-}" 2>"$root/err${2:-}"
+}
+# push_skill <name>: another clone pushes a commit that adds the skill <name>.
+push_skill() {
+  mkdir "$root/other/skills/$1"
+  echo skill >"$root/other/skills/$1/SKILL.md"
+  git -C "$root/other" add -A
+  git -C "$root/other" commit -q -m "add $1"
+  git -C "$root/other" push -q origin main
 }
 
 # A new machine with Codex and Junie folders, and settings that hold another key, a SessionStart
-# hook of the user and the hook of a repo at another path.
+# hook of the user and two hooks of a repo at another path.
 home=$root/home1
 mkdir -p "$home/.codex" "$home/.junie" "$home/.claude"
-printf '{ "theme": "dark", "name": "caf\303\251", "han": "\\u4e2d", "hooks": { "SessionStart": [ { "matcher": "startup", "hooks": [ { "type": "command", "command": "echo mine" }, { "type": "command", "command": "git -C \047/old/skills\047 pull -q --ff-only && \047/old/skills/user/install\047 >/dev/null" } ] } ] } }\n' >"$home/.claude/settings.json"
+printf '{ "theme": "dark", "name": "caf\303\251", "han": "\\u4e2d", "hooks": { "SessionStart": [ { "matcher": "startup", "hooks": [ { "type": "command", "command": "echo mine" }, { "type": "command", "command": "git -C \047/old/skills\047 pull -q --ff-only && \047/old/skills/user/install\047 >/dev/null" }, { "type": "command", "command": "\047/old/skills/user/session-start\047" } ] } ] } }\n' >"$home/.claude/settings.json"
 check 'first run exits 0' 'run "$home"'
 for dest in .claude/skills .agents/skills .junie/skills; do
   check "$dest/commit links to the main checkout" '[ "$(readlink "$home/$dest/commit")" = "$main/skills/commit" ]'
@@ -86,7 +95,7 @@ check 'CLAUDE.md imports the shared file' '[ "$(cat "$home/.claude/CLAUDE.md")" 
 check 'settings keep their other keys' 'grep -q "\"theme\" : \"dark\"" "$home/.claude/settings.json"'
 check 'settings keep non-ASCII text' 'perl -MJSON::PP -e "local \$/; my \$s = decode_json(<>); exit !(\$s->{name} eq qq(caf\x{e9}) && \$s->{han} eq qq(\x{4e2d}))" "$home/.claude/settings.json"'
 check 'settings turn off attribution' 'perl -MJSON::PP -e "local \$/; my \$a = decode_json(<>)->{attribution}; exit !(\$a->{commit} eq q() && \$a->{pr} eq q() && JSON::PP::is_bool(\$a->{sessionUrl}) && !\$a->{sessionUrl})" "$home/.claude/settings.json"'
-check 'settings pull the main checkout at session start' '[ "$(session_hooks "$home/.claude/settings.json" | grep -c user/install)" -eq 1 ] && session_hooks "$home/.claude/settings.json" | grep -qxF "$(want_hook)"'
+check 'settings pull the main checkout at session start' '[ "$(session_hooks "$home/.claude/settings.json" | grep -c /user/)" -eq 1 ] && session_hooks "$home/.claude/settings.json" | grep -qxF "$(want_hook)"'
 check 'the hook of the other path is gone' '! grep -q /old/skills "$home/.claude/settings.json"'
 check 'the hook of the user stays' 'session_hooks "$home/.claude/settings.json" | grep -qx "startup  echo mine"'
 check 'the pins come from the main checkout' 'grep -q "/tree/$pin/" "$NPX_LOG" && ! grep -q /tree/0000 "$NPX_LOG"'
@@ -108,14 +117,28 @@ git -C "$main" remote add origin "$root/origin.git"
 git -C "$main" fetch -q origin
 git -C "$main" branch -q -u origin/main main
 git clone -q "$root/origin.git" "$root/other"
-mkdir "$root/other/skills/pulled"
-echo skill >"$root/other/skills/pulled/SKILL.md"
-git -C "$root/other" add -A
-git -C "$root/other" commit -q -m 'add a skill'
-git -C "$root/other" push -q origin main
-check 'the hook exits 0 and prints nothing' 'run_hook "$home" && [ ! -s "$root/out" ]'
+push_skill pulled
+check 'the hook exits 0' 'run_hook "$home"'
+check 'the hook prints only the request to load the skills again' 'perl -MJSON::PP -e "local \$/; my \$o = decode_json(<>); exit !(join(q( ), keys %\$o) eq q(hookSpecificOutput) && \$o->{hookSpecificOutput}{hookEventName} eq q(SessionStart) && \$o->{hookSpecificOutput}{reloadSkills})" "$root/out" && [ ! -s "$root/err" ]'
 check 'the hook pulls the main checkout' 'git -C "$main" cat-file -e HEAD:skills/pulled/SKILL.md'
 check 'the hook links the pulled skill' '[ "$(readlink "$home/.claude/skills/pulled")" = "$main/skills/pulled" ]'
+
+# Two sessions that start at the same time: both hooks exit 0 and the pulled skill is linked.
+push_skill second
+run_hook "$home" 1 & first=$!
+run_hook "$home" 2 & other=$!
+check 'two hooks at the same time both exit 0' "wait $first && wait $other"
+check 'two hooks at the same time print no error' '[ ! -s "$root/err1" ] && [ ! -s "$root/err2" ]'
+check 'two hooks at the same time link the pulled skill' '[ "$(readlink "$home/.claude/skills/second")" = "$main/skills/second" ]'
+
+# A pull that cannot fast-forward: the hook fails with an error and links nothing.
+echo local >"$main/local.txt"
+git -C "$main" add local.txt
+git -C "$main" commit -q -m 'a local commit'
+push_skill remote
+check 'a hook that cannot fast-forward exits non-zero' '! run_hook "$home"'
+check 'it names the error and asks for no reload' '[ -s "$root/err" ] && [ ! -s "$root/out" ]'
+check 'it links no skill of the remote' '[ ! -e "$home/.claude/skills/remote" ] && [ ! -L "$home/.claude/skills/remote" ]'
 
 # A machine with its own files: they stay, the rest is linked, and the run exits 1.
 home=$root/home2

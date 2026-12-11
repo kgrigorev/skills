@@ -1,0 +1,19 @@
+#!/bin/sh
+# The Claude Code SessionStart hook that user/install adds. It pulls the main checkout with
+# --ff-only, runs user/install, and tells Claude Code to load the skills again, so that a skill
+# that the pull adds is available in this session. Sessions that start at the same time take turns
+# on a lock file in the git common dir: two pulls of one checkout at the same time both fail.
+# Usage: user/session-start
+set -eu
+here=$(cd "$(dirname "$0")" && pwd -P)
+common=$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)
+repo=$(dirname "$common")
+perl -MFcntl=:flock -e '
+  my ($lock, $repo) = @ARGV;
+  open my $fh, ">>", $lock or die "$lock: $!\n";
+  flock $fh, LOCK_EX or die "$lock: $!\n";
+  system("git", "-C", $repo, "pull", "-q", "--ff-only") == 0 or exit 1;
+  open STDOUT, ">", "/dev/null" or die "/dev/null: $!\n";
+  system("$repo/user/install") == 0 or exit 1;
+' "$common/session-start.lock" "$repo"
+echo '{"hookSpecificOutput": {"hookEventName": "SessionStart", "reloadSkills": true}}'
