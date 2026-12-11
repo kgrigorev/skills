@@ -1,6 +1,6 @@
 ---
 name: ticket-fit
-description: List the tickets that are ready now, smallest first, with a model, an effort and a measured cost range for each.
+description: List the tickets that are ready now, smallest first, with a model, an effort and a measured cost for each.
 argument-hint: "[ticket set]"
 disable-model-invocation: true
 ---
@@ -8,7 +8,7 @@ disable-model-invocation: true
 # Ticket fit
 
 When the owner has little quota or time left, list every ticket that an agent can ship now,
-smallest first. Give each one a model, an effort and the cost range that earlier runs measured,
+smallest first. Give each one a model, an effort and the cost that earlier runs measured,
 and the command that starts it. The owner decides what to spend. This skill only reads:
 `frontier` claims and builds the ticket that the owner selects.
 
@@ -25,10 +25,11 @@ doc defines it). With no argument, use each ticket set of each repo in this sess
    - the tracker doc, and whether it says how to fetch, claim and close a ticket, as `frontier`
      needs
    - the triage doc, which gives the ready role and the rules that a ready ticket must obey
-   - the gate files, as `AGENTS.md` names them
+   - the gate files, as `AGENTS.md` or the files it points to name them
    - the check command, and what it must have to run (for example Docker or a browser)
 
-   Done when each item has a value or "none".
+   A ticket that changes another repo also takes that repo's gate files, check command and open
+   PRs. Done when each item has a value or "none".
 3. **Candidates.** For each ticket set, list each **ready ticket**: it has the ready role of the
    triage doc, no open blocker and no claim, as the tracker doc defines these. Read blockers from
    each place that the tracker doc names, the code host's issue dependencies included. When the
@@ -49,6 +50,7 @@ doc defines it). With no argument, use each ticket set of each repo in this sess
    files, its size and the overlapping work.
 5. **Model.** Give each candidate a model and an effort from this table. The first row that
    agrees with the ticket applies. The session model is the model that you use for design.
+   Shared code is code that another project or package of the repo imports.
 
    | The ticket | Model | Effort |
    |---|---|---|
@@ -68,10 +70,10 @@ doc defines it). With no argument, use each ticket set of each repo in this sess
    - **Size:** the changed lines of the ticket's merged PRs, added up:
      `gh api repos/<owner>/<repo>/pulls/<n> --jq '.additions + .deletions'`.
 
-   The cost range of a size is the lowest and the highest share of the merged tickets of that
-   size. The logs do not record the model, so the range is for the session model; Sonnet costs
-   less, by an amount that no log measures. Done when each size has a range and its ticket count,
-   or "no measurement".
+   The cost of a size is the median share of the merged tickets of that size, and its range is
+   the lowest and the highest share. The logs do not record the model, so the range is for the session model; Sonnet costs
+   less, by an amount that no log measures. Done when each size has a median, a range and its
+   ticket count, or "no measurement".
 7. **Room.** A running loop is an open log of a repo in this session whose state is not stopped.
    For each one, reserve the cost still ahead of its Goal: the Goal of its kickoff and each later
    owner change in its loop data, with the ticket cost recorded there. A Goal ticket that has not
@@ -83,14 +85,15 @@ doc defines it). With no argument, use each ticket set of each repo in this sess
    1. One room line: the percent used in each window, each reserve with its loop, the room and
       the reset time.
    2. A table, smallest first, of at most 12 rows, then one line "+N more" with their sizes:
-      ticket, size, files, model and effort, cost range with its ticket count, the running total
-      of the range tops and bottoms over the rows that change no file of open work, and what the
+      ticket, size, files, model and effort, median cost with its range and ticket count, the
+      running total of the medians over the rows that change no file of open work, and what the
       work needs (what the check command must have to run, and the open PRs and loops that change
       the same files).
    3. One line for each removed ticket and for each set with no ready ticket, with its reason.
-   4. The next command for each ticket in table order while the running total of range tops stays
+   4. The next command for each ticket in table order while the running total of medians stays
       within the room: the model and effort to select in the harness, then `/frontier <ticket>`.
-      Then the tickets whose running total of range bottoms stays within the room, as "may fit".
-      Without such a ticket, write "No ticket fits" and the reset time.
+      Mark each ticket whose range top is more than the room as "can cost more than the room".
+      When the first ticket's median is already more than the room, write "No ticket fits" and
+      the reset time.
 
    Done when the owner has the report, and the skill changed no file and no ticket.
