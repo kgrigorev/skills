@@ -208,7 +208,15 @@ branch holds the default branch's tip. Otherwise merge nothing and report.
 ## 4. Merge
 
 Merge only when the owner's message in this session names the merge; otherwise say the stack is
-ready and stop. Before the first merge, repeat step 1 and wait for pending required checks on the
+ready and stop.
+
+Before the first merge, run the text checks of `AGENTS.md` and the skills that it names on the
+title and body of each PR. A squash merge makes them the commit message. Correct each problem with
+a title or body edit (`GITHUB.md` "Open and update"), with the right of step 1 "Rights". If the
+rules of the check tell you to keep the text, keep it. An edit of the title or body does not change
+the head, thus it needs no new review.
+
+Before the first merge, repeat step 1 and wait for pending required checks on the
 head that the tree check below passes, as `GITHUB.md` "Checks and reviews" says: a failed or
 never-started one stops the run. Then run `git fetch origin` and check that:
 
