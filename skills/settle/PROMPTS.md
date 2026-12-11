@@ -65,7 +65,7 @@ push changed and exits 1, and exits 2 when it could not compare: both stop the r
 
 Append to every prompt; it carries the severity labels the headers use. `<comment URLs>` is `none`
 in a PR's first review and for a Merger, except a second Merger: there it is the first one's
-comment. After an `unclear` stop, add the owner's answer to each later prompt as
+comment. After a stop for the owner, add the owner's answer to each later prompt as
 `Owner decision: <answer>`.
 
 ```
