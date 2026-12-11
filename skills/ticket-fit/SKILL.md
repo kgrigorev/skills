@@ -25,14 +25,14 @@ doc defines it). With no argument, use each ticket set of the repo.
    - the triage doc, which gives the rules that a ready ticket must obey
    - the check command, and what it must have to run (for example Docker or a browser)
 
-   Without a tracker doc, stop and tell the owner that `frontier` needs one. Done when each item
-   has a value or "none", and the owner knows when the tracker doc is missing.
+   Without a tracker doc, stop and tell the owner that `frontier` needs one. Done when the tracker
+   doc has a value and each other item has a value or "none".
 3. **Candidates.** For each ticket set, get the frontier ticket as the tracker doc says. When the
    doc or `AGENTS.md` names a command that lists the ticket sets or their frontier tickets, use
-   that command. When the doc gives no order for a set, the ready, unblocked and unclaimed ticket
-   with the lowest number is its frontier ticket. `frontier` ships only the frontier ticket of a
-   set, thus the candidates are these tickets. Done when each ticket set has one frontier ticket,
-   or the reason it has none.
+   that command. When the doc gives no order for a set, the set has no frontier ticket, with the
+   reason "the tracker doc gives no order". `frontier` ships only the frontier ticket of a set,
+   thus the candidates are these tickets. Done when each ticket set has one frontier ticket, or
+   the reason it has none.
 4. **Read.** For each candidate, read the full ticket with its comments and the files that it
    names. Read its blockers from each place that the tracker doc names, the code host's issue
    dependencies included. Apply each rule of the triage doc to the ticket, and record the result
@@ -52,19 +52,22 @@ doc defines it). With no argument, use each ticket set of the repo.
 
    Done when each candidate has a model, an effort and the reason.
 6. **Fit.** Get the ticket cost of each candidate and the room, as the "Ticket cost" and "Room"
-   items of agent-loop [Start](../agent-loop/SKILL.md#start) step 3 say. For `start`, use the
-   limit in the kickoff of the agent loop that runs in the repo, else 100 %. A ticket fits when
-   1.5 × its cost is at most the room. That cost is for the session model. For Sonnet, no
-   measurement exists: write "not measured", and let the owner decide. Done when each candidate
-   has "fits", "does not fit" or "not measured".
+   items of agent-loop [Start](../agent-loop/SKILL.md#start) step 3 say. The percent now is the
+   highest percent of step 1, as the [quota rule](../agent-loop/SKILL.md#quota) says. For `start`,
+   find each open log of the repo ([LOG.md](../agent-loop/LOG.md)) with a state other than
+   stopped. Read the kickoff in the loop data comment of each log, and use the lowest `start`
+   limit.
+   Without such a log, use 100 %. A ticket fits when 1.5 × its cost is at most the room. That cost
+   is for the session model. For Sonnet, no measurement exists: write "not measured", and let the
+   owner decide. Done when each candidate has "fits", "does not fit" or "not measured".
 7. **Report.** Send this, in this order:
-   1. The ticket to start, or "No ticket fits" with the reset time.
+   1. The ticket to start, or "No ticket fits" with the reset time. Do not select a ticket that
+      changes a file that an open PR or a running agent loop also changes.
    2. One quota line: the percent used in each window, the limit, the room and the reset time.
    3. A table: ticket, work, files, model and effort, ticket cost and fit. Smallest first. The
       work names what the check command must have to run, and the open PRs and loops that change
       the same files.
-   4. One line for each removed ticket, with its reason, and one line that names each set where
-      you used the lowest number because the tracker doc gives no order.
+   4. One line for each removed ticket and for each set with no frontier ticket, with its reason.
    5. The next command: the model and effort to select in the harness, then `/frontier <ticket>`.
 
    Done when the owner has the report, and the skill changed no file and no ticket.
