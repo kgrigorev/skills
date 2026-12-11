@@ -15,13 +15,14 @@ Edit the body only when one of its values changes. Each time comes from `date -u
 State: <running | waiting for me | stopped: reason>. Now: <tickets and steps>.
 For you: <n> items
 Done: <m> merged, <p> parked, <f> failed.
-Quota: <percent>% (<start>% at the start, about <cost>% for each ticket). Room for about <N> more tickets.
+Quota: <percent>% (<start>% at the start). Goal: <N> tickets left, with a ticket cost of <sum>% in all.
 Last update: <UTC time>. Next wake by <UTC time>.
 
 ## Needs you
 
 <Numbered, oldest first: ticket and title, top PR URL, head sha, one question in plain words, what
-"yes <ticket>" does, and the diff. Or: None.>
+"yes <ticket>" does, and the diff. For a fetched ticket outside the Goal: ticket and title, its
+ticket cost, the next Goal ticket, and what "yes <ticket>" and "no <ticket>" do. Or: None.>
 
 ## Done for users
 
