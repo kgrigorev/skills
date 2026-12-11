@@ -137,6 +137,8 @@ pr_title block 1 "${t67}a"
 pr_title pass 129 "$t65"
 pr_title block 129 "${t65}a"
 pr_title block 1 'Fix a typo'
+pr_title block 1 'docs:'
+pr_title block 1 'ci(title):'
 pr_title block 1 'docs(Readme): fix a typo'
 pr_title block 0 'docs: fix a typo'
 pr_title block x 'docs: fix a typo'

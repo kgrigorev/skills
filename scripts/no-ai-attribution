@@ -240,13 +240,16 @@ sub report { print STDERR report_text(@_) }
 # --- git commit-msg ---------------------------------------------------------
 
 # A subject on main must be a conventional commit that GitHub shows in full.
-# commit-msg and pr-title both use this rule.
+# commit-msg and pr-title both use this rule. The suffix that a squash merge
+# adds counts in the limit only, so it cannot stand in for the summary.
 sub conventional_violations {
-    my ($subject) = @_;
+    my ($subject, $suffix) = @_;
+    $suffix //= '';
+    my $limit = 72 - length $suffix;
     my @found;
     push @found, "subject is not a conventional commit (type(scope): summary): $subject"
         unless $subject =~ /^(?:feat|fix|docs|refactor|test|build|ci|chore|perf|revert)(?:\([a-z0-9-]+\))?!?: [^ ]/;
-    push @found, sprintf('subject has %d characters, the limit is 72: %s', length $subject, $subject) if length $subject > 72;
+    push @found, sprintf('subject has %d characters, the limit is %d: %s', length $subject, $limit, $subject) if length $subject > $limit;
     return @found;
 }
 
@@ -267,7 +270,7 @@ sub pr_title {
     local $/;
     my $title = decode('UTF-8', scalar(<STDIN>) // '', FB_DEFAULT);
     $title =~ s/\r?\n\z//;
-    my @found = conventional_violations("$title (#$number)");
+    my @found = conventional_violations($title, " (#$number)");
     if (@found) { report("The squash merge subject is the PR title plus \" (#$number)\".", @found); exit 1 }
     exit 0;
 }
