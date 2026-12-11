@@ -12,7 +12,10 @@ For a worktree that the harness gives the subagent:
 
 ```
 Your checkout: the worktree that you start in. In it, first run `git fetch origin`, then
-`git checkout --detach <sha>`. Work there; run `gh` from it.
+`git checkout --detach <sha>`. Work there; run `gh` from it. Run each git command as the only
+command of one Bash call, from your worktree, with literal arguments. Do not put `cd`, `git -C`,
+`git -c`, `$(...)`, shell variables, loops or heredocs in that call. Write each message file with
+your file tool.
 ```
 
 The first sentence of the Reviewer, Fixer and Whole-stack prompts calls a skill
@@ -42,8 +45,9 @@ Remove a subagent's worktree after the subagent stops, and your merge-up worktre
 merge-up pass. A merge can delete the PR branch. Thus, before the first merge of step 4, remove each
 of these worktrees that remains.
 
-To remove a worktree that is still on the disk, run `git worktree remove <path>`, without
-`--force`, when `git -C <path> log --oneline HEAD --not --remotes` prints nothing. If
+To remove a worktree that is still on the disk, find its `HEAD` sha in the output of
+`git worktree list --porcelain`. Run `git worktree remove <path>`, without `--force`, when
+`git log --oneline <that sha> --not --remotes` prints nothing. If
 `git worktree remove` gives an error, for example because the harness locked the worktree, keep the
 worktree. Write that error in your report. Name in your report each subagent or merge-up worktree
 that you keep, harness worktrees too, and each process that still runs from one.
@@ -166,6 +170,14 @@ the conflicting issue or spec words in your question, since only the owner can c
 Each Critical and Important finding ends as fixed, rebutted (with evidence a reviewer can replay)
 or unclear. Minor findings may stay, and `unclear` counts none of them. A finding a reviewer
 rejected after your rebuttal gets a fix or new evidence.
+Change only the lines that are necessary to correct the defect of each finding. A fix adds no
+procedure, rule or alternative that the defect does not make necessary.
+A reviewer only recommends each fix in a review. Before you use a fix, examine it against this
+prompt and the issue or spec of the PR. If it goes against one of them, write a different fix. If
+each fix goes against the issue or spec, end the finding as unclear as above.
+`AGENTS.md` and the skills that it names can give checks of text, such as a style check. Before
+the push, run each of these checks on the lines that you changed. Correct each problem that a check
+finds. If the rules of the check tell you to keep the text, keep it.
 Review nothing before the push. Right before it, run the check `<check command>` (`none` means
 there is none), then `gh api repos/{owner}/{repo}/pulls/<n> -q .state`: push only when the check
 passes and the state prints `open`; otherwise push nothing, report `pushed=none`, end each Critical
@@ -206,8 +218,7 @@ First line of the comment, on one line, with the run id as given:
 /requesting-code-review thoroughly and critically review the stack <top PR URL> as a whole.
 You are the reviewer of the stack, for problems between PRs only. Pinned heads and run ids:
 <PR number: sha: run id, one per line>. Range:
-`git diff $(git merge-base origin/<default> <top sha>)..<top sha>`; leave vendored files out with
-`':!<path>'`.
+`git diff origin/<default>...<top sha>`; leave vendored files out with `':!<path>'`.
 Look for a layer that assumes a stub a higher layer replaced, a test that still expects it, names
 or types that differ across layers, half-migrated state at a cut, and a requirement no layer
 delivers.
