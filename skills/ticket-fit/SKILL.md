@@ -30,9 +30,9 @@ doc defines it). With no argument, use each ticket set of the repo.
 3. **Candidates.** For each ticket set, get the frontier ticket as the tracker doc says. When the
    doc or `AGENTS.md` names a command that lists the ticket sets or their frontier tickets, use
    that command. `frontier` ships only the frontier ticket of a set, thus the candidates are
-   these tickets. If the tracker doc gives no order in a ticket set, use the ready ticket with the
-   lowest number. The report tells that the set has no order. Done when each ticket set has its
-   frontier ticket, or the reason it has none.
+   these tickets. If the tracker doc gives no order in a ticket set, use the lowest number. That
+   ticket must be ready, have no open blocker and have no claim. The report tells that the set has
+   no order. Done when each ticket set has its frontier ticket, or the reason it has none.
 4. **Read.** For each candidate, read the full ticket with its comments and the files that it
    names. Read its blockers from each place that the tracker doc names, the code host's issue
    dependencies included. Examine the candidate against each rule of the triage doc. Remove a
@@ -52,9 +52,10 @@ doc defines it). With no argument, use each ticket set of the repo.
    | Any other ticket | Session model | Default |
 
    Done when each candidate has a model, an effort and the reason.
-6. **Fit.** If an agent loop of the repo runs, take the ticket cost and the `start` limit from
-   its open log. If no loop runs, the ticket cost is 1.5 and the limit is 100 %. A ticket fits when
-   the highest percent used plus 1.5 × the ticket cost is not more than the limit, as the
+6. **Fit.** If an agent loop of the repo runs, take the ticket cost from the Quota line of its
+   open log. Take the `start` limit from the kickoff in the loop data comment of that log. If no
+   loop runs, the ticket cost is 1.5 and the limit is 100 %. A ticket fits when the highest
+   percent used plus 1.5 × the ticket cost is not more than the limit, as the
    [agent-loop quota rule](../agent-loop/SKILL.md#quota) says. That cost is for the session model.
    For Sonnet, no measurement exists: write "not measured", and let the owner decide. Done when
    each candidate has "fits", "does not fit" or "not measured".
