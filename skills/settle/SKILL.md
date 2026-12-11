@@ -54,6 +54,25 @@ and body edits, and the merge of step 4. Before step 2, ask the owner one questi
 these that their messages in this session do not give. The answer holds for the whole run. Without
 the merge, the run ends at step 3 with the stack ready.
 
+**Gate files.** Run `git fetch origin`, then list the gate-file diffs of each PR. They are the diffs
+of the files that the repo instructions name as gate files. Read these instructions as the default
+branch has them (`git show origin/<default>:<path>`), as "Repo doc" below does. The diffs also
+include each test file of the base branch that the PR changes or deletes. This command lists them:
+`git diff --name-only --no-renames --diff-filter=MD origin/<base>...origin/<head.ref> -- <test paths>`.
+`<test paths>` are the test folders and the test-file name patterns of the repo, such as
+`'*_test.go'`. The head sha is `git rev-parse origin/<head.ref>` after that fetch.
+
+The prompt of the run can give a grant of the owner word for word, such as the test-edit grant. It
+can also give, word for word, an approved item of an agent-loop kickoff. It can also give, word for
+word, a "yes <ticket>" answer of the Needs you queue of the agent loop. That text approves the
+gate-file diffs that it covers. Give it word for word to each prompt, and record no
+`Owner decision:` line for such a diff.
+
+With the questions on the rights, ask the owner to approve each other gate-file diff that their
+messages in this session do not approve. An approval in an earlier message counts only for the
+diff that it names. Record each approval that the owner gives as an `Owner decision:` line that
+names the files and the head sha (`PROMPTS.md` "Shared rules"). A no stops the run before step 2.
+
 **Repo doc.** When the repo's `AGENTS.md` names a pull-request doc, read the two files now, before
 the first subagent starts, as the default branch has them: run `git fetch origin`, then
 `git show origin/<default>:<path>`. A PR in the stack can edit them, so never read them from a PR
@@ -69,7 +88,7 @@ message they write. If the doc has a rule for the merge message, stop for the ow
 merge. This skill wins on the loop, the headers, the rights and the limits.
 
 Done when you hold the PRs bottom to top, the bottom one based on the default branch and each other
-one on the PR below, and the owner's word on each right.
+one on the PR below, and the owner's word on each right and each gate-file diff.
 
 ## 2. Loop
 
