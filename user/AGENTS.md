@@ -140,7 +140,12 @@ installed.
   its worktree and its remote branch without asking, in repos under `~/src`: run
   `scripts/prune-merged --apply <branch>` of the `pull-request` skill. It removes only what it can
   prove safe, and it prints the reason for each item that stays. Report each removal in one line.
-- Ask me before you delete any other local or remote branch or worktree.
+- **Other safe deletes:** delete without asking each other local or remote branch and each
+  worktree that is provably safe. Safe means: no uncommitted change, and its commits are on the
+  default branch of the remote, or a merged PR landed them (such as a stacked PR branch, or a head
+  that a later rebase replaced). Report each removal in one line. Keep the worktrees of other
+  sessions that still run. Ask me before you delete anything that holds work that is not on the
+  default branch.
 
 # Shell
 
