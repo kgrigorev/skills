@@ -1,9 +1,9 @@
 ---
-name: ste100-replies
+name: ste100
 description: Write prose in ASD-STE100 Simplified Technical English (Issue 9), with a dictionary and a checker script. Use when the owner or a repo asks for STE text: chat replies, commit messages, PR text, code comments or documentation.
 ---
 
-# STE100 replies
+# STE100
 
 Write every sentence for the reader in Simplified Technical English (STE), ASD-STE100 Issue 9. STE gives
 a controlled vocabulary and 53 writing rules. The result is text that a non-native reader can read

@@ -20,7 +20,7 @@ harnesses.
 | `fact-check` | Checks the claims in docs, PR bodies, commit messages and handoffs against the code, commands and history they describe. |
 | `recommend` | Red-teams a recommendation, plan, brief or review verdict against five tests before it is sent, and names the strongest alternative. |
 | `archive-project` | Moves a finished repository to an archive repository, verifies it, then retires the original after confirmation. |
-| `ste100-replies` | Writes replies and repository text in ASD-STE100 Simplified Technical English, with a dictionary and checker script. |
+| `ste100` | Writes replies and repository text in ASD-STE100 Simplified Technical English, with a dictionary and checker script. |
 
 ### Scaffolding
 

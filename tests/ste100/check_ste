@@ -1,10 +1,10 @@
 #!/bin/sh
-# Tests the report of skills/ste100-replies/scripts/check_ste.py on small texts. The texts use
+# Tests the report of skills/ste100/scripts/check_ste.py on small texts. The texts use
 # made-up words, so the dictionary does not change the result. Needs python3.
-# Usage: tests/ste100-replies/check_ste
+# Usage: tests/ste100/check_ste
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-script=$here/../../skills/ste100-replies/scripts/check_ste.py
+script=$here/../../skills/ste100/scripts/check_ste.py
 [ -f "$script" ] || { echo "missing script: $script" >&2; exit 1; }
 command -v python3 >/dev/null || { echo 'missing required tool: python3' >&2; exit 1; }
 
