@@ -46,8 +46,8 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
 <The kickoff's grants, word for word.>
 
 ## Approved items
-<The kickoff's approved items of this ticket, and each "yes <ticket>" answer of the owner for this
-ticket with its Needs you line, word for word. Or: none.>
+<The kickoff's approved items of this ticket, word for word. Then, from the loop data of the
+ticket, each "yes <ticket>" answer of the owner with its Needs you line, word for word. Or: none.>
 
 ## Reserved
 <The kickoff's reserved items, word for word.> Park with the exact diff.
