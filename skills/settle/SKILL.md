@@ -8,9 +8,9 @@ description: Use when asked to settle, babysit, or review and merge an open GitH
 You coordinate; fresh subagents review and fix, each in its own worktree. Each posts one PR comment
 whose first line is a header with its run id. Read the headers and the question lines that
 `scripts/read-header` prints with them, never the findings, while the run goes on. At a stop on a
-review above 0, read the findings as the end of step 2 says. Keep one table: per PR its last
-review, last stack review and last fix, each with head, counts and URL. After a restart, begin
-again at step 1. Only you start a merge up, retarget and merge. Without a harness that starts
+review or stack review above 0, read the findings as the end of step 2 says. Keep one table: per PR
+its last review, last stack review and last fix, each with head, counts and URL. After a restart,
+begin again at step 1. Only you start a merge up, retarget and merge. Without a harness that starts
 subagents in worktrees, say so and stop. A stack here is one PR or more; the steps say where a
 stack of one PR differs.
 
