@@ -53,12 +53,12 @@ doc defines it). With no argument, use each ticket set of the repo.
    | Any other ticket | Session model | Default |
 
    Done when each candidate has a model, an effort and the reason.
-6. **Fit.** Take the ticket cost from the [agent-loop quota rule](../agent-loop/SKILL.md#quota).
-   When an agent loop runs in the repo, take the ticket cost from the Quota line of its log, and
-   the `start` limit from the kickoff in its loop data comment. Else the limit is 100 %. A ticket
-   fits when the highest percent used plus 1.5 × the ticket cost is at most the limit. That cost
-   is for the session model. For Sonnet, no measurement exists: write "not measured", and let the
-   owner decide. Done when each candidate has "fits", "does not fit" or "not measured".
+6. **Fit.** Give each candidate its ticket cost, as the "Ticket cost" item of agent-loop
+   [Start](../agent-loop/SKILL.md#start) step 3 says. Take the `start` limit from the kickoff of
+   the agent loop that runs in the repo, else the limit is 100 %. A ticket fits when the highest
+   percent used plus 1.5 × its cost is at most the limit, as the
+   [quota rule](../agent-loop/SKILL.md#quota) says. That cost is for the session model. For
+   Sonnet, no measurement exists: write "not measured", and let the owner decide. Done when each candidate has "fits", "does not fit" or "not measured".
 7. **Report.** Send this, in this order:
    1. The ticket to start, or "No ticket fits" with the reset time.
    2. One quota line: the percent left in each window, the reset time and the ticket cost used.
