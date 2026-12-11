@@ -88,7 +88,8 @@ fi
 
 # Claude Code settings: empty commit and PR text, no session link, and the SessionStart hook
 # user/session-start, so a local session gets the skills of the remote. The hook replaces an earlier
-# hook that pulls this repo, also one for another repo path, and keeps the other hooks. The rewrite keeps the file's mode and writes through a symlinked settings file.
+# hook that pulls this repo, also one for another repo path, and keeps the other hooks. The rewrite
+# keeps the file's mode and writes through a symlinked settings file.
 mkdir -p "$claude"
 perl -MJSON::PP -MCwd=abs_path -MFcntl -e '
   my ($file, $repo) = @ARGV;

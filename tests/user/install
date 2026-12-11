@@ -20,7 +20,7 @@ fail() { echo "FAIL $1" >&2; fails=$((fails + 1)); }
 check() { if eval "$2"; then ok "$1"; else fail "$1"; fi; }
 
 # A repo with two skills and the user files, and a worktree of it to run the script from.
-main=$root/main
+main="$root/main repo"
 mkdir -p "$main/user/claude-rules" "$main/skills/commit" "$main/skills/scaffold/scaffold-go" "$main/skills/commit/references"
 cp "$src/user/install" "$src/user/session-start" "$src/user/AGENTS.md" "$src/user/global-skills" "$main/user/"
 echo rule one >"$main/user/claude-rules/one.md"

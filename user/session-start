@@ -14,6 +14,6 @@ perl -MFcntl=:flock -e '
   flock $fh, LOCK_EX or die "$lock: $!\n";
   system("git", "-C", $repo, "pull", "-q", "--ff-only") == 0 or exit 1;
   open STDOUT, ">", "/dev/null" or die "/dev/null: $!\n";
-  system("$repo/user/install") == 0 or exit 1;
+  (system { "$repo/user/install" } "$repo/user/install") == 0 or exit 1;
 ' "$common/session-start.lock" "$repo"
 echo '{"hookSpecificOutput": {"hookEventName": "SessionStart", "reloadSkills": true}}'

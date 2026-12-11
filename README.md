@@ -60,8 +60,8 @@ tells Claude Code to load the skills again, so the session gets the skills of th
 pull or the script fails, also because of a file that the script left in place, the session shows
 the error and starts with the skills of the clone. Codex, Junie and a resumed session do not run the
 hook: after a manual pull, run the script again. `user/AGENTS.md` holds the owner's own working
-rules: put your own in it before you run the script. If you installed these skills with `npx skills add -g`, remove them first with
-`npx skills remove -g -s <name> -y`.
+rules: put your own in it before you run the script. If you installed these skills with
+`npx skills add -g`, remove them first with `npx skills remove -g -s <name> -y`.
 
 The scaffold skills share some files. Edit them in `skills/scaffold/_shared`, then run
 `scripts/sync-scaffold-shared` to copy them into each skill.
