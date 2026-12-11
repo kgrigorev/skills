@@ -146,9 +146,21 @@ steps for each fix comment with such a block:
    gh api repos/{owner}/{repo}/issues/comments/<id> --jq '.body | [scan("(?m)^Question: [^\n]*\n```diff\n(?:[^\n]*\n)*?```$")] | join("\n")' > <patch file>
    ```
 
-   Then compare the number of patches. `grep -c '^```diff$' <patch file>` prints it for the file,
-   and the call above with `--jq '.body | [scan("```diff")] | length'` prints it for the comment.
-   If the two numbers are not the same, stop the run for the owner.
+   Then compare the number of patches. `grep -c '^```diff$' <patch file>` prints it for the file.
+   This call prints it for the comment:
+
+   ```sh
+   gh api repos/{owner}/{repo}/issues/comments/<id> --jq '.body | [scan("(?m)^```diff$")] | length'
+   ```
+
+   If the two numbers are not the same, stop the run for the owner. Some characters can hide text
+   from the owner, and the owner cannot read a binary patch. Thus, if this call prints `true`, stop
+   the run for the owner. It prints `true` for a binary patch in the file. It also prints `true` for
+   a character that `scripts/read-header` changes to a space, other than a line break or a tab:
+
+   ```sh
+   gh api repos/{owner}/{repo}/issues/comments/<id> --jq '.body | [scan("(?m)^Question: [^\n]*\n```diff\n(?:[^\n]*\n)*?```$")] | join("\n") | gsub("[\n\t]"; "") | test("[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}]|GIT binary patch")'
+   ```
 2. Show the file to the owner unchanged and ask in this session. Apply the file only after a yes to
    each patch in it. A no to one patch applies nothing and keeps the run stopped.
 3. After a yes, pin the PR and add a worktree at that head (`PROMPTS.md` "Worktrees"). There, run
@@ -157,8 +169,8 @@ steps for each fix comment with such a block:
    check command. Read the PR's `state`. If `git apply` or a check is not satisfactory, or the
    `state` is not `open`, push nothing, keep the worktree and stop the run for the owner. A patch
    that changes a protected path thus stops the run also after a yes.
-5. Push with `git push origin HEAD:<branch>`, pin again, and remove the worktree and the temp
-   folder.
+5. Push with `git push origin HEAD:<branch>`. If the push is not satisfactory, keep the worktree
+   and stop the run for the owner. Then pin again, and remove the worktree and the temp folder.
 6. Post a fix comment. Its header is the header of `PROMPTS.md` "Fixer", with the head of step 3
    and a new run id. In it, `fixed=` is the number of patches, with `rebutted=0` and `unclear=0`.
    Below the header, give the URL of the fix comment of the Fixer. `scripts/read-header` must
