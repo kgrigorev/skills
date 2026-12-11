@@ -24,7 +24,7 @@ Agent loop on <owner/repo>, ticket set <ticket set>. Agreed with the owner on <U
   the behavior that the ticket asks for. They must not delete or skip a test, and must not relax an
   assertion unless the ticket asks for it. This grant wins over a ticket line that says to ask me
   before such an edit.
-- Decisions: decide routine questions yourself and record each one on the ticket or PR.
+- Decisions: decide routine questions yourself and record each one.
 - Tickets: claim, release, label and comment on tickets, and create tickets.
 - Stacks: rebase and resubmit the loop's own stacks; merge the default branch into a stack's
   bottom branch with a merge commit.

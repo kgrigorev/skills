@@ -53,10 +53,15 @@ every skill into `~/.claude/skills` and `~/.agents/skills` (and `~/.junie/skills
 up). It also links `user/AGENTS.md` as the user-wide instructions for Claude Code, Codex and Junie, links each
 `user/claude-rules/*.md` into `~/.claude/rules` (rules for Claude Code only), turns
 off Claude Code's commit and PR attribution, and installs the third-party skills that
-`user/global-skills` pins. `user/AGENTS.md` holds the owner's own working rules: put your own in it
-before you run the script. Run it again after a pull; it leaves any file it would replace in place
-and names it. If you installed these skills with `npx skills add -g`, remove them first with
-`npx skills remove -g -s <name> -y`.
+`user/global-skills` pins. The script leaves any file it would replace in place, names it and
+exits 1. It also adds the SessionStart hook `user/session-start` to the Claude Code user settings. At the
+start of each new session, the hook pulls the clone with `--ff-only`, runs the script again and
+tells Claude Code to load the skills again, so the session gets the skills of the remote. If the
+pull or the script fails, also because of a file that the script left in place, the session shows
+the error and starts with the skills of the clone. Codex, Junie and a resumed session do not run the
+hook: after a manual pull, run the script again. `user/AGENTS.md` holds the owner's own working
+rules: put your own in it before you run the script. If you installed these skills with
+`npx skills add -g`, remove them first with `npx skills remove -g -s <name> -y`.
 
 The scaffold skills share some files. Edit them in `skills/scaffold/_shared`, then run
 `scripts/sync-scaffold-shared` to copy them into each skill.
@@ -79,12 +84,16 @@ The platform writes `/root/.gitconfig` with its own identity, thus commits get a
 `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL` in the
 environment variables to your identity. Git gives these variables priority over each config file.
 
-The cloud keeps a snapshot of the VM after the setup script. It runs the setup script again only
-when the setup script or the allowed hosts change, or after about seven days. Thus, the rule
+The cloud keeps a snapshot of the VM after the setup script. It runs the setup script again
+when the setup script or the allowed hosts change, or after about two days. Thus, the rule
 `user/claude-rules/cloud.md` tells each cloud session to pull the clone and run `user/install`
-before its first reply. Changed skills apply in that session, and changed instructions apply from
-the next session. A SessionStart hook in the user settings of the VM does not run in a hosted
+before its first reply. A SessionStart hook in the user settings of the VM does not run in a hosted
 environment.
+
+The Skill tool can give the previous text of a changed skill. Thus, the session reads the
+`SKILL.md` of each skill that the pull changed, also of a third-party skill that
+`user/global-skills` pins. A new session loads the instructions from the clone of the snapshot,
+before its pull. Thus, changed instructions apply only after the cloud makes a new snapshot.
 
 The cloud docs do not tell all of these points. Before you use a new environment, start one
 session and make sure that:
