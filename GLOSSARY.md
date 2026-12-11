@@ -150,9 +150,10 @@ To end a **Ticket** that the **Agent loop** cannot finish. The causes are the `s
 limit, two time-outs, and a check that stays red after two fix attempts.
 
 **Ticket cost**:
-The part of the usage, in percent, that the **Agent loop** expects one **Ticket** to take. Until
-2 **Tickets** are finished, it is 1.5. Then it comes from the **Tickets** that the loop finished.
-`skills/agent-loop/SKILL.md` ("Quota") gives the rule.
+The part of the usage, in percent, that the **Agent loop** expects one **Ticket** to take. It
+comes from a clean **Ticket** of the same area in the logs of earlier loops, else from the largest
+clean **Ticket**, or is 1.5 when no log has one.
+`skills/agent-loop/SKILL.md` ("Start" step 3) gives the rule.
 
 **Start limit**:
 The usage percent in the **Kickoff** at which the **Agent loop** starts no more **Tickets**. The

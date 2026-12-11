@@ -19,7 +19,8 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
    blocked-by only when the ticket names an open ticket that must land first.
 1. Implement: <a new ticket: run the `frontier` skill on this ticket> <an approved branch: work on
    that branch; skip frontier's Find, Base and Claim steps, and run its Build, Review and Ship
-   steps>. Make `<check command>` green, plus
+   steps>. For frontier's Base step, make the new branch in your own worktree. Do not add a
+   worktree with `git worktree add`. Make `<check command>` green, plus
    `<area checks>`; never over <size limit> lines for one PR. For a reserved change, commit the
    rest, do not push, and return `gate-edit` with the exact diff. If the check stays red after two
    fix attempts, return `red`.
@@ -29,11 +30,13 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
 3. Settle: follow the `settle` skill within its pass limits. Every agent that writes starts in its
    own worktree and checks out the given sha detached. Give each agent the protected paths
    (`settle`'s list plus <gate files>), the test-edit grant and the "Approved items" section word
-   for word, and each decision made for this ticket. A breach of <UX rules file> is Important.
+   for word, and each decision made for this ticket. A breach of <UX rules file> is Important. Do
+   each merge-up of `settle` in your own worktree, not in a worktree that you add with
+   `git worktree add`.
 4. UX review, only when the diff changes what users see: a reader drives the built app
    (<how to run it>) and reviews it; its fixer fixes every finding, Minor included.
-5. Merge as `settle` says. Just before it, run the tree check as a plain git command; pass the full
-   head sha to the merge.
+5. Merge as `settle` says. Immediately before it, run the tree check as the git rule in "Rules"
+   says. Give the full head sha to the merge.
 6. After the merge: confirm the ticket is closed, run `prune-merged --apply` for each branch and
    for your subagents' branches, remove your subagents' clean worktrees, and have a reader file each
    Minor finding that a later ticket would meet and correct each open ticket that the merge made
@@ -51,9 +54,13 @@ ticket with its Needs you line, word for word. Or: none.>
 
 ## Rules
 - One check run at a time on the machine.
-- Write files with your file tool in a `mktemp -d` folder. Run git as plain commands in your
-  worktree.
-- After a refused command, return `parked` with the command and the reason.
+- Write files with your file tool in a `mktemp -d` folder.
+- Run each git command as the only command of one Bash call, from your worktree, with literal
+  arguments. Do not put `cd`, `git -C`, `git -c`, `$(...)`, shell variables, loops or heredocs in
+  that call. Write each message file with your file tool. Give this rule word for word to each
+  subagent that you start.
+- If the harness tells you to split a refused call, split it and run the parts. After a different
+  refusal, return `parked` with the command and the cause.
 - Keep `settle`'s pass limits; never wait for the owner.
 - Delete a branch only after its push succeeded or its PR merged.
 

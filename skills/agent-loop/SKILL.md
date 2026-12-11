@@ -52,10 +52,29 @@ After a restart or a context loss, read the log and continue from it.
    - the **agent types** for code work and for read-only work; else use the default agent
    Done when each item has a value or "none".
 3. **Kickoff.** Fill [KICKOFF.md](KICKOFF.md) with the ticket set, the repo profile's gate files
-   and the ready tickets of the set, and show it to the owner in chat with each open value as a
-   short question (deadline, quota limits, start state) and each value you could not find in step
-   2. Change it as the owner answers. Done when the owner says yes to the whole text; start no
-   ticket before that.
+   and a Goal that names the tickets that fit the quota:
+   - **Candidates:** the ready tickets of the set with no assignee and no open PR that closes them,
+     whose open blockers are all candidates too.
+   - **Ticket cost:** for each candidate, "% at end" minus "% at claim" of the most similar clean
+     ticket of the same area in the earlier agent loop logs of this repo. A clean ticket merged,
+     its claim and its end are in the same weekly window (a "% at end" below the "% at claim"
+     shows a reset), and its percent range overlaps no other ticket's range in its log (two ranges
+     that share only an end point do not overlap). Without a clean ticket of the area, use the
+     largest value of a clean ticket of any area, or 1.5 when no log has a clean ticket.
+   - **Room:** the `start` limit minus the percent now, minus the ticket cost of each ticket that
+     another session works on now: a ticket assigned to the owner's account or an open PR by that
+     account, outside this loop, with an update in the last 24 hours.
+   - **Goal:** the candidates in the order that the tracker doc's fetch gives them when each
+     earlier Goal ticket merges: each time, the first candidate in the tracker doc's order whose
+     open blockers are all earlier Goal tickets. Add each candidate, with its ticket cost, while
+     the costs of the earlier Goal tickets plus 1.5 × its own cost stay within the room, as
+     "Quota" requires. Without a usage reading, the Goal is the first n tickets of this order, with
+     n from the kickoff's quota line.
+
+   The deadline is the reset time of the weekly window, unless the owner gives a different time.
+   Show the kickoff to the owner in chat with each open value as a short question (quota limits,
+   start state) and each value you could not find in step 2. Change it as the owner answers. Done
+   when the owner says yes to the whole text; start no ticket before that.
 4. **Log.** Create the log as [LOG.md](LOG.md) says. Keep your own files in one folder from
    `mktemp -d`, never in a shared scratch folder. Write the folder path, the repo profile and the
    agreed kickoff, word for word, into the loop data.
@@ -71,9 +90,16 @@ Run one cycle at each wake.
 3. **Owner answers.** Apply each answer from the log's "Needs you" queue, remove its line, and
    continue the ticket at its step.
 4. **Limits.** Apply "Quota" and "Stop" below.
-5. **Next ticket.** When no ticket is in progress, fetch the next one as the tracker doc says,
-   in the kickoff's scope, skipping tickets this loop parked or failed, and add its row. The writer
-   claims it. Work on one ticket at a time unless the kickoff allows more.
+5. **Next ticket.** When no ticket is in progress, fetch the next one in the kickoff's scope as
+   the tracker doc says, skipping tickets this loop parked, failed or skipped. `frontier` ships
+   only this ticket. When the Goal names tickets and the fetched ticket is not one of them, start
+   nothing: if the Needs you queue does not have it yet, add a line that names the fetched ticket,
+   its ticket cost and the next Goal ticket, where "yes <ticket>" adds the fetched ticket to the
+   Goal and "no <ticket>" adds its row with the State `skipped`, thus this loop skips it also
+   after a restart. Remove that line when the fetch gives a Goal ticket again. When the Goal is
+   "as many tickets as the limits allow", get the ticket cost of the fetched ticket as "Start"
+   step 3 says. When you start the ticket, add its row. The writer claims it. Work on one ticket
+   at a time unless the kickoff allows more.
 6. **Report.** Update the log status, the session title if the harness has one, and send one
    notification for each merge, park, fail and stop.
 
@@ -83,6 +109,16 @@ Give the ticket to one writer agent, with a worktree of its own, and the brief f
 [BRIEF.md](BRIEF.md), filled from the repo profile and the kickoff. The writer runs every step
 below, starts its own reviewers and fixers, and reports in 8 lines or less. You keep the log, the
 Needs you queue and the order of merges.
+
+Fill the brief again for each writer. Copy the "Rules" section of the brief word for word. You can
+add a rule after the rules, but keep each rule as the brief gives it.
+
+When the loop's repo holds the `agent-loop` skill, before each writer, run `git fetch` and make a
+new worktree of your own at `origin/<default branch>`, detached. Fill the brief from the `BRIEF.md`
+of that worktree, and start the writer immediately. In the "Steps" of the brief, give the path of
+the folder of skills in that worktree. The writer reads and follows each skill there as a file,
+because the installed copies can come from a checkout on a different branch. Remove that worktree
+with the other worktrees of the ticket.
 
 1. **Spec:** when the ticket changes what users see and has no description of what the user sees,
    a reader writes it from the repo's UX rules. The rules win over the ticket text, and the reader
@@ -113,9 +149,11 @@ reviewer. Write a decision about the diff and its sources as a decision line of 
 split, on the ticket. When no PR holds the work, write each decision on the ticket. Before you
 park for a question, read all the ticket's comments: the owner's answer is often there.
 
-**Park** a ticket only for a reserved item or a refused command. The agent that needs a reserved
-change commits the rest, does not push, and returns the exact diff. The Needs you line holds the
-ticket, the PR, the head sha, one question in plain words, what "yes <ticket>" does, and the diff.
+**Park** a ticket only for a reserved item or a refusal. Do not park for a refusal that tells you to
+split a call.
+The agent that needs a reserved change commits the rest, does not push, and returns the exact diff.
+The Needs you line holds the ticket, the PR, the head sha, one question in plain words, what
+"yes <ticket>" does, and the diff.
 When the owner answers "yes <ticket>", apply exactly that diff and continue.
 
 **Fail** a ticket after the pass limit of `settle`, two time-outs, or a red check that two fix
@@ -128,15 +166,14 @@ once more.
 
 ## Quota
 
-The percent is the highest weekly usage the harness reports. The **ticket cost** is the larger of
-(percent now − start percent) / finished tickets and the last finished ticket's cost, and 1.5 until
-2 tickets are finished. With the kickoff's limits `start` and `park`:
+The percent is the highest weekly usage the harness reports. The **ticket cost** of a ticket comes
+from "Start" step 3. With the kickoff's limits `start` and `park`:
 
-- Start no ticket when the percent is at `start` or more, or the percent plus 1.5 × the ticket
+- Start no ticket when the percent is at `start` or more, or the percent plus 1.5 × the ticket's
   cost is more than `start`.
 - At `park` or more, park each ticket in progress at its step.
 - A ticket that the owner names as small may start beside this rule, as the owner says. When the
-  rule stops the loop, name the next ticket and its expected size in the stop message, so the
+  rule stops the loop, name the next ticket and its ticket cost in the stop message, so the
   owner can allow a small one.
 - When another usage window is at the kickoff's `start` limit or more, start no agent; wake again
   one hour later.
@@ -144,9 +181,11 @@ The percent is the highest weekly usage the harness reports. The **ticket cost**
 ## Stop
 
 Stop when the quota rule stops new tickets and none is in progress; when the kickoff's deadline
-passed; when no ticket is startable, none is in progress and the Needs you queue waited 24 hours; or
-after 3 failed tickets in a row. On stop: set the log status to stopped with the reason and one
-table (done, open, what each open item needs from the owner), notify, and schedule no next wake.
+passed; when the Goal names tickets, none is in progress, no Needs you line names a Goal ticket,
+and the fetch gives no ticket or no open Goal ticket is a candidate ("Start" step 3); when no
+ticket is startable, none is in progress and the Needs you queue waited 24 hours; or after 3
+failed tickets in a row. On stop: set the log status to stopped with the reason and one table
+(done, open, what each open item needs from the owner), notify, and schedule no next wake.
 
 ## Retro
 
@@ -173,9 +212,11 @@ counts into the loop data's retro lines.
   average over 20), wait 5 minutes before the next one.
 - Read only what decides the next step: `--jq`, `| tail`, `settle`'s header reader. Ask each agent
   for 10 lines or less.
-- Agents write files with their file tool, in a `mktemp -d` folder, and run git as plain commands
-  in their own worktree.
-- After a refused command, park the ticket with the command and the reason; run it no other way.
+- Agents write files with their file tool, in a `mktemp -d` folder. They run git in their own
+  worktree, as the git rule of `BRIEF.md` "Rules" says.
+- If the harness tells an agent to split a refused call, the agent splits it and runs the parts.
+  After a different refusal, park the ticket with the command and the cause. Run the command no
+  other way.
 - Remove a worktree only when it is clean, its commits are pushed and no agent works in it.
   Delete a branch only after its push succeeded or its PR merged.
 - After the kickoff is agreed, never wait for the owner in chat: park and continue with the next
