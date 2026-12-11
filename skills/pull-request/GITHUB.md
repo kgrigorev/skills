@@ -3,8 +3,15 @@
 Commands for [`SKILL.md`](SKILL.md) and [`STACKS.md`](STACKS.md) on GitHub, with the `gh` CLI.
 The commands use `gh api` REST calls, because some harnesses refuse GitHub GraphQL. `gh stack`,
 `gh pr`, `gh repo view`, `gh api graphql`, `scripts/land-squash-stack` and `scripts/prune-merged`
-use GraphQL. If the harness refuses
-GraphQL, tell the owner what you cannot see or do. Continue only when the owner tells you to.
+use GraphQL. If the harness refuses GraphQL, continue with the REST calls and do not wait for the
+owner. In your report, tell the owner which data you could not see and which steps you could not
+do. These two queries select the merge command:
+
+- The query in "Merge a stack" that reads the stack number.
+- The query in "Merge queue" that finds the queue of a branch.
+
+If the harness refuses one of these two queries, continue until the merge. Then stop and let the
+owner do the merge. Without the stack query, the run cannot know if GitHub linked the stack.
 
 ## Open and update
 
@@ -104,14 +111,15 @@ title as the subject and its body as the message. GitHub takes
 `commit_title` verbatim, so add the PR number yourself. The Claude Code cloud adds a footer to each
 PR body: a `---` line, then a line that names the tool.
 [`scripts/strip-cloud-footer`](scripts/strip-cloud-footer) removes the footer, because a commit
-message must not credit a tool. `<head>` is the head sha whose checks you read, so GitHub merges
-only that head:
+message must not credit a tool. When a footer stays in the body, it exits 1 and the merge does not
+start. `<head>` is the head sha whose checks you read, so GitHub merges only that head:
 
 ```sh
 pr='repos/{owner}/{repo}/pulls/<number>'
-gh api -X PUT "$pr/merge" -f merge_method=squash -f sha=<head> \
-  -f "commit_title=$(gh api "$pr" -q '"\(.title) (#\(.number))"')" \
-  -f "commit_message=$(gh api "$pr" -q .body | perl <this-skill-dir>/scripts/strip-cloud-footer)"
+msg=$(gh api "$pr" -q .body | perl <this-skill-dir>/scripts/strip-cloud-footer) &&
+  gh api -X PUT "$pr/merge" -f merge_method=squash -f sha=<head> \
+    -f "commit_title=$(gh api "$pr" -q '"\(.title) (#\(.number))"')" \
+    -f "commit_message=$msg"
 ```
 
 For a merge commit, use `merge_method=merge` with `commit_message` only, so GitHub keeps its
@@ -287,6 +295,7 @@ below it, and holds that PR's head; a fix that was never merged up fails this ch
 stops, for example because the default branch moved during the run, it says what to fix and
 prints the command that continues the run. It squashes with the PR's title and its body without
 the cloud footer, or leaves the message to GitHub when `squash_merge_commit_message` is `BLANK`.
+When a footer stays in the body, it stops before that squash.
 When a check fails, the stop line includes each failing check run's annotation. When every
 failing run has annotations and all of them say the job was not started, it stops and says the
 checks never started. The local check on the PR's head is the evidence.

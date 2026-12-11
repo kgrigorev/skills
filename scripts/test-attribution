@@ -59,6 +59,9 @@ for f in "$fixtures"/pr-allowed/*.txt; do
   expect pass "strip-cloud-footer, then scan: $(basename "$f")" \
     sh -c "perl \"\$0\" <\"\$1\" >\"\$2\" && \"\$3\" scan <\"\$2\"" "$strip" "$f" "$work/stripped" "$check"
 done
+# A footer that strip-cloud-footer cannot remove stops the merge.
+expect block "strip-cloud-footer, footer it cannot remove" \
+  sh -c "perl \"\$0\" <\"\$1\"" "$strip" "$fixtures/pr-blocked/footer-mid-body.txt"
 
 # --- git modes -------------------------------------------------------------
 

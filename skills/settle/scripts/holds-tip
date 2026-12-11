@@ -1,0 +1,20 @@
+#!/bin/sh
+# Tests whether <head> holds the tip of <branch> on origin, read from origin at this moment, so
+# a merge joined to it with && stops when the branch moved after the last fetch.
+# Usage: holds-tip <branch> <head>
+# Exit status: 0 <head> holds the tip; 1 it does not, with the reason on stdout; 2 a usage error,
+# an unknown commit or a failed call.
+set -eu
+[ "$#" -eq 2 ] || { echo 'Usage: holds-tip <branch> <head>' >&2; exit 2; }
+head=$(git rev-parse -q --verify "$2^{commit}") ||
+  { echo "holds-tip: $2 is not a commit here" >&2; exit 2; }
+refs=$(git ls-remote --exit-code origin "refs/heads/$1") ||
+  { echo "holds-tip: could not read refs/heads/$1 from origin" >&2; exit 2; }
+tip=${refs%%"	"*}
+fail="$head does not hold $1 at $tip"
+# A tip that is not here is not in the history of <head>, which is here.
+git cat-file -e "$tip^{commit}" 2>/dev/null || { echo "$fail"; exit 1; }
+status=0
+git merge-base --is-ancestor "$tip" "$head" || status=$?
+[ "$status" -ne 1 ] || { echo "$fail"; exit 1; }
+[ "$status" -eq 0 ] || { echo "holds-tip: git could not compare $tip and $head" >&2; exit 2; }
