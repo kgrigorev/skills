@@ -1,3 +1,4 @@
 # Third-party skills that user/install installs for every agent: a source pinned to a commit,
-# then the skill names. The `settle` skill's prompts call these two by name.
-https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7/skills requesting-code-review receiving-code-review
+# then the skill names. Repos do not vendor these skills: each session gets them from here.
+https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7/skills requesting-code-review receiving-code-review systematic-debugging writing-skills
+https://github.com/mattpocock/skills/tree/de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e/skills ask-matt code-review codebase-design diagnosing-bugs domain-modeling grill-me grill-with-docs grilling handoff implement implement-spec improve-codebase-architecture prototype research retro setup-matt-pocock-skills tdd teach to-questionnaire to-spec to-tickets triage wait-what wayfinder wizard writing-for-agents
