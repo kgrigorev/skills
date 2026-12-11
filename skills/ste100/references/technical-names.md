@@ -18,16 +18,22 @@ Rules for this list:
 
 Format: `- term: meaning. Not: synonym, synonym.` The meaning limits the term. Use the term only with this meaning.
 
+This list holds terms for all software work. The terms of one project go in the GLOSSARY.md at the root
+of its repository: each `**Term**:` line there is a technical noun, and `scripts/check_ste.py` reads it.
+
 ## Technical nouns, approved for software work
 
 - branch
 - commit
 - endpoint
 - pipeline
-- merge request: GitLab item that asks to merge one branch into a different branch. Not: MR, pull request, PR.
+- merge request: GitLab item that asks to merge one branch into a different branch. Not: MR.
+- pull request: GitHub item that asks to merge one branch into a different branch. Not: PR, except as a short form after the full term (rule 2.2).
+- remote: Named copy of a repository on a server, such as `origin`. Not: remote repository, upstream.
+- hook: Script that Git, a CI service or an agent tool starts at a fixed point, such as before a commit. Not: callback.
+- CI: Service that starts the build and the checks for each push, pull request or merge request. Not: continuous integration.
 - repository: Git store of the files and history of one project. Not: repo.
 - worktree: Additional Git working directory of one repository. Not: working copy.
-- tenant: Airline or airport brand with its own storefront, for example aea or vlg.
 - service: Software that operates independently and gives an API to other software. Not: app, microservice.
 - server: Software or computer that sends responses to client requests. Not: backend.
 - client: Software that sends requests to a server. Not: caller, consumer.
@@ -43,7 +49,7 @@ Format: `- term: meaning. Not: synonym, synonym.` The meaning limits the term. U
 - tag: Named marker on a Git commit or on a container image. Not: marker.
 - build: Compiled and packaged code, or the procedure that makes it. Not: compilation.
 - job: GitLab CI or Kubernetes unit of work that has a name.
-- stage: One environment of a project (`latest`, `review`, `uat`, `preprod`, `prod`), or a GitLab CI stage. Not: environment, phase.
+- stage: One environment of a project, such as `uat` or `prod`, or a CI stage. Not: environment, phase.
 - unit test: Automatic test of one function or module. Not: module test, component test.
 - integration test: Automatic test of parts that operate together. Not: system test.
 - test case: One specified check with input data and an expected result. Not: test scenario.
@@ -79,9 +85,9 @@ Format: `- term: meaning. Not: synonym, synonym.` The meaning limits the term. U
 - exception: Error object that a program throws at run time. Not: fault.
 - stack trace: List of function calls at the moment of an error. Not: backtrace, traceback.
 - API: Interface that programs use to communicate with each other. Not: web service.
-- GraphQL: Query language and API style used by the platform. Not: graph API.
+- GraphQL: Query language and API style for APIs. Not: graph API.
 - reviewer: Person who examines and approves a change. Not: approver, checker.
-- review comment: Note that a reviewer writes on a merge request. Not: remark, feedback.
+- review comment: Note that a reviewer writes on a pull request or a merge request. Not: remark, feedback.
 - line: One row of text or code in a file. Not: row.
 - skill: File of instructions that an agent loads. Not: instruction file.
 - prompt: Text that you send to an AI model. Not: input.
@@ -89,13 +95,7 @@ Format: `- term: meaning. Not: synonym, synonym.` The meaning limits the term. U
 - workflow: Script that starts a set of agent steps in a sequence. Not: flow, automation.
 - session: One continuous agent chat with its own history. Not: conversation, chat.
 - sandbox: Isolated area that limits file and network access of a command. Not: jail.
-- order: Record of a customer purchase in the platform (OMS). Not: purchase, sale.
-- price: Quantity of money that a customer pays for an item. Not: cost.
-- cart: Items that a customer selected to buy. Not: basket, bag.
-- checkout: Steps where a customer pays for the cart. Not: payment page, purchase flow.
-- export: File or data set that a system writes for use outside it, for example a CSV file of orders. Not: dump, extract.
-- export job: Background job that creates an export. Not: export process.
-- production: The `prod` stage, which customers use. Not: live.
+- production: The stage that customers use. Not: live.
 - migration: Versioned script that changes a database schema or its data. Not: schema change, DB update.
 - handler: Code that processes one request or message.
 - context: Go value (context.Context) that carries a deadline and a cancel signal. Not: ctx.
@@ -118,7 +118,7 @@ Format: `- term: meaning. Not: synonym, synonym.` The meaning limits the term. U
 - layout: Arrangement of the directories of a repository, or of the parts of a page.
 - path: Location of a file or a directory in a file system.
 - rule: Instruction in a document or in a check that the work must obey.
-- ticket: Item in a tracker, for example TargetProcess or GitLab, that describes one unit of work. Not: issue, card.
+- ticket: Item in a tracker, for example GitHub or Jira, that describes one unit of work. Not: issue, card.
 
 ## Technical verbs, approved for software work
 
@@ -126,6 +126,11 @@ Format: `- term: meaning. Not: synonym, synonym.` The meaning limits the term. U
 - rebase: Put the commits of a branch on top of a different base commit. Not: replay, re-apply.
 - compile: Change source code into machine code or a binary file. Not: translate.
 - parse: Read text or bytes and change them into a data structure. Not: interpret, analyze.
+- commit: Record the staged changes in the repository as a commit. Not: check in.
+- push: Send the commits of a local branch to a remote. Not: upload.
+- pull: Get the commits of a remote branch and merge them into the local branch.
+- fetch: Get the commits and branches of a remote, without a change to the local branches.
+- clone: Make a local repository from a remote, with all its history. Not: copy, download.
 
 ## Technical nouns, from STE100 category 19 (computer science and ICT)
 
@@ -255,7 +260,7 @@ Do not use these words as technical names. Use the approved words that the line 
 
 - test: Use TEST (n): 'Add a test for the empty cart.' For the verb, write 'Do a test of the handler.' Do not write 'Test the handler.'
 - logging: 'Change the log level.' 'The handler records the error in the log.' 'Use the log library.'
-- argument: Use 'parameter' and VALUE (n): 'The script has two parameters: the tenant and the date.' 'Give the value 30 for the timeout parameter.' Error text such as 'wrong number of arguments' stays as quoted text.
+- argument: Use 'parameter' and VALUE (n): 'The script has two parameters: the name and the date.' 'Give the value 30 for the timeout parameter.' Error text such as 'wrong number of arguments' stays as quoted text.
 - option: Choice: 'You have two alternatives.' Command switch: 'Add the -race flag.' Configuration key: 'Set the timeout field in the configuration file.'
 - config file: Use 'configuration file': 'Edit the configuration file.'
 - caching: Use 'cache': 'Disable the cache.' 'The cache can keep old data.'
@@ -267,9 +272,6 @@ Do not use these words as technical names. Use the approved words that the line 
 
 ### Verbs
 
-- push: Send the commits to GitLab. Or: Upload branch fix-x to the remote repository. (SEND is approved; UPLOAD is a category 2c technical verb.)
-- pull: Get the new commits from main. Or: Download the new commits from the remote repository. (GET is approved; DOWNLOAD is category 2c.)
-- commit: Put the changes in a commit. Or: Make a commit with the changes.
 - deploy: Deploy version 2 to the `uat` stage. (DEPLOY is an approved dictionary verb. Use it with its dictionary meaning.)
 - build: Make the Docker image. Or: The pipeline makes the frontend package.
 - run: Do the unit tests. Or: Start the job. Or: The service operates in the cluster.
@@ -287,8 +289,6 @@ Do not use these words as technical names. Use the approved words that the line 
 - authenticate: The gateway uses the token for authentication of the client.
 - review: Examine the changes in the merge request.
 - approve: Give your approval to the merge request. Or: Click Approve. (UI labels stay as they are.)
-- fetch: Get the new commits from the remote repository. Or: The client gets the price from the API.
-- clone: Make a local copy of the repository. Or: Download the repository.
 - check out: Select branch fix-x with git switch fix-x. Or, for 'look at': Examine the log.
 - call: The handler uses Close() at the end of the function. Or: The loop sends three requests to the payment API.
 - return: FindOrder gives nil if it cannot find the order. Or: The API sends status 404.

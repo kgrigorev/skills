@@ -1,9 +1,9 @@
 ---
-name: ste100-replies
+name: ste100
 description: Write prose in ASD-STE100 Simplified Technical English (Issue 9), with a dictionary and a checker script. Use when the owner or a repo asks for STE text: chat replies, commit messages, PR text, code comments or documentation.
 ---
 
-# STE100 replies
+# STE100
 
 Write every sentence for the reader in Simplified Technical English (STE), ASD-STE100 Issue 9. STE gives
 a controlled vocabulary and 53 writing rules. The result is text that a non-native reader can read
@@ -32,13 +32,16 @@ These stay as they are, and each one counts as one word (rule 8.6):
 3. If you are not sure about a word, grep the dictionary: `grep -i -E '^word \(' references/dictionary.md`.
    An UPPER CASE entry is approved, with only the meaning and part of speech given. A lower-case entry is
    not approved, and the line gives the alternatives.
-4. If the word is a software term, look in `references/technical-names.md`. If the term is not there,
-   use dictionary words. If no dictionary word is sufficient, use the term and add one line at the end of
-   the chat reply: "Proposed technical name: <term> (noun or verb)". Put this line only in chat, not in commit,
-   merge request or code text. If the owner approves the term, add it to `references/technical-names.md`.
+4. If the word is a software term, look in `references/technical-names.md` and in the GLOSSARY.md at the
+   root of the repository. If the term is in neither, use dictionary words only when they keep the exact
+   meaning. Dictionary words with a wider or narrower meaning are an error: use the term. Then tell the owner
+   in your reply: "Proposed technical name: <term> (noun or verb)". Put this line outside the text that you
+   write for other persons (a message, a commit, a pull request, a comment or a document). If the owner
+   approves the term, add it to `references/technical-names.md`, or to the GLOSSARY.md of the repository
+   if only that project uses it.
 5. Examine the reply against the checklist below before you send it.
 6. Run the checker if the reply has more than about 150 words of prose, or if it is a commit message,
-   a merge request text, a code comment block or a document:
+   a pull request or merge request text, a code comment block or a document:
    `python3 scripts/check_ste.py <file>` (or `-` for stdin). Correct each finding.
    The checker is heuristic. If a finding is incorrect (for example, a past participle that is an
    adjective), keep the text. Proposed technical names are notes, not findings (`--notes` shows them).
@@ -67,7 +70,8 @@ Sentences and paragraphs:
 
 - Write one topic in a sentence (4.1). Do not omit words and do not use contractions (4.2).
 - Use "the", "a", "an", "this" or "these" before a noun when applicable (4.5).
-- Use connecting words such as "but", "then" and "thus" to connect related sentences (4.4).
+- Use a connecting word such as "but", "then" or "thus" only where the order of the sentences does not
+  show the link (4.4). Do not start sentence after sentence with the same word.
 - Put 3 or more items in a vertical list (4.3). The limit of 3 items is a rule of this skill, not of STE.
   End the sentence before the list with a colon.
 - Descriptions: start each paragraph with a topic sentence. Write one topic in a paragraph and a maximum of

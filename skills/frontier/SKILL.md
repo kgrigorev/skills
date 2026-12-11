@@ -15,9 +15,12 @@ to do three things:
 - **Claim** a ticket, so that the next run skips it.
 - **Close** a ticket the way the tracker closes work.
 
-This skill wraps Matt Pocock's `implement` skill, which calls `tdd` and `code-review`, and uses
-the tracker doc that `setup-matt-pocock-skills` writes. If the repo lacks one of these, or the
-tracker doc does not say how to do one of the three, stop and name what is missing.
+This skill follows Matt Pocock's `implement` skill and uses the tracker doc that
+`setup-matt-pocock-skills` writes. `implement` sets `disable-model-invocation`, so the Skill tool
+cannot start it. Step 4 reads its installed text instead, so this skill follows each version that
+`user/global-skills` pins, and that text calls `tdd` and `code-review` with the Skill tool. If the
+repo lacks the tracker doc, or the doc does not say how to do one of the three, stop and name what
+is missing.
 
 `$ARGUMENTS` is a ticket set or one ticket. Ship one ticket only if it is the frontier ticket of
 its set. Otherwise, say what blocks it. With no argument, ask for the ticket set.
@@ -37,7 +40,8 @@ state -q .state` must print `OPEN`.
 3. **Claim:** claim the ticket before any other work. If the claim changes a file, commit it,
    push, and open a draft PR with the `pull-request` skill. Done when the tracker shows the
    ticket as taken.
-4. **Build:** run the `implement` skill on the ticket. Its `code-review` call is step 5. Use its
+4. **Build:** read `~/.agents/skills/implement/SKILL.md` and do its steps on the ticket. Its
+   ticket fetch is step 1, and its `code-review` call is step 5. Use its
    `tdd` seams, but pick them yourself and name each in the PR with what it misses. Make one
    commit for each self-contained step with the `commit` skill. Before each commit:
    1. Stage the step.
@@ -74,5 +78,7 @@ Quote the exact words at stake, and stop until the owner answers:
 - **Weaker verification:** a test, check or gate would get weaker or be skipped.
 - **No split:** a PR over the budget has no self-contained split.
 - **Force-push:** a push would need `--force`.
+- **`implement` changed:** `~/.agents/skills/implement/SKILL.md` is missing, or it no longer calls
+  `tdd` and `code-review`.
 
 Every criterion stays as written, and every test keeps its strength, until the owner answers.
