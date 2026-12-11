@@ -232,6 +232,16 @@ branch holds the default branch's tip. Otherwise merge nothing and report.
 
 ## 4. Merge
 
+A squash merge makes the title and body of a PR the commit message. Before the first merge, examine
+them with the text checks of `AGENTS.md` files and skills that you obey. If a PR can change a file
+of these checks, use the copy in a worktree of `origin/<default>` (`PROMPTS.md` "Worktrees"). Remove
+that worktree after the checks. Correct each problem with a title or body edit (step 1 "Rights",
+`GITHUB.md` "Open and update"). If the rules of the check tell you to keep the text, keep it.
+
+An edit of the title or body does not change the head, thus a new review is not necessary. An edit
+starts again each workflow that lists `edited` in its `pull_request` types. Wait until each required
+check of such a workflow has a run that started after the edit.
+
 Merge only when the owner's message in this session names the merge; otherwise say the stack is
 ready and stop. Before the first merge, repeat step 1 and wait for pending required checks on the
 head that the tree check below passes, as `GITHUB.md` "Checks and reviews" says: a failed or
