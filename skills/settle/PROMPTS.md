@@ -200,10 +200,10 @@ starts with `Question: `.
 A repo rule can accept the owner's yes for an edit, such as a gate-file edit, only from the agent
 that makes the edit. A Critical or Important finding can have a fix with such an edit outside the
 protected paths. For such a finding, make no edit. End the finding as unclear. Write the patch of
-the edit to a temp file outside your checkout. Make sure that `git apply --check <file>` passes in your checkout.
-Put the patch block on the line after its `Question: ` line. Start the block with a line of three
-backticks and `diff`. End it with a line of three backticks. `git apply` must apply the patch to
-the head that you push, or to <sha> if you push nothing.
+the edit to a temp file outside your checkout. Make sure that `git apply --check <file>` passes in
+your checkout. Put the patch block on the line after its `Question: ` line. Start the block with a
+line of three backticks and `diff`. End it with a line of three backticks. `git apply` must apply
+the patch to the head that you push, or to <sha> if you push nothing.
 ```
 
 ## Merger

@@ -139,28 +139,19 @@ in a fenced `diff` block below its `Question: ` line (`PROMPTS.md` "Fixer"). At 
 steps for each fix comment with such a block:
 
 1. Make a new temp folder outside each worktree. Write the question lines that have a patch, each
-   with its patch, to a file there one time. `<id>` is the number after `#issuecomment-` in the
-   comment URL. This filter leaves out the findings:
+   with its patch, to a file there with this one call. `<id>` is the number after `#issuecomment-`
+   in the comment URL. The filter leaves out the findings. Some characters can hide text from the
+   owner, and the owner cannot read a binary patch. Thus the filter gives an error for a binary
+   patch, and for a character with the Unicode property `Default_Ignorable_Code_Point`. It also
+   gives an error for a character in the Unicode category `Cc`, `Cf`, `Zl` or `Zp`, other than a
+   line break or a tab. It also gives an error when the file and the comment have a different
+   number of patches:
 
    ```sh
-   gh api repos/{owner}/{repo}/issues/comments/<id> --jq '.body | [scan("(?m)^Question: [^\n]*\n```diff\n(?:[^\n]*\n)*?```$")] | join("\n")' > <patch file>
+   gh api repos/{owner}/{repo}/issues/comments/<id> --jq '.body | [scan("(?m)^Question: [^\n]*\n```diff\n(?:[^\n]*\n)*?```$")] as $p | if ($p | length) != ([scan("(?m)^```diff$")] | length) then error("patch count") elif ($p | join("\n") | gsub("[\n\t]"; "") | test("[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}\\x{034F}\\x{115F}-\\x{1160}\\x{17B4}-\\x{17B5}\\x{180B}-\\x{180F}\\x{2065}\\x{3164}\\x{FE00}-\\x{FE0F}\\x{FFA0}\\x{FFF0}-\\x{FFF8}\\x{E0000}-\\x{E0FFF}]|GIT binary patch")) then error("hidden text or binary patch") else $p | join("\n") end' > <patch file>
    ```
 
-   Then compare the number of patches. `grep -c '^```diff$' <patch file>` prints it for the file.
-   This call prints it for the comment:
-
-   ```sh
-   gh api repos/{owner}/{repo}/issues/comments/<id> --jq '.body | [scan("(?m)^```diff$")] | length'
-   ```
-
-   If the two numbers are not the same, stop the run for the owner. Some characters can hide text
-   from the owner, and the owner cannot read a binary patch. Thus, if this call prints `true`, stop
-   the run for the owner. It prints `true` for a binary patch in the file. It also prints `true` for
-   a character that `scripts/read-header` changes to a space, other than a line break or a tab:
-
-   ```sh
-   gh api repos/{owner}/{repo}/issues/comments/<id> --jq '.body | [scan("(?m)^Question: [^\n]*\n```diff\n(?:[^\n]*\n)*?```$")] | join("\n") | gsub("[\n\t]"; "") | test("[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}]|GIT binary patch")'
-   ```
+   If the exit status is not 0, stop the run for the owner.
 2. Show the file to the owner unchanged and ask in this session. Apply the file only after a yes to
    each patch in it. A no to one patch applies nothing and keeps the run stopped.
 3. After a yes, pin the PR and add a worktree at that head (`PROMPTS.md` "Worktrees"). There, run
