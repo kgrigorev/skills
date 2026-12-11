@@ -15,11 +15,14 @@ jobs:
       - name: PR title is a conventional commit of at most 72 characters
         env:
           TITLE: ${{ github.event.pull_request.title }}
+          NUMBER: ${{ github.event.pull_request.number }}
         # The commit-msg check in scripts/no-ai-attribution uses the same pattern. Change both.
+        # The limit counts the " (#<number>)" that a squash merge adds to the subject on main.
         run: |
           pattern='^(feat|fix|docs|refactor|test|build|ci|chore|perf|revert)(\([a-z0-9-]+\))?!?: [^ ].*$'
-          if ! printf '%s' "$TITLE" | grep -Eq "$pattern" || [ "${#TITLE}" -gt 72 ]; then
+          subject="$TITLE (#$NUMBER)"
+          if ! printf '%s' "$TITLE" | grep -Eq "$pattern" || [ "${#subject}" -gt 72 ]; then
             echo "Bad PR title: $TITLE" >&2
-            echo 'Use "type(scope): what changed", at most 72 characters, for example "feat(pull-request): read the template".' >&2
+            echo "Use \"type(scope): what changed\", at most $((68 - ${#NUMBER})) characters, for example \"feat(pull-request): read the template\"." >&2
             exit 1
           fi
