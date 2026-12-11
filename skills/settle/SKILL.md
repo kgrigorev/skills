@@ -77,8 +77,8 @@ its diff has at most 30 changed lines, added plus deleted. After `git fetch orig
 with `git diff --name-only origin/<base>...<head>`: every name must end in `.md`. Count the lines
 with the repo's own counter when its instructions name one, else with
 `git diff --shortstat origin/<base>...<head>`. Decide this one time, on the head of the first
-review. A fix that makes the PR larger does not change it. A trivial PR gets one address pass. When
-its first review reports critical=0 and important=0, report its Minor findings (`minor` in the
+review. A fix that makes the PR larger does not change it. A trivial PR gets two address passes.
+When its first review reports critical=0 and important=0, report its Minor findings (`minor` in the
 header, with the comment URL) and go on to step 3: no Fixer, no second review. A new head from a
 merge of the default branch in step 3 gets one Review, as step 3 says.
 
@@ -154,7 +154,7 @@ This loop replaces the pre-push review in `pull-request` "Update a PR" and the "
 each finding" rule in `STACKS.md` "Review a stack": the next review reads every pushed fix, and the
 findings go in the comment.
 
-Run at most three address passes, each followed by a review. A trivial PR gets one address pass.
+Run at most three address passes, each followed by a review. A trivial PR gets two address passes.
 Done when the stack is settled. A PR still above 0 after the review that follows the last pass
 stops the run: merge nothing, and give the owner each PR's counts and comment URL.
 
@@ -215,9 +215,7 @@ never-started one stops the run. Then run `git fetch origin` and check that:
 - each PR head's tree (`git rev-parse <sha>^{tree}`) equals the tree of the head its last review
   named; a lone PR's head is instead the head step 3's check ran on, and that sha itself or a
   catch-up of it (`scripts/catch-up` exits 0). Another head, or exit 1, sends you back to step 3;
-  exit 2 stops the run for the owner;
-- a lone PR's branch still holds the default branch's tip (the test in step 3); a failure sends you
-  back to step 3.
+  exit 2 stops the run for the owner.
 
 A refusal stops the run with its message; `--admin` options and clearing a required check need the
 owner's word. Before the first merge, note the sha of `origin/<default>` for the last check below.
@@ -225,7 +223,23 @@ Merge as `pull-request` says, and repeat the tree check before each layer you me
 yourself. A stack of one PR merges by `GITHUB.md` "Merge a PR", with the head the tree check
 passed as `<head>`. With a merge queue (`GITHUB.md` "Merge queue") add `--match-head-commit` with
 that head to `gh pr merge`; the `merge-async` fallback is sent no head sha, so repeat the head
-check right before it. If a landing stops midway, report which PRs merged and which stay open.
+check right before it. The default branch can move during these checks. Thus, for a lone PR, put
+this skill's [`scripts/holds-tip`](scripts/holds-tip) `<default> <head>`, run by its full path,
+in the `&&` chain of the merge, so that the merge starts only if the branch holds the tip that the
+script reads from `origin` at that time. In "Merge a PR", put it on its own line after the `pr=`
+line and end it with `&&`, as here:
+
+```sh
+pr='repos/{owner}/{repo}/pulls/<number>'
+<this-skill-dir>/scripts/holds-tip <default> <head> &&
+  msg=$(...) &&
+  gh api -X PUT "$pr/merge" ...
+```
+
+With a merge queue, start the `gh pr merge` command, or the `merge-async` command of the
+fallback, with `<this-skill-dir>/scripts/holds-tip <default> <head> &&`. Exit 1 sends you back to
+step 3, and exit 2 stops the run for the owner. If a landing stops midway, report which PRs merged
+and which stay open.
 
 Done when every PR is merged (`GITHUB.md` "Merge a PR") and the default branch passes the tree
 check of `GITHUB.md` "Merge a stack", with the top head the tree check passed; another tree means
