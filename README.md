@@ -84,12 +84,16 @@ The platform writes `/root/.gitconfig` with its own identity, thus commits get a
 `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL` in the
 environment variables to your identity. Git gives these variables priority over each config file.
 
-The cloud keeps a snapshot of the VM after the setup script. It runs the setup script again only
-when the setup script or the allowed hosts change, or after about seven days. Thus, the rule
+The cloud keeps a snapshot of the VM after the setup script. It runs the setup script again
+when the setup script or the allowed hosts change, or after about two days. Thus, the rule
 `user/claude-rules/cloud.md` tells each cloud session to pull the clone and run `user/install`
-before its first reply. Changed skills apply in that session, and changed instructions apply from
-the next session. A SessionStart hook in the user settings of the VM does not run in a hosted
+before its first reply. A SessionStart hook in the user settings of the VM does not run in a hosted
 environment.
+
+The Skill tool can give the previous text of a changed skill. Thus, the session reads the
+`SKILL.md` of each skill that the pull changed, also of a third-party skill that
+`user/global-skills` pins. A new session loads the instructions from the clone of the snapshot,
+before its pull. Thus, changed instructions apply only after the cloud makes a new snapshot.
 
 The cloud docs do not tell all of these points. Before you use a new environment, start one
 session and make sure that:
