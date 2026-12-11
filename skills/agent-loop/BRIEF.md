@@ -21,9 +21,9 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
    that branch; skip frontier's Find, Base and Claim steps, and run its Build, Review and Ship
    steps>. For frontier's Base step, make the new branch in your own worktree. Do not add a
    worktree with `git worktree add`. Make `<check command>` green, plus
-   `<area checks>`; never over <size limit> lines for one PR. For a reserved change, commit the
-   rest, do not push, and return `gate-edit` with the exact diff. If the check stays red after two
-   fix attempts, return `red`.
+   `<area checks>`. Your PRs have agent review: size them as `pull-request` "Open a PR" says.
+   For a reserved change, commit the rest, do not push, and return `gate-edit` with the exact
+   diff. If the check stays red after two fix attempts, return `red`.
 2. Gate check: on the top head, list the changed files against the default branch and the diff of
    each dependency list. Only approved edits may touch <gate files>. Again before the merge, as its
    own step.
