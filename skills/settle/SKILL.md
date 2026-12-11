@@ -61,8 +61,8 @@ include each test file of the base branch that the PR changes or deletes. This c
 `<test paths>` are the test folders and the test-file name patterns of the repo, such as
 `'*_test.go'`. The head sha is `git rev-parse origin/<head.ref>` after that fetch. The prompt of
 the run can give a grant of the owner word for word, such as the test-edit grant. It can also give
-an approved item of an agent-loop kickoff word for word. That text approves the gate-file diffs that
-it covers. Give it word for word to each prompt, and record no `Owner decision:` line for such a
+an approved item of an agent-loop kickoff, or a "yes <ticket>" answer of its Needs you queue, word
+for word. That text approves the gate-file diffs that it covers. Give it word for word to each prompt, and record no `Owner decision:` line for such a
 diff. With the questions on the rights, ask the owner to approve each other gate-file diff that
 their messages in this session do not approve. An approval in an earlier message counts only for the diff that it names. Record each
 approval that the owner gives as an `Owner decision:` line that names the files and the head sha
