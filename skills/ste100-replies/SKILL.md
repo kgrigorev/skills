@@ -1,6 +1,6 @@
 ---
 name: ste100-replies
-description: Write all prose in ASD-STE100 Simplified Technical English (Issue 9). Always use this skill in all sessions when installed, for chat replies, commit messages, PR text, code comments, and documentation.
+description: Write prose in ASD-STE100 Simplified Technical English (Issue 9), with a dictionary and a checker script. Use when the owner or a repo asks for STE text: chat replies, commit messages, PR text, code comments or documentation.
 ---
 
 # STE100 replies
