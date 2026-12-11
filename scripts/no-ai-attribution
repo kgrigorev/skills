@@ -8,6 +8,7 @@
 #   no-ai-attribution range <from> <to> [<branch>]  CI: the commits in <from>..<to>
 #   no-ai-attribution scan [--files]                check text on stdin
 #   no-ai-attribution pr-text                       CI: PR title and body on stdin
+#   no-ai-attribution pr-title <number>             CI: PR title on stdin
 #
 # Commit messages, tags, notes and PR text get the strict check: AI credits,
 # trailers, AI coding product names, links and the robot emoji. File content
@@ -17,7 +18,8 @@
 # paths. It allows agent files and mise commands, since this repo's skills and
 # scaffolds are about them. New commit messages must also be conventional
 # commits with a subject of at most 72 characters, which GitHub shows in full.
-# The types and scopes are the ones .github/workflows/title.yml accepts.
+# pr-title gives a PR title the same rules. A squash merge adds " (#<number>)"
+# to the title to make the subject on main, so the limit counts that suffix.
 #
 # This script and tests/attribution hold the patterns they ban, so the lines
 # added to them are not checked. Read changes to them by hand.
@@ -237,19 +239,40 @@ sub report { print STDERR report_text(@_) }
 
 # --- git commit-msg ---------------------------------------------------------
 
-# New commits need a conventional subject that GitHub shows in full. Merges,
-# reverts and autosquash commits keep git's own wording. The pattern is the one
-# in .github/workflows/title.yml, so a commit that passes here passes as a PR
-# title too. Change both together.
+# A subject on main must be a conventional commit that GitHub shows in full.
+# commit-msg and pr-title both use this rule. The suffix that a squash merge
+# adds counts in the limit only, so it cannot stand in for the summary.
+sub conventional_violations {
+    my ($subject, $suffix) = @_;
+    $suffix //= '';
+    my $limit = 72 - length $suffix;
+    my @found;
+    push @found, "subject is not a conventional commit (type(scope): summary): $subject"
+        unless $subject =~ /^(?:feat|fix|docs|refactor|test|build|ci|chore|perf|revert)(?:\([a-z0-9-]+\))?!?: [^ ]/;
+    push @found, sprintf('subject has %d characters, the limit is %d: %s', length $subject, $limit, $subject) if length $subject > $limit;
+    return @found;
+}
+
+# New commits need a conventional subject. Merges, reverts and autosquash
+# commits keep git's own wording.
 sub subject_violations {
     my ($head, $comment) = @_;
     my ($subject) = grep { /\S/ && !/^\Q$comment\E/ } split /\r?\n/, $head;
     return () if !defined $subject || $subject =~ /^(?:Merge |Revert |(?:fixup|squash|amend)! )/;
-    my @found;
-    push @found, "subject is not a conventional commit (type(scope): summary): $subject"
-        unless $subject =~ /^(?:feat|fix|docs|refactor|test|build|ci|chore|perf|revert)(?:\([a-z0-9-]+\))?!?: [^ ]/;
-    push @found, sprintf('subject has %d characters, the limit is 72: %s', length $subject, $subject) if length $subject > 72;
-    return @found;
+    return conventional_violations($subject);
+}
+
+# A squash merge makes "<title> (#<number>)" the subject on main
+# (squash_merge_commit_title is PR_TITLE). Thus the title gets the subject rule
+# with that suffix.
+sub pr_title {
+    my ($number) = @_;
+    local $/;
+    my $title = decode('UTF-8', scalar(<STDIN>) // '', FB_DEFAULT);
+    $title =~ s/\r?\n\z//;
+    my @found = conventional_violations($title, " (#$number)");
+    if (@found) { report("The squash merge subject is the PR title plus \" (#$number)\".", @found); exit 1 }
+    exit 0;
 }
 
 # Git keeps comment lines unless the editor was used, and the hook is not told
@@ -411,6 +434,7 @@ if ($mode eq 'scan' || ($mode eq 'pr-text' && !@ARGV)) {
 commit_msg($ARGV[0]) if $mode eq 'commit-msg' && @ARGV == 1;
 pre_push(shift @ARGV) if $mode eq 'pre-push';
 range(@ARGV) if $mode eq 'range' && (@ARGV == 2 || @ARGV == 3);
+pr_title($ARGV[0]) if $mode eq 'pr-title' && @ARGV == 1 && $ARGV[0] =~ /^[1-9][0-9]*$/;
 
-print STDERR "usage: $0 commit-msg <file> | pre-push [<remote>] | range <from> <to> [<branch>] | scan [--files] | pr-text\n";
+print STDERR "usage: $0 commit-msg <file> | pre-push [<remote>] | range <from> <to> [<branch>] | scan [--files] | pr-text | pr-title <number>\n";
 exit 1;
