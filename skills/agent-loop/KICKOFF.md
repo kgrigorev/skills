@@ -20,6 +20,9 @@ Agent loop on <owner/repo>, ticket set <ticket set>. Agreed with the owner on <U
 
 - Merge a PR or stack when settle reports it settled, the check is green, the gate check passes
   and all CI checks pass. I do not review these PRs.
+- Merge without CI: when the CI checks of a settled PR or stack do not start, the coordinator
+  merges it with a normal merge after `<check command>` and `<area checks>` pass on its top head
+  merged with the default branch. When the merge stops, the ticket goes to Needs you.
 - Test edits: the writer and the fixers may modify existing tests, snapshots and test fixtures for
   the behavior that the ticket asks for. They must not delete or skip a test, and must not relax an
   assertion unless the ticket asks for it. This grant wins over a ticket line that says to ask me
@@ -35,7 +38,8 @@ Agent loop on <owner/repo>, ticket set <ticket set>. Agreed with the owner on <U
 Each goes to the "Needs you" queue with the exact diff:
 
 - A change to a gate file of the repo profile, a new dependency, a deleted test file.
-- An admin merge, a skipped hook or check, a merge without CI, any other force-push.
+- An admin merge, a change to branch protection or required checks, a skipped hook or check, a
+  merge without CI that the grants do not allow, any other force-push.
 - Work outside this repo. <Other items.>
 
 ## Start state
