@@ -670,32 +670,45 @@ failed=''
 # shellcheck disable=SC2086 # scenario names, split on purpose
 [ "$#" -gt 0 ] || set -- $all
 build_base
-i=0
-for scenario in "$@"; do
-  i=$((i + 1))
-  (
-    this_failed=''
-    setup "$i-$scenario"
-    "scenario_$scenario"
-    [ -z "$this_failed" ]
-  ) >"$root/$i.log" 2>&1 &
-  pids="$pids $!"
-done
-i=0
-for pid in $pids; do
-  i=$((i + 1))
-  scenario=$1
-  shift
+# At most 4 scenarios run at a time: each one starts many git processes, and all of them at once
+# push the machine's load average past 30.
+max_jobs=4
+running=0
+started=0
+finished=0
+names=''
+finish_oldest() { # waits for the oldest running scenario and prints its result
+  finished=$((finished + 1))
+  pid=${pids# }
+  pid=${pid%% *}
+  name=${names# }
+  name=${name%% *}
   rc=0
   wait "$pid" || rc=$?
   pids=${pids# "$pid"}
-  cat "$root/$i.log" >&2
+  names=${names# "$name"}
+  running=$((running - 1))
+  cat "$root/$finished.log" >&2
   if [ "$rc" = 0 ]; then
-    echo "ok   $scenario"
+    echo "ok   $name"
   else
-    grep -q '^FAIL ' "$root/$i.log" || echo "FAIL $scenario: exited with status $rc" >&2
+    grep -q '^FAIL ' "$root/$finished.log" || echo "FAIL $name: exited with status $rc" >&2
     failed=1
   fi
+}
+for scenario in "$@"; do
+  [ "$running" -lt "$max_jobs" ] || finish_oldest
+  started=$((started + 1))
+  (
+    this_failed=''
+    setup "$started-$scenario"
+    "scenario_$scenario"
+    [ -z "$this_failed" ]
+  ) >"$root/$started.log" 2>&1 &
+  pids="$pids $!"
+  names="$names $scenario"
+  running=$((running + 1))
 done
+while [ "$running" -gt 0 ]; do finish_oldest; done
 [ -z "$failed" ] || { echo 'Some scenarios failed.' >&2; exit 1; }
 echo 'All scenarios passed.'
