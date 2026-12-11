@@ -59,12 +59,13 @@ branch has them (`git show origin/<default>:<path>`), as "Repo doc" below does. 
 include each test file of the base branch that the PR changes or deletes. This command lists them:
 `git diff --name-only --no-renames --diff-filter=MD origin/<base>...origin/<head.ref> -- <test paths>`.
 `<test paths>` are the test folders and the test-file name patterns of the repo, such as
-`'*_test.go'`. The head sha is `git rev-parse origin/<head.ref>` after that fetch. With the
-questions on the rights, ask the owner to approve each diff that their messages in this session do
-not approve. An approval in an earlier message counts only for the diff that it names. The prompt
-of the run can give a grant of the owner word for word, such as the test-edit grant of an
-agent-loop kickoff. Such a grant approves the diffs that its words cover. Give it word for word to
-each prompt. Record each approval as an `Owner decision:` line that names the files and the head sha
+`'*_test.go'`. The head sha is `git rev-parse origin/<head.ref>` after that fetch. The prompt of
+the run can give a grant of the owner word for word, such as the test-edit grant. It can also give
+an approved item of an agent-loop kickoff word for word. That text approves the gate-file diffs that
+it covers. Give it word for word to each prompt, and record no `Owner decision:` line for such a
+diff. With the questions on the rights, ask the owner to approve each other gate-file diff that
+their messages in this session do not approve. An approval in an earlier message counts only for the diff that it names. Record each
+approval that the owner gives as an `Owner decision:` line that names the files and the head sha
 (`PROMPTS.md` "Shared rules"). A no stops the run before step 2.
 
 **Repo doc.** When the repo's `AGENTS.md` names a pull-request doc, read the two files now, before

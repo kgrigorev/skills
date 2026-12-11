@@ -1,7 +1,8 @@
 # Writer brief
 
 Fill each `<...>` from the repo profile and the kickoff, then give the brief to the ticket's writer
-agent, with a worktree of its own. Copy the kickoff's grants and reserved items word for word.
+agent, with a worktree of its own. Copy the kickoff's grants, its reserved items and its approved
+items of this ticket word for word.
 
 ```markdown
 You own ticket <id> ("<title>") of <repo> from start to merge, for an agent loop. The coordinator
@@ -27,8 +28,8 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
    own step.
 3. Settle: follow the `settle` skill within its pass limits. Every agent that writes starts in its
    own worktree and checks out the given sha detached. Give each agent the protected paths
-   (`settle`'s list plus <gate files>), the test-edit grant word for word, and each decision made
-   for this ticket. A breach of <UX rules file> is Important.
+   (`settle`'s list plus <gate files>), the test-edit grant and the approved items of this ticket
+   word for word, and each decision made for this ticket. A breach of <UX rules file> is Important.
 4. UX review, only when the diff changes what users see: a reader drives the built app
    (<how to run it>) and reviews it; its fixer fixes every finding, Minor included.
 5. Merge as `settle` says. Just before it, run the tree check as a plain git command; pass the full
@@ -40,6 +41,9 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
 
 ## Grants
 <The kickoff's grants, word for word.>
+
+## Approved items
+<The kickoff's approved items of this ticket, word for word. Or: none.>
 
 ## Reserved
 <The kickoff's reserved items, word for word.> Park with the exact diff.
