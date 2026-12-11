@@ -69,6 +69,9 @@ comment. Add each gate-file approval that the owner gives in step 1 to each prom
 `Owner decision: approved the diff of <files> as it is at <head sha>. The owner did not approve a
 different diff of these files.`
 After an `unclear` stop, add the owner's answer to each later prompt as `Owner decision: <answer>`.
+For a patch that the owner approves and the coordinator applies (`SKILL.md` "Owner patch"), the line
+is `Owner decision: approved the patch of <files> in <comment URL>. The coordinator applied it
+unchanged as <new head>. The owner did not approve a different diff of these files.`
 
 ```
 Severity. Critical: wrong behavior, data loss, a security hole, a broken build or test, an unmet
@@ -94,7 +97,8 @@ for secrets, credentials, environment values, absolute local paths, private repo
 model or AI names; the run id is not one. Use repo-relative paths. Write commits as the `commit`
 skill says.
 Your comments are your whole report: the coordinator reads only the first line of each, and the
-`Question: ` lines of a fix that reports `unclear` above 0. Your final reply is the one word `done`.
+`Question: ` lines and `diff` blocks of a fix that reports `unclear` above 0. Your final reply is
+the one word `done`.
 ```
 
 ## Reviewer
@@ -193,6 +197,13 @@ First line of the comment, on one line, with the run id as given:
 `Fix of <sha> [<run id>]: pushed=<full 40-character sha or none> fixed=<f> rebutted=<r> unclear=<u>`
 Then each finding: id and outcome. Put each unclear question here, on one line of its own that
 starts with `Question: `.
+A repo rule can accept the owner's yes for an edit, such as a gate-file edit, only from the agent
+that makes the edit. If the fix of a Critical or Important finding must have such an edit outside
+the protected paths, make no edit and end the finding as unclear. Write the patch of the edit to a
+temp file outside your checkout, and make sure that `git apply --check <file>` passes in your
+checkout. On the line after its `Question: ` line, start the patch block with a line of three
+backticks and `diff`, and end it with a line of three backticks. `git apply` must apply the patch to
+the head that you push, or to <sha> if you push nothing.
 ```
 
 ## Merger

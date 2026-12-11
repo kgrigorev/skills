@@ -8,11 +8,11 @@ description: Use when asked to settle, babysit, or review and merge an open GitH
 You coordinate; fresh subagents review and fix, each in its own worktree. Each posts one PR comment
 whose first line is a header with its run id. Read the headers and the question lines that
 `scripts/read-header` prints with them, never the findings, while the run goes on. At a stop on a
-review or stack review above 0, read the findings as the end of step 2 says. Keep one table: per PR
-its last review, last stack review and last fix, each with head, counts and URL. After a restart,
-begin again at step 1. Only you start a merge up, retarget and merge. Without a harness that starts
-subagents in worktrees, say so and stop. A stack here is one PR or more; the steps say where a
-stack of one PR differs.
+review or stack review above 0, read the findings as the end of step 2 says. Read a patch only as
+step 2 "Owner patch" says. Keep one table: per PR its last review, last stack review and last fix,
+each with head, counts and URL. After a restart, begin again at step 1. Only you start a merge up,
+retarget and merge. Without a harness that starts subagents in worktrees, say so and stop. A stack
+here is one PR or more. The steps say where a stack of one PR differs.
 
 **Limits.** Every subagent holds your `gh` and git rights, so the write lists in the prompts are
 rules, not barriers. A steered subagent can still push, post as you, copy a sibling's run id into a
@@ -132,6 +132,42 @@ by an edit, with no push. After an `unclear` answer, finish the pass, then stop 
 each comment URL with its question lines (`PROMPTS.md` "Read a header"). When the owner answers,
 add the answer to each later prompt as an `Owner decision:` line (`PROMPTS.md` "Shared rules") and
 go on with the next step.
+
+**Owner patch.** A repo rule can accept the owner's yes for an edit only from the agent that makes
+the edit. A Fixer cannot ask the owner. Thus it ends such a finding as unclear, with the exact patch
+in a fenced `diff` block below its `Question: ` line (`PROMPTS.md` "Fixer"). At the stop, do these
+steps for each fix comment with such a block:
+
+1. Make a new temp folder outside each worktree. Write the question lines that have a patch, each
+   with its patch, to a file there one time. `<id>` is the number after `#issuecomment-` in the
+   comment URL. This filter leaves out the findings:
+
+   ```sh
+   gh api repos/{owner}/{repo}/issues/comments/<id> --jq '.body | [scan("(?m)^Question: [^\n]*\n```diff\n(?:[^\n]*\n)*?```$")] | join("\n")' > <patch file>
+   ```
+
+   Then compare the number of patches. `grep -c '^```diff$' <patch file>` prints it for the file,
+   and the call above with `--jq '.body | [scan("```diff")] | length'` prints it for the comment.
+   If the two numbers are not the same, stop the run for the owner.
+2. Show the file to the owner unchanged and ask in this session. Apply the file only after a yes to
+   each patch in it. A no to one patch applies nothing and keeps the run stopped.
+3. After a yes, pin the PR and add a worktree at that head (`PROMPTS.md` "Worktrees"). There, run
+   `git apply --index <patch file>` and commit as the `commit` skill says.
+4. Run the check of `PROMPTS.md` "Protected paths" on that head and your commit, then the repo's
+   check command. Read the PR's `state`. If `git apply` or a check is not satisfactory, or the
+   `state` is not `open`, push nothing, keep the worktree and stop the run for the owner. A patch
+   that changes a protected path thus stops the run also after a yes.
+5. Push with `git push origin HEAD:<branch>`, pin again, and remove the worktree and the temp
+   folder.
+6. Post a fix comment. Its header is the header of `PROMPTS.md` "Fixer", with the head of step 3
+   and a new run id. In it, `fixed=` is the number of patches, with `rebutted=0` and `unclear=0`.
+   Below the header, give the URL of the fix comment of the Fixer. `scripts/read-header` must
+   return your comment.
+7. Add the `Owner decision:` line of an owner patch (`PROMPTS.md` "Shared rules") to each later
+   prompt. Give the next review the URLs of the two fix comments.
+
+The patch is a part of the fix of its address pass. Done when the next review has the two URLs, or
+the run stopped.
 
 **Merge up.** A stack of one PR has no layer above: go straight on. After each fixer, bottom up,
 merge the branch below into each layer above with `git merge --no-stat origin/<branch below>` and
