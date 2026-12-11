@@ -12,17 +12,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: PR title is a conventional commit of at most 72 characters
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # A squash merge makes "<title> (#<number>)" the subject on main. scripts/no-ai-attribution
+      # gives that subject the rule of a commit subject: a conventional commit of at most 72
+      # characters.
+      - name: PR title is a conventional commit subject after a squash merge
         env:
           TITLE: ${{ github.event.pull_request.title }}
           NUMBER: ${{ github.event.pull_request.number }}
-        # The commit-msg check in scripts/no-ai-attribution uses the same pattern. Change both.
-        # The limit counts the " (#<number>)" that a squash merge adds to the subject on main.
-        run: |
-          pattern='^(feat|fix|docs|refactor|test|build|ci|chore|perf|revert)(\([a-z0-9-]+\))?!?: [^ ].*$'
-          subject="$TITLE (#$NUMBER)"
-          if ! printf '%s' "$TITLE" | grep -Eq "$pattern" || [ "${#subject}" -gt 72 ]; then
-            echo "Bad PR title: $TITLE" >&2
-            echo "Use \"type(scope): what changed\", at most $((68 - ${#NUMBER})) characters, for example \"feat(pull-request): read the template\"." >&2
-            exit 1
-          fi
+        run: printf '%s' "$TITLE" | scripts/no-ai-attribution pr-title "$NUMBER"
