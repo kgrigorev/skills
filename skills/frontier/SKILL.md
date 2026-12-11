@@ -22,8 +22,9 @@ cannot start it. Step 4 reads its installed text instead, so this skill follows 
 repo lacks the tracker doc, or the doc does not say how to do one of the three, stop and name what
 is missing.
 
-`$ARGUMENTS` is a ticket set or one ticket. Ship one ticket only if it is the frontier ticket of
-its set. Otherwise, say what blocks it. With no argument, ask for the ticket set.
+`$ARGUMENTS` is a ticket set or one ticket. Ship a named ticket when it meets the three conditions
+of the fetch: ready for an agent, no open blocker and not taken. Otherwise, say which condition it
+fails. With no argument, ask for the ticket set.
 
 The repo's `AGENTS.md` names the check command and the rules for pushes and weaker verification.
 Before every push, run `git fetch` and `git status`. Once a PR exists, `gh pr view <PR> --json
@@ -31,8 +32,10 @@ state -q .state` must print `OPEN`.
 
 ## Steps
 
-1. **Find:** run `git fetch` and fetch the frontier ticket. State its number and title, and the
-   version that you read. Done when your reply gives these three items.
+1. **Find:** run `git fetch` and fetch the frontier ticket, or read the named ticket and check
+   the three conditions of the fetch. State its number and title, and the version that you read.
+   Done when your reply gives these three items and, for a named ticket, the result of each
+   condition.
 2. **Base:** make a worktree on a new branch from a fresh `origin/<default branch>`. Read the
    project's `AGENTS.md` and run its setup command (such as a dependency install) one time, if
    it has one. Done when the worktree is on the new branch and the setup command, if the
