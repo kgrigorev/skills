@@ -110,6 +110,16 @@ Give the ticket to one writer agent, with a worktree of its own, and the brief f
 below, starts its own reviewers and fixers, and reports in 8 lines or less. You keep the log, the
 Needs you queue and the order of merges.
 
+Fill the brief again for each writer. Copy the "Rules" section of the brief word for word. You can
+add a rule after the rules, but keep each rule as the brief gives it.
+
+When the loop's repo holds the `agent-loop` skill, before each writer, run `git fetch` and make a
+new worktree of your own at `origin/<default branch>`, detached. Fill the brief from the `BRIEF.md`
+of that worktree, and start the writer immediately. In the "Steps" of the brief, give the path of
+the folder of skills in that worktree. The writer reads and follows each skill there as a file,
+because the installed copies can come from a checkout on a different branch. Remove that worktree
+with the other worktrees of the ticket.
+
 1. **Spec:** when the ticket changes what users see and has no description of what the user sees,
    a reader writes it from the repo's UX rules. The rules win over the ticket text, and the reader
    corrects each ticket line that the description overrides.
