@@ -110,9 +110,10 @@ session and make sure that:
 ## Contributing
 
 Commits and PR text carry no AI attribution and use conventional commit subjects of at most 72
-characters. Only PR text can end with the footer that a cloud session adds, and a squash merge
-removes it. `scripts/no-ai-attribution` checks this in CI. To run the same check before each
-commit and push, run this once:
+characters. A PR title also counts the ` (#<number>)` that a squash merge adds. Only PR text can
+end with the footer that a cloud session adds, and a squash merge removes it.
+`scripts/no-ai-attribution` checks this in CI. To run the same check before each commit and push,
+run this once:
 
 ```sh
 git config core.hooksPath "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.githooks"

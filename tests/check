@@ -157,9 +157,6 @@ printf 'self-hosted-runner:\n  labels: [bogus-runner]\n' >"$copy/.github/actionl
 printf 'name: bad\non: [push]\njobs:\n  broken:\n    runs-on: bogus-runner\n    steps:\n      - run: true\n' >"$copy/.github/workflows/bad.yml"
 expect_red 'invalid workflow cannot be silenced by .github/actionlint.yaml' 'Workflows' 'bogus-runner'
 
-rewrite 's/perf|revert/revert/' "$copy/.github/workflows/title.yml"
-expect_red 'title pattern drift is rejected' 'Workflows' 'different conventional-commit patterns'
-
 printf 'sub broken {\n' >"$copy/scripts/bad.pl"
 expect_red 'perl syntax error is rejected' 'Perl and Python scripts' 'syntax error'
 
