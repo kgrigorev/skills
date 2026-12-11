@@ -22,16 +22,25 @@ every `gh` and `glab` command.
 
 ## Open a PR
 
-1. **Scope.** One concern. The budget is the repo's own line counter and size limit when it
-   names them (in its `AGENTS.md`, its scripts or its CI size job). For what it does not name,
-   use these: aim for about 200 changed lines and at most about 20 files; a PR may grow to 300
-   lines to keep one concern whole, and only its own tests take it past 300. Without a repo
-   counter, count with `git diff --stat -C --diff-filter=d origin/<base>...HEAD`, where the base
-   is the default branch, or the branch below in a stack: added plus deleted lines, tests
-   included. Pure deletions (`--diff-filter=d`), moves and copies (`-C`) already count as zero;
-   leave generated files and lockfiles out with `':!<path>'` pathspecs. Split a PR that spreads
-   over several unrelated directories, whatever its size. For bigger work read
-   [`STACKS.md`](STACKS.md) and split it. Done when each PR is one concern within the budget.
+1. **Scope.** One concern. Name the PR's reviewer first, because the reviewer sets the budget:
+   - **Agent review:** the owner's words or your brief say that `settle`, or another loop of
+     reviewer and fixer agents, reviews the PR. An `agent-loop` writer's PRs have agent review.
+     The budget is one whole concern in one PR, its tests and docs included, at any line count.
+     Size it so that one fresh reviewer agent can read the whole diff and the code it touches,
+     run its tests and check each claim critically. When one reviewer cannot do that, split the
+     work into smaller concerns.
+   - **Human review:** every other PR. The budget is the repo's own line counter and size limit
+     when it names them (in its `AGENTS.md`, its scripts or its CI size job). For what it does
+     not name, use these: aim for about 200 changed lines and at most about 20 files; a PR may
+     grow to 300 lines to keep one concern whole, and only its own tests take it past 300.
+
+   Without a repo counter, count with `git diff --stat -C --diff-filter=d origin/<base>...HEAD`,
+   where the base is the default branch, or the branch below in a stack: added plus deleted
+   lines, tests included. Pure deletions (`--diff-filter=d`), moves and copies (`-C`) already
+   count as zero; leave generated files and lockfiles out with `':!<path>'` pathspecs. Split a PR
+   that spreads over several unrelated directories, whatever its size and reviewer. For work over
+   the budget read [`STACKS.md`](STACKS.md) and split it. Done when you have named the reviewer
+   and each PR is one concern within its budget.
 2. **Template.** Read the repo's PR template now, even if you read it earlier; the platform file
    says where it lives. It is the format. Fill its slots in order and add no sections. Decision
    lines (step 4) are not a section. Without a template, write three short paragraphs of prose:
