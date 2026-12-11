@@ -25,8 +25,8 @@ every `gh` and `glab` command.
 1. **Scope.** One concern. Name the PR's reviewer first, because the reviewer sets the budget:
    - **Agent review:** the owner's words or your brief say that `settle`, or another loop of
      reviewer and fixer agents, reviews the PR. An `agent-loop` writer's PRs have agent review.
-     The budget is one whole concern in one PR, its tests and docs included, at any line count.
-     Size it so that one fresh reviewer agent can read the whole diff and the code it touches,
+     The budget is one whole concern in one PR, its tests and docs included, at any line count
+     up to the repo's own size limit when it names one. Size it so that one fresh reviewer agent can read the whole diff and the code it touches,
      run its tests and check each claim critically. When one reviewer cannot do that, split the
      work into smaller concerns.
    - **Human review:** every other PR. The budget is the repo's own line counter and size limit

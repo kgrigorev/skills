@@ -4,7 +4,9 @@ Researched 2026-11-21 to check the size limits in `skills/pull-request/STACKS.md
 here had a cap of 7 layers. The adopted rule lowered it to 5, since the evidence below favours 7
 over 5 nowhere and suggested 5 as the soft target for large work anyway. The large tier is
 therefore ~600–1,500 lines, and "too big" starts past 5 x 300 lines. Every other number was kept
-as assessed below.
+as assessed below. The adopted rule applies the budget, the ceiling, the 20-file guard and the
+line tiers only to PRs that people review, because the evidence below comes from human reviewers.
+A PR that agents review holds one whole concern at any line count up to the repo's own limit.
 
 **Bottom line:** keep every number. Make two changes: count lines more precisely, and add a guard on how widely a layer spreads across files. No study finds a threshold; size effects are gradual. The 200 and 300 figures match what convergent guidance recommends. The 600, 3, 7 and 2,100 figures are policy choices and should be labelled as such.
 

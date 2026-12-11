@@ -8,8 +8,10 @@ commands for each step are in the platform file ([`GITHUB.md`](GITHUB.md) or
 ## Size a stack
 
 The PR's reviewer sets the budget (SKILL.md "Open a PR"). With agent review, each layer is one
-whole concern at any line count: stack only concerns that depend on each other, cut at the
-natural boundaries below. The tiers in the rest of this section are for human review.
+whole concern at any line count up to the repo's own size limit: stack only concerns that depend
+on each other, cut at the natural boundaries below. The line counts and tiers in the rest of this
+section are for human review. With either reviewer, a stack of more than 5 layers needs the
+owner's OK, as **Too big** step 3 says.
 
 Fewer, fuller layers review faster: each layer adds a wait between approval and merge. Count the
 whole change as in SKILL.md "Open a PR", over `origin/<default branch>...<top branch>`, and pick
