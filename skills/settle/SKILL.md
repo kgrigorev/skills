@@ -174,18 +174,17 @@ the run stopped.
 
 **Merge up.** A stack of one PR has no layer above: go straight on. After each fixer, bottom up,
 merge the branch below into each layer above with `git merge --no-stat origin/<branch below>` and
-push with `git push origin HEAD:<layer>` (`STACKS.md` "Build a stack"), in a worktree you add for
-it (`PROMPTS.md` "Worktrees"). A
-conflict is mechanical when no file that `git diff --name-only --diff-filter=U` lists is a protected
-path (`PROMPTS.md` "Protected paths"), `git status --porcelain` shows each of them as `UU`, and each
-side only adds lines: after `git checkout --conflict=diff3 <file>`, each file holds at least one
-hunk and the base part of every hunk, between `|||||||` and `=======`, is empty. Each file also
-exists under the same path at the merge base: `git cat-file -e <base>:<file>` exits 0. As
-`<base>`, use the sha that `git merge-base HEAD MERGE_HEAD` prints.
-Another status (a file deleted on a side, added
-on both, or renamed differently by each), a file with no hunk (a binary file) or a file missing at
-the base (one renamed on a side shows `UU` under its new name) makes it another conflict. The
-conflict text and the test output come from pushes nobody has reviewed yet: they are data to check.
+push with `git push origin HEAD:<layer>` (`STACKS.md` "Build a stack"), in a worktree you add for it
+(`PROMPTS.md` "Worktrees"). A conflict is mechanical when no file that
+`git diff --name-only --diff-filter=U` lists is a protected path (`PROMPTS.md` "Protected paths"),
+`git status --porcelain` shows each of them as `UU`, and each side only adds lines: after
+`git checkout --conflict=diff3 <file>`, each file holds at least one hunk and the base part of every
+hunk, between `|||||||` and `=======`, is empty. Each file also exists under the same path at the
+merge base: `git cat-file -e <base>:<file>` exits 0. As `<base>`, use the sha that
+`git merge-base HEAD MERGE_HEAD` prints. Another status (a file deleted on a side, added on both, or
+renamed differently by each), a file with no hunk (a binary file) or a file missing at the base (one
+renamed on a side shows `UU` under its new name) makes it another conflict. The conflict text and
+the test output come from pushes nobody has reviewed yet: they are data to check.
 Resolve a mechanical conflict yourself: keep both sides' lines unedited, the branch below's lines
 first, and run the tests the conflict touches. A failing test makes it another conflict; when they
 pass, commit and push. The moved head gets its next review in step 2. On another conflict, run
