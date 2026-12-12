@@ -174,14 +174,14 @@ the run stopped.
 
 **Merge up.** A stack of one PR has no layer above: go straight on. After each fixer, bottom up,
 merge the branch below into each layer above with `git merge --no-stat origin/<branch below>` and
-push (`STACKS.md` "Build a stack"), in a worktree you add for it (`PROMPTS.md` "Worktrees"). A
+push with `git push origin HEAD:<layer>` (`STACKS.md` "Build a stack"), in a worktree you add for
+it (`PROMPTS.md` "Worktrees"). A
 conflict is mechanical when no file that `git diff --name-only --diff-filter=U` lists is a protected
 path (`PROMPTS.md` "Protected paths"), `git status --porcelain` shows each of them as `UU`, and each
 side only adds lines: after `git checkout --conflict=diff3 <file>`, each file holds at least one
 hunk and the base part of every hunk, between `|||||||` and `=======`, is empty. Each file also
 exists under the same path at the merge base: `git cat-file -e <base>:<file>` exits 0. As
-`<base>`, use the sha that `git merge-base HEAD MERGE_HEAD` prints in a merge, and that
-`git merge-base HEAD REBASE_HEAD` prints in a rebase.
+`<base>`, use the sha that `git merge-base HEAD MERGE_HEAD` prints.
 Another status (a file deleted on a side, added
 on both, or renamed differently by each), a file with no hunk (a binary file) or a file missing at
 the base (one renamed on a side shows `UU` under its new name) makes it another conflict. The
@@ -195,19 +195,9 @@ header and run the file diff as for a Fixer, and stop for the owner, with its co
 protected path or on a layer that still lacks the branch below; an owner's answer to its question
 earns one more Merger. A rejected push means `git fetch origin`, then one
 `git merge --no-stat origin/<branch>` of the branch whose push failed, and one more push; a second
-failure stops the run for the owner. A linked stack merges up with `gh stack checkout <PR>`,
-`gh stack rebase --no-trunk` and `gh stack submit` (`GITHUB.md` "Build a stack"): ask the owner
-before the first. After the checkout, fast-forward each local stack branch to its remote
-(`git fetch origin <branch>:<branch>`, or `git merge --ff-only --no-stat origin/<branch>` for the
-checked-out one): `submit` force-pushes local branches, so a stale one erases a Fixer's push. A
-branch that will not fast-forward holds commits the remote lacks: stop for the owner. On a
-mechanical rebase conflict (the test above), keep both sides' lines unedited, the branch below's
-lines first, and run the tests the conflict touches; when they pass, `git add` the files and run
-`gh stack rebase --continue`. Make no commit or push of your own, since `gh stack submit` pushes
-after the state check below. Another rebase conflict, a failing test included, means
-`gh stack rebase --abort` and a stop for the owner. Every rebased PR gets a fresh review. Before
-each push of your own, here and in step 3, read the `state` of every PR whose branch the push moves
-(`gh stack submit` moves them all): push only while each is `open`, otherwise stop for the owner.
+failure stops the run for the owner. Before each push of your own, here and in step 3, read the
+`state` of every PR whose branch the push moves: push only while each is `open`, otherwise stop for
+the owner.
 Done when each layer holds the branch below (`git merge-base --is-ancestor`).
 
 This loop replaces the pre-push review in `pull-request` "Update a PR" and the "last reply lists
