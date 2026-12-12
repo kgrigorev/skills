@@ -22,8 +22,9 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
    steps>. For frontier's Base step, make the new branch in your own worktree. Do not add a
    worktree with `git worktree add`. Make `<check command>` green, plus
    `<area checks>`. Your PRs have agent review: size them as `pull-request` "Open a PR" says.
-   For a reserved change, commit the rest, do not push, and return `gate-edit` with the exact
-   diff. If the check stays red after two fix attempts, return `red`.
+   For a reserved change, commit the rest, do not push, remove the reserved diff from your working
+   tree, and return `gate-edit` with your branch, the tip sha and the exact diff. If the check
+   stays red after two fix attempts, return `red`.
 2. Gate check: on the top head, list the changed files against the default branch and the diff of
    each dependency list. Only approved edits may touch <gate files>. Again before the merge, as its
    own step.
@@ -36,7 +37,9 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
 4. UX review, only when the diff changes what users see: a reader drives the built app
    (<how to run it>) and reviews it; its fixer fixes every finding, Minor included.
 5. Merge as `settle` says. Immediately before it, run the tree check as the git rule in "Rules"
-   says. Give the full head sha to the merge.
+   says. Give the full head sha to the merge. If the merge needs a merge without CI or another
+   reserved item, remove your subagents' clean, pushed worktrees and return `settled` with the head
+   sha. The coordinator merges and does step 6.
 6. After the merge: confirm the ticket is closed, run `prune-merged --apply` for each branch and
    for your subagents' branches, remove your subagents' clean worktrees, and have a reader file each
    Minor finding that a later ticket would meet and correct each open ticket that the merge made
@@ -50,7 +53,9 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
 ticket, each "yes <ticket>" answer of the owner with its Needs you line, word for word. Or: none.>
 
 ## Reserved
-<The kickoff's reserved items, word for word.> Park with the exact diff.
+<The kickoff's reserved items, word for word.> Park as step 1 says, or return `settled` as step 5 says.
+The coordinator does each reserved action that the owner approves. After a reserved change, it
+tells you to continue from the sha that it pushed: fast-forward your branch to that sha first.
 
 ## Rules
 - One check run at a time on the machine.
@@ -65,7 +70,7 @@ ticket, each "yes <ticket>" answer of the owner with its Needs you line, word fo
 - Delete a branch only after its push succeeded or its PR merged.
 
 ## Report (8 lines or less)
-Outcome (`merged`, `parked`, `failed`, `gate-edit`, `red`, `blocked-by`), PR URLs, merged sha,
+Outcome (`merged`, `settled`, `parked`, `failed`, `gate-edit`, `red`, `blocked-by`), PR URLs, merged sha,
 settle passes and counts, decisions, filed tickets, and one plain sentence on what a user can now
 do (or "No change for users: ...").
 ```

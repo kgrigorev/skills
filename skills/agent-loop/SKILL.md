@@ -125,15 +125,18 @@ with the other worktrees of the ticket.
    a reader writes it from the repo's UX rules. The rules win over the ticket text, and the reader
    corrects each ticket line that the description overrides.
 2. **Implement:** the writer runs `frontier` on the ticket (claim, build, its own review, the PRs
-   sized for agent review), plus the area's extra checks. Returns `pr`, `gate-edit` with the exact
-   diff, or `red`.
+   sized for agent review), plus the area's extra checks. Returns `pr`, `gate-edit` with the tip sha
+   and the exact diff, or `red`.
 3. **Gate check:** the diff of the top head against the default branch touches no gate file, and
    adds no dependency, except edits the kickoff approved. Again before each merge, as its own step.
 4. **Settle:** follow `settle`, within its pass limits.
 5. **UX review:** when the diff changes what users see, a reader drives the built app and reviews
    it; its fixer fixes every finding.
 6. **Merge:** as `settle` says, when it reports the PR settled, the check is green, the gate check
-   passes and all CI checks pass.
+   passes and all CI checks pass. When the CI checks do not start, the writer returns `settled`.
+   Under the kickoff's grant to merge without CI, run the grant's checks yourself, in a detached
+   worktree of your own after the setup command, then merge that head as "Park" says for a merge.
+   Without the grant, park the ticket for the owner's yes.
 7. **After the merge:** the ticket is closed, `prune-merged` ran, the ticket's worktrees are gone,
    and a reader filed each Minor finding that a later ticket would meet and corrected each open
    ticket that the merge made false.
@@ -152,10 +155,32 @@ park for a question, read all the ticket's comments: the owner's answer is often
 
 **Park** a ticket only for a reserved item or a refusal. Do not park for a refusal that tells you to
 split a call.
-The agent that needs a reserved change commits the rest, does not push, and returns the exact diff.
+The agent that needs a reserved change commits the rest, does not push, removes the reserved diff
+from its working tree, and returns its branch, the tip sha and the exact diff. A writer whose merge
+needs a merge without CI or another reserved item returns `settled` with the head sha.
 The Needs you line holds the ticket, the PR, the head sha, one question in plain words, what
 "yes <ticket>" does, and the diff.
-When the owner answers "yes <ticket>", apply exactly that diff and continue.
+When the owner answers "yes <ticket>", do the approved action yourself, because a writer does not
+take an approval that another agent passes on:
+
+- **Reserved change:** add a worktree of your own at the tip sha, detached, and run the setup
+  command there. Run `git apply --index` with the approved diff, commit as the `commit` skill says,
+  run the check command, and push with `git push origin HEAD:refs/heads/<branch>`. The push also
+  carries the writer's commits that use the change, so the pre-push gate passes. If the check is
+  red or the push is refused, park the ticket with the output. Remove your worktree. Then tell the
+  writer to continue from the pushed sha, with the owner's answer and its Needs you line word for
+  word. If it cannot get a message, remove its worktree, which is now clean and pushed, and start a
+  new writer with the Start point "the approved branch <branch> at <pushed sha>".
+- **Merge:** merge the approved head as `settle` says, then do step 7 with readers. No writer
+  continues the ticket. If `settle` sends the merge back to its step 3 because the default branch
+  moved, remove the writer's worktree and start a new writer with the Start point "the approved
+  branch <branch> at <head>". A yes covers only the head that it names, so the new head needs a
+  new yes unless a grant covers it.
+
+A merge under the kickoff's grant to merge without CI is a normal merge only. That grant is not the
+owner's word for an admin merge or for a change to required checks, which `pull-request` names for
+checks that never start. When the merge command stops for any reason, park the ticket with its
+output.
 
 **Fail** a ticket after the pass limit of `settle`, two time-outs, or a red check that two fix
 attempts did not cure.
