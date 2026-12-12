@@ -100,9 +100,11 @@ The group of **Tickets** that one run takes its work from: a `.scratch` folder, 
 One issue that holds **Tickets** as its children. A **Map** is a kind of **Ticket set**, not a
 **Ticket**.
 
+**Ready ticket**:
+A **Ticket** that is ready for an agent, has no open blocker and has no **Claim**.
+
 **Frontier ticket**:
-The next **Ticket** of a **Ticket set** that is ready for an agent, has no open blocker and has
-no **Claim**.
+The next **Ready ticket** of a **Ticket set**, as the fetch of the tracker doc gives it.
 
 ## Agent loop
 
