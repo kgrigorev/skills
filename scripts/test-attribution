@@ -124,6 +124,26 @@ for msg in 'style: format' 'docs(Readme): fix a typo' 'doc: fix a typo' 'fix(a/b
   expect block "commit-msg: $msg" "$check" commit-msg "$work/msg"
 done
 
+# pr-title counts the " (#<number>)" of the squash merge: the title limit is 68 minus the digits.
+pr_title() { # pr_title <pass|block> <number> <title>
+  printf '%s' "$3" >"$work/title"
+  expect "$1" "pr-title $2: ${#3} characters: $3" sh -c "\"\$0\" pr-title \"\$1\" <\"\$2\"" \
+    "$check" "$2" "$work/title"
+}
+t67="docs: $(printf '%61s' '' | tr ' ' a)"
+t65=${t67%aa}
+pr_title pass 1 "$t67"
+pr_title block 1 "${t67}a"
+pr_title pass 129 "$t65"
+pr_title block 129 "${t65}a"
+pr_title block 1 'Fix a typo'
+pr_title block 1 'docs:'
+pr_title block 1 'ci(title):'
+pr_title block 1 'docs(Readme): fix a typo'
+pr_title block 0 'docs: fix a typo'
+pr_title block x 'docs: fix a typo'
+expect block 'pr-title: no number' sh -c "\"\$0\" pr-title </dev/null" "$check"
+
 # A PR body may end with the platform footer, but a commit message and other text may not.
 footer=$fixtures/pr-allowed/platform-footer.txt
 expect block 'commit-msg: platform footer' "$check" commit-msg "$footer"

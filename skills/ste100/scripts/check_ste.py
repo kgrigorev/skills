@@ -9,7 +9,9 @@ text, URLs and block quotes. Reports, with the line number and the rule:
   - paragraphs with more than 6 sentences
   - possible passive voice and complex verb tenses
   - "-ing" forms that are not approved words or technical names
-  - words that are not in the dictionary or in references/technical-names.md
+  - words that are not in the dictionary, in references/technical-names.md or in
+    the GLOSSARY.md at the root of the repository that holds FILE (stdin: the
+    current folder)
   - semicolons, contractions, possible noun clusters, inline lists of 3+ items
 Results with the same rule and message are one entry, with each line number
 and the text of the first line. The last line counts each result, not each entry.
@@ -92,6 +94,21 @@ def load_technical_names():
             status = "proposed" if m.group(3) or "proposed" in section else "approved"
             names.add(m.group(1).strip().lower(), "verb" in section, status)
     return names
+
+
+GLOSSARY_TERM = re.compile(r"^\*\*([^*]+)\*\*:")
+
+
+def glossary_terms(start):
+    """Terms ('**Term**:' lines) of GLOSSARY.md in the first folder from start upward that holds .git."""
+    for folder in (start, *start.parents):
+        if (folder / ".git").exists():
+            path = folder / "GLOSSARY.md"
+            if not path.is_file():
+                return []
+            return [m.group(1).strip().lower() for line in path.read_text().splitlines()
+                    if (m := GLOSSARY_TERM.match(line))]
+    return []
 
 
 APPROVED, APPROVED_POS, NOT_APPROVED = load_dictionary()
@@ -248,10 +265,12 @@ CONTRACTION = re.compile(r"\b\w+(?:n['’]t|['’](?:re|ve|ll|d|m))\b|\b(?:it|th
 LATIN = re.compile(r"\b(?:e\.g\.|i\.e\.|etc\.|vs\.|cf\.|viz\.)", re.I)
 
 
-def check(text):
+def check(text, glossary=()):
     """Return (line_no, rule, message, snippet). The rules 1.2 and 1.5 are notes."""
     findings = []
     names = load_technical_names()
+    for term in glossary:
+        names.add(term, False, "approved")
     for term, verb in proposed_names(text):
         names.add(term, verb, "proposed")
 
@@ -368,7 +387,8 @@ def main():
         reason = e.strerror if isinstance(e, OSError) else "not UTF-8 text"
         print(f"cannot read {a.file}: {reason}", file=sys.stderr)
         sys.exit(2)  # exit code 1 means findings
-    findings = check(text)
+    start = Path.cwd() if a.file == "-" else Path(a.file).resolve().parent
+    findings = check(text, glossary_terms(start))
     errors = [f for f in findings if f[1] not in ("1.2", "1.5")]
     entries = {}
     for no, rule, msg, snip in (findings if a.notes else errors):

@@ -1,7 +1,8 @@
 # Writer brief
 
 Fill each `<...>` from the repo profile and the kickoff, then give the brief to the ticket's writer
-agent, with a worktree of its own. Copy the kickoff's grants and reserved items word for word.
+agent, with a worktree of its own. Copy the kickoff's grants and reserved items word for word. Also
+copy the approved items and each "yes <ticket>" answer of this ticket word for word.
 
 ```markdown
 You own ticket <id> ("<title>") of <repo> from start to merge, for an agent loop. The coordinator
@@ -20,17 +21,18 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
    that branch; skip frontier's Find, Base and Claim steps, and run its Build, Review and Ship
    steps>. For frontier's Base step, make the new branch in your own worktree. Do not add a
    worktree with `git worktree add`. Make `<check command>` green, plus
-   `<area checks>`; never over <size limit> lines for one PR. For a reserved change, commit the
-   rest, do not push, and return `gate-edit` with the exact diff. If the check stays red after two
-   fix attempts, return `red`.
+   `<area checks>`. Your PRs have agent review: size them as `pull-request` "Open a PR" says.
+   For a reserved change, commit the rest, do not push, and return `gate-edit` with the exact
+   diff. If the check stays red after two fix attempts, return `red`.
 2. Gate check: on the top head, list the changed files against the default branch and the diff of
    each dependency list. Only approved edits may touch <gate files>. Again before the merge, as its
    own step.
 3. Settle: follow the `settle` skill within its pass limits. Every agent that writes starts in its
    own worktree and checks out the given sha detached. Give each agent the protected paths
-   (`settle`'s list plus <gate files>), the test-edit grant word for word, and each decision made
-   for this ticket. A breach of <UX rules file> is Important. Do each merge-up of `settle` in
-   your own worktree, not in a worktree that you add with `git worktree add`.
+   (`settle`'s list plus <gate files>), the test-edit grant and the "Approved items" section word
+   for word, and each decision made for this ticket. A breach of <UX rules file> is Important. Do
+   each merge-up of `settle` in your own worktree, not in a worktree that you add with
+   `git worktree add`.
 4. UX review, only when the diff changes what users see: a reader drives the built app
    (<how to run it>) and reviews it; its fixer fixes every finding, Minor included.
 5. Merge as `settle` says. Immediately before it, run the tree check as the git rule in "Rules"
@@ -42,6 +44,10 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
 
 ## Grants
 <The kickoff's grants, word for word.>
+
+## Approved items
+<The kickoff's approved items of this ticket, word for word. Then, from the loop data of the
+ticket, each "yes <ticket>" answer of the owner with its Needs you line, word for word. Or: none.>
 
 ## Reserved
 <The kickoff's reserved items, word for word.> Park with the exact diff.

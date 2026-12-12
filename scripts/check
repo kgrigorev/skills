@@ -117,15 +117,10 @@ step 'Shell scripts (shellcheck)'
 # shellcheck disable=SC2086 # paths have no spaces (verified above) and globbing is off
 shellcheck --norc -x -P SCRIPTDIR -s sh $sh_files
 
-step 'Workflows (actionlint, title pattern)'
+step 'Workflows (actionlint)'
 [ -n "$wf_files" ] || die 'No workflow files found to check.'
 # shellcheck disable=SC2086 # paths have no spaces (verified above) and globbing is off
 actionlint -config-file /dev/null -pyflakes= $wf_files
-title_pat=$(sed -n "s/^ *pattern='\(.*\)\.\*\\$'/\1/p" .github/workflows/title.yml)
-# shellcheck disable=SC2016 # $subject is Perl syntax, not shell
-attr_pat=$(sed -n 's|^ *unless \$subject =~ /\(.*\)/;$|\1|p' scripts/no-ai-attribution | sed 's/(?:/(/g')
-{ [ -n "$title_pat" ] && [ "$title_pat" = "$attr_pat" ]; } ||
-  die '.github/workflows/title.yml and scripts/no-ai-attribution have different conventional-commit patterns.'
 
 step 'Perl and Python scripts'
 [ -n "$pl_files" ] && [ -n "$py_files" ] || die 'Missing Perl or Python scripts to check.'
@@ -222,7 +217,7 @@ scripts/test-attribution
 tests/pull-request/land-squash-stack
 tests/pull-request/prune-merged
 tests/settle/scripts
-tests/ste100-replies/check_ste
+tests/ste100/check_ste
 tests/user/cloud-setup
 tests/user/install
 printf '\nAll checks passed.\n'

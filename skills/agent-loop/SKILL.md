@@ -47,7 +47,7 @@ After a restart or a context loss, read the log and continue from it.
      and `code-review`; when one is missing, name it in the question to the owner. If the owner
      then chooses a tracker without a doc, give the writer the commands from
      [TRACKERS.md](TRACKERS.md)
-   - the **PR size** limit, the title format and the PR template
+   - the title format and the PR template
    - the **UX rules** file, if the repo has one
    - the **agent types** for code work and for read-only work; else use the default agent
    Done when each item has a value or "none".
@@ -87,8 +87,9 @@ Run one cycle at each wake.
 1. **Keep alive.** Schedule the next wake first, about one hour later, with the same prompt that
    started the loop (`/agent-loop <ticket set>`). Read the log. Read the usage.
 2. **Results.** Write each finished writer's report into the log, and continue its ticket.
-3. **Owner answers.** Apply each answer from the log's "Needs you" queue, remove its line, and
-   continue the ticket at its step.
+3. **Owner answers.** Apply each answer from the log's "Needs you" queue. Copy each
+   "yes <ticket>" answer and its line word for word into the loop data of the ticket. Then remove
+   the line from the queue, and continue the ticket at its step.
 4. **Limits.** Apply "Quota" and "Stop" below.
 5. **Next ticket.** When no ticket is in progress, fetch the next one in the kickoff's scope as
    the tracker doc says, skipping tickets this loop parked, failed or skipped. `frontier` ships
@@ -124,7 +125,7 @@ with the other worktrees of the ticket.
    a reader writes it from the repo's UX rules. The rules win over the ticket text, and the reader
    corrects each ticket line that the description overrides.
 2. **Implement:** the writer runs `frontier` on the ticket (claim, build, its own review, the PRs
-   within the size limit), plus the area's extra checks. Returns `pr`, `gate-edit` with the exact
+   sized for agent review), plus the area's extra checks. Returns `pr`, `gate-edit` with the exact
    diff, or `red`.
 3. **Gate check:** the diff of the top head against the default branch touches no gate file, and
    adds no dependency, except edits the kickoff approved. Again before each merge, as its own step.

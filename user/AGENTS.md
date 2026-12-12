@@ -39,7 +39,9 @@ Applies to every text a human reads under my name: GitHub PR and issue titles, d
 comments and replies; commit messages; code comments; documentation; chat replies to me.
 
 - Correct. Check facts, names, paths and numbers before you write them down.
-- Very concise. Make each point once, then stop.
+- Concise. Make each point once, then stop. Cut filler, not the words that carry the meaning:
+  keep the subject and the verb, and the link from a cause to its effect ("so", "because", "if").
+  Write a heading or a label as a phrase that a reader understands alone.
 - Easy to understand. Short sentences, plain words. Not every reader is a native English speaker.
   Say what a technical idea does before you name it.
 - Human, not AI-like. No filler, no ceremonial openers or closing verdicts, no inflated adjectives,
@@ -59,15 +61,12 @@ comments and replies; commit messages; code comments; documentation; chat replie
   tool or model name as an author. Remove the attribution that a harness adds before you commit
   or publish. Only the footer that a cloud session adds at the end of PR text can stay there, but
   a squash message must not keep it. Rewrite pushed history to remove it only when I ask.
-- **Language:** before your first reply, load the `ste100-replies` skill. Write all text for
-  persons in ASD-STE100 Simplified Technical English (STE). If a rule in this file and STE do not
-  agree (sentence fragments, semicolons, word choice), use STE.
 
 # Precedence
 
-For wording, STE wins (see **Language**). For everything else, this file comes first, then my
-skills, then third-party skills and harness defaults (such as a request to add attribution lines).
-A repo's own `AGENTS.md` wins for formats that belong to that repo.
+This file comes first, then my skills, then third-party skills and harness defaults (such as
+a request to add attribution lines). A repo's own `AGENTS.md` wins for formats that belong to
+that repo.
 
 Where two skills disagree, these rules decide. A rule applies when the skill that wins is
 installed.
@@ -140,7 +139,12 @@ installed.
   its worktree and its remote branch without asking, in repos under `~/src`: run
   `scripts/prune-merged --apply <branch>` of the `pull-request` skill. It removes only what it can
   prove safe, and it prints the reason for each item that stays. Report each removal in one line.
-- Ask me before you delete any other local or remote branch or worktree.
+- **Other safe deletes:** delete without asking each other local or remote branch and each
+  worktree that is provably safe. Safe means: no uncommitted change, and its commits are on the
+  default branch of the remote, or a merged PR landed them (such as a stacked PR branch, or a head
+  that a later rebase replaced). Report each removal in one line. Keep the worktrees of other
+  sessions that still run. Ask me before you delete anything that holds work that is not on the
+  default branch.
 
 # Shell
 

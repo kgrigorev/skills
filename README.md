@@ -20,7 +20,7 @@ harnesses.
 | `fact-check` | Checks the claims in docs, PR bodies, commit messages and handoffs against the code, commands and history they describe. |
 | `recommend` | Red-teams a recommendation, plan, brief or review verdict against five tests before it is sent, and names the strongest alternative. |
 | `archive-project` | Moves a finished repository to an archive repository, verifies it, then retires the original after confirmation. |
-| `ste100-replies` | Writes replies and repository text in ASD-STE100 Simplified Technical English, with a dictionary and checker script. |
+| `ste100` | Writes replies and repository text in ASD-STE100 Simplified Technical English, with a dictionary and checker script. |
 
 ### Scaffolding
 
@@ -110,9 +110,10 @@ session and make sure that:
 ## Contributing
 
 Commits and PR text carry no AI attribution and use conventional commit subjects of at most 72
-characters. Only PR text can end with the footer that a cloud session adds, and a squash merge
-removes it. `scripts/no-ai-attribution` checks this in CI. To run the same check before each
-commit and push, run this once:
+characters. A PR title also counts the ` (#<number>)` that a squash merge adds. Only PR text can
+end with the footer that a cloud session adds, and a squash merge removes it.
+`scripts/no-ai-attribution` checks this in CI. To run the same check before each commit and push,
+run this once:
 
 ```sh
 git config core.hooksPath "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.githooks"

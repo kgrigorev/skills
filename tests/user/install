@@ -22,7 +22,11 @@ check() { if eval "$2"; then ok "$1"; else fail "$1"; fi; }
 # A repo with two skills and the user files, and a worktree of it to run the script from.
 main="$root/main repo"
 mkdir -p "$main/user/claude-rules" "$main/skills/commit" "$main/skills/scaffold/scaffold-go" "$main/skills/commit/references"
-cp "$src/user/install" "$src/user/session-start" "$src/user/AGENTS.md" "$src/user/global-skills" "$main/user/"
+cp "$src/user/install" "$src/user/session-start" "$src/user/AGENTS.md" "$main/user/"
+# A fixed pin file: the real one changes with each upgrade of a third-party skill.
+pin=1111111111111111111111111111111111111111
+printf '# pins\nhttps://github.com/obra/superpowers/tree/%s/skills requesting-code-review receiving-code-review\n' \
+  "$pin" >"$main/user/global-skills"
 echo rule one >"$main/user/claude-rules/one.md"
 echo rule two >"$main/user/claude-rules/two.md"
 echo rule three >"$main/user/claude-rules/three.md"
@@ -33,7 +37,6 @@ git -C "$main" init -q -b main
 git -C "$main" add -A
 git -C "$main" commit -q -m init
 git -C "$main" worktree add -q --detach "$root/wt"
-pin=$(sed -n 's|.*/tree/\([0-9a-f]\{40\}\)/.*|\1|p' "$src/user/global-skills")
 # The worktree's own copy pins another commit; the script must read the main checkout's.
 sed "s/$pin/0000000000000000000000000000000000000000/" "$main/user/global-skills" >"$root/wt/user/global-skills"
 

@@ -1,10 +1,10 @@
 #!/bin/sh
-# Tests the report of skills/ste100-replies/scripts/check_ste.py on small texts. The texts use
+# Tests the report of skills/ste100/scripts/check_ste.py on small texts. The texts use
 # made-up words, so the dictionary does not change the result. Needs python3.
-# Usage: tests/ste100-replies/check_ste
+# Usage: tests/ste100/check_ste
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-script=$here/../../skills/ste100-replies/scripts/check_ste.py
+script=$here/../../skills/ste100/scripts/check_ste.py
 [ -f "$script" ] || { echo "missing script: $script" >&2; exit 1; }
 command -v python3 >/dev/null || { echo 'missing required tool: python3' >&2; exit 1; }
 
@@ -38,6 +38,21 @@ expect 'entries keep the sequence of their first lines' 1 \
 expect 'one word in two sentences of one line names that line one time' 1 \
   "L1 [1.1] 'zzqx' $unknown$nl    > The zzqx is cold.$nl${nl}2 findings, 0 notes" \
   'The zzqx is cold. The zzqx is hot.'
+
+# A term of the GLOSSARY.md at the root of the repository that holds the file is a technical noun.
+repo=$(mktemp -d)
+trap 'rm -rf "$repo"' EXIT
+mkdir -p "$repo/.git" "$repo/docs"
+printf '# Words\n\n**Zzqx**:\nA made-up item.\n' > "$repo/GLOSSARY.md"
+printf 'The zzqx is clean. The zzqxes are cold.\n' > "$repo/docs/a.md"
+status=0
+out=$(python3 -I -B "$script" "$repo/docs/a.md") || status=$?
+if [ "$status" = 0 ] && [ "$out" = "${nl}0 findings, 0 notes" ]; then
+  echo 'ok   a GLOSSARY.md term of the repository is not a finding'
+else
+  echo "FAIL a GLOSSARY.md term of the repository is not a finding: exit $status, stdout '$out'"
+  failed=1
+fi
 
 [ "$failed" = 0 ] || exit 1
 echo 'All check_ste tests passed.'
