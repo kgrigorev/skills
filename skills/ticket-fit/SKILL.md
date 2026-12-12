@@ -63,7 +63,8 @@ doc defines it). With no argument, use each ticket set of each repo in this sess
 6. **Cost.** Measure what merged tickets cost, by size. The usage window covers every repo, thus
    read the three newest agent loop logs ([LOG.md](../agent-loop/LOG.md)) by creation date of each
    repo in this session, open and closed, that have a ticket range. Use each ticket row whose
-   "% at claim" and "% at end" are in one weekly window (an end below the claim shows a reset):
+   "% at claim" and "% at end" are in one weekly window (an end below the claim shows a reset)
+   and whose "% at end" is not marked "shared":
    - **Share:** cut the percent axis of the log at each claim and each end. Divide each segment
      evenly between the rows whose range covers it, and add up the parts of each row. A merged
      ticket's share also holds the shares of its earlier failed rows.
@@ -72,8 +73,10 @@ doc defines it). With no argument, use each ticket set of each repo in this sess
 
    The cost of a size is the median share of the merged tickets of that size, and its range is
    the lowest and the highest share. The logs do not record the model, so the range is for the session model; Sonnet costs
-   less, by an amount that no log measures. Done when each size has a median, a range and its
-   ticket count, or "no measurement".
+   less, by an amount that no log measures. A size with fewer than 3 merged tickets takes the
+   median and range of the next larger size, marked "from <size>"; the large size then has "no
+   measurement". Done when each size has a median, a range and its ticket count, or "no
+   measurement".
 7. **Room.** A running loop is an open log of a repo in this session whose state is not stopped.
    For each one, reserve the cost still ahead of its Goal: the Goal of its kickoff and each later
    owner change in its loop data, with the ticket cost recorded there. A Goal ticket that has not

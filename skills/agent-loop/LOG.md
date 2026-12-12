@@ -35,6 +35,10 @@ sentences on what a user can now do, or "No change for users: ...".>
 |---|---|---|---|---|---|
 ```
 
+"% at end" is a number, written when the ticket merges, parks or fails, or the loop stops. When
+another run spent quota in the same window while the ticket ran, add "shared" after the number,
+because its cost then holds that run's spend.
+
 ## Loop data comment
 
 The loop id, the start percent and time, the coordinator's folder, the repo profile, the kickoff
