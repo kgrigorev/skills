@@ -164,9 +164,10 @@ stack and merges them in one step). Start the stack with `gh stack init <first b
 bases it on the default branch, and commit the first layer. For each further layer,
 `gh stack add <branch>` creates the branch on top and checks it out; commit that layer there.
 Then run `gh stack submit --open`. To adopt branches you already have, list them bottom to top:
-`gh stack init <b1> <b2> <b3>`. After a lower layer changes or merges (`gh stack view` shows
-"Needs rebase"): `gh stack rebase`, then `gh stack submit`. Both rewrite pushed branches, so ask
-the owner first.
+`gh stack init <b1> <b2> <b3>`. After a lower layer changes, merge it into each branch above as
+in STACKS.md "Build a stack": GitHub keeps the stack linked. When the owner wants a linear history,
+update the stack with `gh stack rebase`, then `gh stack submit` instead. Both rewrite pushed
+branches, so ask the owner first.
 
 `gh stack submit` without a terminal uses generated titles, leaves new PRs as drafts unless you
 pass `--open`, and assigns no one. Fix each PR with

@@ -55,7 +55,8 @@ A **Stack** that GitHub holds as one unit, so that one command merges all of it.
 
 **Merge up**:
 To bring the branch of each lower **Layer** of a **Stack** into each **Layer** above it, from the
-bottom up. In a **Linked stack**, a rebase does the merge up.
+bottom up. A merge does it, also in a **Linked stack**; a rebase does it only when the owner wants a
+linear history.
 _Avoid_: merge upward
 
 **Pin**:
