@@ -46,12 +46,12 @@ state -q .state` must print `OPEN`.
 4. **Build:** read `~/.agents/skills/implement/SKILL.md` and do its steps on the ticket. Its
    ticket fetch is step 1, and its `code-review` call is step 5. Use its
    `tdd` seams, but pick them yourself and name each in the PR with what it misses. Before the
-   first commit, size the change: estimate it against the budget of `pull-request` "Open a PR".
-   Over the budget, read its `STACKS.md` and name the layers in dependency order, then build them
-   bottom up, one commit per layer. Within the budget, make one commit for each self-contained
-   step. Make each commit with the `commit` skill. Before each one:
-   1. Stage the step. For a layer, check that the staged diff fits the budget, and split what
-      does not before you commit.
+   first commit, size the change by the reviewer's budget in `pull-request` "Open a PR". Agent
+   review has no line cap. Over the budget, read its `STACKS.md` and name the layers in
+   dependency order, then build them bottom up, one commit per layer. Within the budget, make one
+   commit for each self-contained step. Make each commit with the `commit` skill. Before each one:
+   1. Stage the step. For a layer, check that the staged diff is that layer alone and within
+      the budget, and split it before you commit if it is not.
    2. In a JSON file outside the repo, write one break for each behaviour that the step adds,
       error paths included. Run `<this-skill-dir>/scripts/break-check <file>`; its header gives
       the format.
