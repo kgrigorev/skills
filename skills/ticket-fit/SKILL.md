@@ -64,8 +64,8 @@ doc defines it). With no argument, use each ticket set of each repo in this sess
    read the three newest agent loop logs ([LOG.md](../agent-loop/LOG.md)) by creation date of each
    repo in this session, open and closed, that have a ticket row with a range. Use each ticket
    row whose range is in one weekly window, shared rows included. Take the cost of a size from
-   measured tickets only. [LOG.md](../agent-loop/LOG.md) defines both terms under the Tickets
-   table:
+   measured tickets only. [LOG.md](../agent-loop/LOG.md) defines a range in one weekly window and
+   a measured ticket under the Tickets table:
    - **Share:** cut the percent axis of the log at each claim and each end. Divide each segment
      evenly between the rows whose range covers it, and add up the parts of each row. A merged
      ticket's share also holds the shares of its earlier failed rows.
