@@ -1,7 +1,7 @@
 ---
 name: ticket-fit
 description: List the tickets that are ready now, smallest first, with a model, an effort and a measured cost for each.
-argument-hint: "[ticket set] [percent used]"
+argument-hint: "[ticket set] [percent used, such as 40%]"
 disable-model-invocation: true
 ---
 
@@ -13,16 +13,17 @@ and the command that starts it. The owner decides what to spend. This skill only
 `frontier` claims and builds the ticket that the owner selects.
 
 `$ARGUMENTS` can give one ticket set (a `.scratch` folder, a label or a map issue, as the repo's
-tracker doc defines it), the percent used, or both. With no ticket set, use each ticket set of each
-repo in this session.
+tracker doc defines it), the percent used, or both. The percent ends in `%`, such as `40%`. With
+no ticket set, use each ticket set of each repo in this session.
 
 ## Steps
 
 1. **Usage.** Read the percent of each weekly window of the plan, and the reset time. In the
    Claude desktop app, `get_usage` gives them. In a cloud session, `get_session` gives the reset
    time (`resetsAt`) and no percent. The all-models window limits each model. Without a reading,
-   use the percent of the argument, or ask the owner for it. Done when the reply gives the percent
-   used in each window and the reset time.
+   use the percent of the argument as the highest window, or ask the owner for the percent.
+   Outside a cloud session, also ask the owner for the session effort (step 5). Done when you
+   have the percent used in each window or the highest one, the reset time and the session effort.
 2. **Repo.** Read `AGENTS.md` or `CLAUDE.md`, and record these items:
    - the tracker doc, and whether it says how to fetch, claim and close a ticket, as `frontier`
      needs
@@ -53,7 +54,7 @@ repo in this session.
 5. **Model.** Give each candidate a model and an effort from this table. The first row that
    agrees with the ticket applies. The session model is the model that you use for design, and
    the session effort is the effort that you run at (`effort_level` of `get_session` in a cloud
-   session).
+   session, elsewhere the owner's answer of step 1).
    Shared code is code that another project or package of the repo imports.
 
    | The ticket | Model | Effort |
@@ -95,8 +96,11 @@ repo in this session.
       the same files).
    3. One line for each removed ticket and for each set with no ready ticket, with its reason.
    4. The next command for each ticket in table order while the running total of medians stays
-      within the room: `/model <model ID>` and `/effort <level>`, with the model ID and
-      the level written out, then `/frontier <ticket>`.
+      within the room: `/model <model>` and `/effort <level>`, with the level written out, then
+      `/frontier <ticket>`. The model is `sonnet` for Sonnet, and the model ID in your context for
+      the session model. On the owner's machine, the typed commands save each value as the
+      default for new sessions; to change only this session, the owner selects the model and the
+      level in the `/model` picker and presses `s`.
       Mark each ticket whose range top is more than the room as "can cost more than the room".
       When the first ticket's median is already more than the room, write "No ticket fits" and
       the reset time.
