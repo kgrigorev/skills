@@ -9,18 +9,19 @@ do.
 
 **Merge without GraphQL.** When the harness refuses GraphQL, merge a lone PR with "Merge a PR",
 pinned to the head whose checks you read, with no stack query. A lone PR is based on the default
-branch, and no open PR is based on its head
-(`gh api 'repos/{owner}/{repo}/pulls?state=open&base=<head branch>'` prints `[]`). In these cases,
-continue until the merge and then stop, so that the owner merges:
+branch, and no open PR is based on its head ("PRs based on a branch" in "Open and update" prints
+`[]`). Stop before the merge, so that the owner merges, in these cases:
 
 - Two PRs or more: `gh stack merge` and `scripts/land-squash-stack` use GraphQL.
 - A branch with a merge queue, or one that "Merge queue" cannot clear without GraphQL: the queue
   poll uses GraphQL.
 
 At the stop, give the owner for each PR the head sha whose checks you read and the exact merge
-command, with the method that "Merge settings" chooses: for a lone PR, the command of "Merge a PR"
-with that sha; for a stack, the commands of "Merge a stack" with the method flag, and its stack
-query, which selects the command.
+command: for a lone PR, the command of "Merge a PR" with that sha and the method that "Merge
+settings" chooses; on a branch with a merge queue, or one not cleared, the `gh pr merge` command of
+"Merge queue" with `--match-head-commit <sha>`, and the queue query; for a stack, the commands of
+"Merge a stack" with the method flag, and its stack query, which the owner runs first to select the
+command.
 
 ## Open and update
 
@@ -345,7 +346,7 @@ adding the first PR, run `git fetch origin` and check that every branch in the s
 tip of the one below it (`git merge-base --is-ancestor origin/<lower> origin/<upper>`); merge up any
 missing commits first. For each layer, record `<head>` (`git rev-parse origin/<branch>`),
 add the PR as in "Merge queue", and wait until it says `MERGED` before you move the next PR as in
-step 2 above. With a `mergeMethod` of `MERGE`, wait for `<next>`'s checks and repeat. With
+step 2 above. With a queue method of `MERGE`, wait for `<next>`'s checks and repeat. With
 `SQUASH`, run `git fetch origin` and check out `<next branch>` at `origin/<next branch>` before
 you add `<next>`: if `git rev-parse origin/<default branch>^{tree} <head>^{tree}` prints one value
 twice, run `git merge -s ours --no-edit origin/<default branch>` and push; else if `<squash
