@@ -5,13 +5,22 @@ The commands use `gh api` REST calls, because some harnesses refuse GitHub Graph
 `gh pr`, `gh repo view`, `gh api graphql`, `scripts/land-squash-stack` and `scripts/prune-merged`
 use GraphQL. If the harness refuses GraphQL, continue with the REST calls and do not wait for the
 owner. In your report, tell the owner which data you could not see and which steps you could not
-do. These two queries select the merge command:
+do.
 
-- The query in "Merge a stack" that reads the stack number.
-- The query in "Merge queue" that finds the queue of a branch.
+**Merge without GraphQL.** When the harness refuses GraphQL, merge a lone PR with "Merge a PR",
+pinned to the head whose checks you read, with no stack query. A lone PR is based on the default
+branch, and no open PR is based on its head
+(`gh api 'repos/{owner}/{repo}/pulls?state=open&base=<head branch>'` prints `[]`). In these cases,
+continue until the merge and then stop, so that the owner merges:
 
-If the harness refuses one of these two queries, continue until the merge. Then stop and let the
-owner do the merge. Without the stack query, the run cannot know if GitHub linked the stack.
+- Two PRs or more: `gh stack merge` and `scripts/land-squash-stack` use GraphQL.
+- A branch with a merge queue, or one that "Merge queue" cannot clear without GraphQL: the queue
+  poll uses GraphQL.
+
+At the stop, give the owner for each PR the head sha whose checks you read and the exact merge
+command, with the method that "Merge settings" chooses: for a lone PR, the command of "Merge a PR"
+with that sha; for a stack, the commands of "Merge a stack" with the method flag, and its stack
+query, which selects the command.
 
 ## Open and update
 
@@ -131,8 +140,18 @@ merge queue, follow "Merge queue". Done when
 
 ## Merge queue
 
-A branch has a merge queue when this query returns a value; its `mergeMethod` is the queue's
-method:
+A branch has a merge queue when a ruleset on it holds a `merge_queue` rule. This command prints the
+rule, and its `parameters.merge_method` is the queue's method:
+
+```sh
+gh api 'repos/{owner}/{repo}/rules/branches/<default branch>' \
+  --jq '[.[] | select(.type == "merge_queue")] | first // empty'
+```
+
+Classic branch protection can also require a merge queue, and neither its REST read nor the rules
+read shows that setting. Thus, when the command prints nothing and the classic protection read of
+"Checks and reviews" does not answer `Branch not protected`, the branch has a queue when this query
+returns a value; its `mergeMethod` is the queue's method:
 
 ```sh
 gh api graphql -F owner='{owner}' -F name='{repo}' -F branch='<default branch>' \

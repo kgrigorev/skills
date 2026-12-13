@@ -49,21 +49,25 @@ the PR above it, and none above the named PR. Stop and report on:
 
 Check whether GitHub linked the stack, with the query in `GITHUB.md` "Merge a stack" on the bottom
 PR. A lone PR that prints a stack number stops the run for the owner: GitHub holds a stack this walk
-did not find.
+did not find. Also find whether the default branch has a merge queue (`GITHUB.md` "Merge queue").
+When the harness refuses GraphQL, `GITHUB.md` "Merge without GraphQL" tells whether the run merges
+or stops before the merge.
 
 **Rights.** The run writes with the owner's rights: PR comments, pushes to the PR branches, title
 and body edits, and the merge of step 4. Before step 2, ask the owner one question for each of
 these that their messages in this session do not give. The answer holds for the whole run. Without
-the merge, the run ends at step 3 with the stack ready.
+the merge, the run ends at step 3 with the stack ready. When the run stops before the merge, ask
+nothing about the merge: say in one line of the rights message that the run stops before the merge,
+and why.
 
-**CI state.** When the owner gives the merge right or you ask for it, also read the check runs on
-each PR's head and the annotations of each run that failed, one time, with the commands of
-`GITHUB.md` "Checks and reviews". When every failing run has an annotation that starts `The job was
-not started`, ask in the same message as the rights whether to merge without CI, with the repo's
-check of step 3 as the evidence. A yes is the owner's word, that "Repo doc" and step 4 ask for, to
-merge past checks that did not start, on each head of this run. It does not cover a check that
-failed for another reason. When no run failed, or a failing run has no such annotation, ask nothing
-more.
+**CI state.** When the owner gives the merge right or you ask for it, and the run does not stop
+before the merge, also read the check runs on each PR's head and the annotations of each run that
+failed, one time, with the commands of `GITHUB.md` "Checks and reviews". When every failing run has
+an annotation that starts `The job was not started`, ask in the same message as the rights whether
+to merge without CI, with the repo's check of step 3 as the evidence. A yes is the owner's word,
+that "Repo doc" and step 4 ask for, to merge past checks that did not start, on each head of this
+run. It does not cover a check that failed for another reason. When no run failed, or a failing run
+has no such annotation, ask nothing more.
 
 **Gate files.** Run `git fetch origin`, then list the gate-file diffs of each PR. They are the diffs
 of the files that the repo instructions name as gate files. Read these instructions as the default
@@ -290,8 +294,10 @@ A title or body edit starts again each workflow that runs on a PR's `edited` act
 lists `edited` in its `pull_request` or `pull_request_target` types. Before the merge, wait until
 each required check of such a workflow has a run that started after the edit.
 
-Merge only when the owner's message in this session names the merge; otherwise say the stack is
-ready and stop. Before the first merge, repeat step 1 and wait for pending required checks on the
+When step 1 found that the run stops before the merge, do the checks below, then stop with the
+report of `GITHUB.md` "Merge without GraphQL", with the head that the tree check passed. Otherwise,
+merge only when the owner's message in this session names the merge; else say the stack is ready
+and stop. Before the first merge, repeat step 1 and wait for pending required checks on the
 head that the tree check below passes, as `GITHUB.md` "Checks and reviews" says: a failed one
 stops the run, and so does a never-started one unless the owner said yes to merge without CI in
 step 1. Then run `git fetch origin` and check that:
@@ -329,4 +335,5 @@ and which stay open.
 Done when every PR is merged (`GITHUB.md` "Merge a PR") and the default branch passes the tree
 check of `GITHUB.md` "Merge a stack", with the top head the tree check passed; another tree means
 the default branch moved during or after the merge, or the landing is wrong, so report both hashes
-to the owner. Report each PR's final counts and comment URL.
+to the owner. When the run stops before the merge, done when the owner has that report for each
+PR. Report each PR's final counts and comment URL.
