@@ -261,21 +261,24 @@ unpushed, with the PR's counts and comment URL.
 Then run the repo's check command on the top branch with no other suite running; for two PRs or
 more, run `git fetch origin` first. For one PR, note the head the check ran on.
 
-Done when the stack is settled and the check is green, and also: for two PRs or more, each PR's
-last stack review names its current head and reports critical=0 and important=0; for one PR, its
-branch holds the default branch's tip. Otherwise merge nothing and report.
+**Text check.** A squash merge makes the title and body of a PR the commit message. Examine them
+with the text checks of `AGENTS.md` files and skills that you obey. If a PR can change a file of
+these checks, use the copy in a worktree of `origin/<default>` (`PROMPTS.md` "Worktrees"). Remove
+that worktree after the checks. Correct each problem with a title or body edit (step 1 "Rights",
+`GITHUB.md` "Open and update"). If the rules of the check tell you to keep the text, keep it. An
+edit of the title or body does not change the head, thus a new review is not necessary. After a
+return to step 3, do the text check again.
+
+Done when the stack is settled, the check is green and the title and body of each PR passed the
+text check, and also: for two PRs or more, each PR's last stack review names its current head and
+reports critical=0 and important=0; for one PR, its branch holds the default branch's tip.
+Otherwise merge nothing and report.
 
 ## 4. Merge
 
-A squash merge makes the title and body of a PR the commit message. Before the first merge, examine
-them with the text checks of `AGENTS.md` files and skills that you obey. If a PR can change a file
-of these checks, use the copy in a worktree of `origin/<default>` (`PROMPTS.md` "Worktrees"). Remove
-that worktree after the checks. Correct each problem with a title or body edit (step 1 "Rights",
-`GITHUB.md` "Open and update"). If the rules of the check tell you to keep the text, keep it.
-
-An edit of the title or body does not change the head, thus a new review is not necessary. An edit
-starts again each workflow that lists `edited` in its `pull_request` types. Wait until each required
-check of such a workflow has a run that started after the edit.
+A title or body edit starts again each workflow that runs on a PR's `edited` activity: one that
+lists `edited` in its `pull_request` or `pull_request_target` types. Before the merge, wait until
+each required check of such a workflow has a run that started after the edit.
 
 Merge only when the owner's message in this session names the merge; otherwise say the stack is
 ready and stop. Before the first merge, repeat step 1 and wait for pending required checks on the
