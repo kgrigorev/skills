@@ -62,17 +62,17 @@ doc defines it). With no argument, use each ticket set of each repo in this sess
    Done when each candidate has a model, an effort and the reason.
 6. **Cost.** Measure what merged tickets cost, by size. The usage window covers every repo, thus
    read the three newest agent loop logs ([LOG.md](../agent-loop/LOG.md)) by creation date of each
-   repo in this session, open and closed, that have a ticket range. Use each ticket row whose
-   "% at claim" and "% at end" are in one weekly window (an end below the claim shows a reset):
+   repo in this session, open and closed, that have a ticket row with a range. Use each ticket
+   row whose range is in one weekly window, shared rows included. Take the cost of a size from
+   measured tickets only. [LOG.md](../agent-loop/LOG.md) defines a range in one weekly window and
+   a measured ticket under the Tickets table:
    - **Share:** cut the percent axis of the log at each claim and each end. Divide each segment
      evenly between the rows whose range covers it, and add up the parts of each row. A merged
-     ticket's share also holds the shares of its earlier failed rows. Rows with a "shared" mark
-     take part in the cuts and the division, but a merged ticket with a "shared" row is not
-     measured.
+     ticket's share also holds the shares of its earlier failed rows.
    - **Size:** the changed lines of the ticket's merged PRs, added up:
      `gh api repos/<owner>/<repo>/pulls/<n> --jq '.additions + .deletions'`.
 
-   The cost of a size is the median share of the merged tickets of that size, and its range is
+   The cost of a size is the median share of the measured tickets of that size, and its range is
    the lowest and the highest share. The logs do not record the model, so the range is for the
    session model; Sonnet costs less, by an amount that no log measures. A size with fewer than 3
    measured tickets of its own takes the median and range of the nearest larger size with 3 or

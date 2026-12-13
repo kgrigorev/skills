@@ -41,6 +41,12 @@ same quota while the ticket ran: the owner said so, or a ticket or PR of the own
 outside this loop, in any repo, open or closed, had an update in that time. When unsure, add
 "shared". A shared row's cost holds that other spend.
 
+A row's **range** runs from its "% at claim" to its "% at end". The range is in one weekly window
+when the end is not below the claim; an end below the claim shows a reset between them, and the
+range measures nothing. A **measured ticket** is a merged ticket whose merged row has a range in
+one window and whose rows have no "shared" mark. [agent-loop](SKILL.md) "Start" step 3 and
+[ticket-fit](../ticket-fit/SKILL.md) step 6 (Cost) read ticket costs from measured tickets only.
+
 ## Loop data comment
 
 The loop id, the start percent and time, the coordinator's folder, the repo profile, the kickoff
