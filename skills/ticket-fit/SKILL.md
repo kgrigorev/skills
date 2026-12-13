@@ -90,8 +90,8 @@ doc defines it). With no argument, use each ticket set of each repo in this sess
    1. One room line: the percent used in each window, each reserve with its loop, the room and
       the reset time.
    2. A table, smallest first, of at most 12 rows, then one line "+N more" with their sizes:
-      ticket, size, files, model and effort, median cost with its range and ticket count, the
-      running total of the medians over the rows that change no file of open work, and what the
+      ticket, size, files, model and effort, median cost with its range, ticket count and mark
+      ("from <size>" or "thin"), the running total of the medians over the rows that change no file of open work, and what the
       work needs (what the check command must have to run, and the open PRs and loops that change
       the same files).
    3. One line for each removed ticket and for each set with no ready ticket, with its reason.
