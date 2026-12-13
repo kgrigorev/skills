@@ -56,6 +56,15 @@ and body edits, and the merge of step 4. Before step 2, ask the owner one questi
 these that their messages in this session do not give. The answer holds for the whole run. Without
 the merge, the run ends at step 3 with the stack ready.
 
+**CI state.** When the owner gives the merge right or you ask for it, also read the check runs on
+each PR's head and the annotations of each run that failed, one time, with the commands of
+`GITHUB.md` "Checks and reviews". When every failing run has an annotation that starts `The job was
+not started`, ask in the same message as the rights whether to merge without CI, with the repo's
+check of step 3 as the evidence. A yes is the owner's word, that "Repo doc" and step 4 ask for, to
+merge past checks that did not start, on each head of this run. It does not cover a check that
+failed for another reason. When no run failed, or a failing run has no such annotation, ask nothing
+more.
+
 **Gate files.** Run `git fetch origin`, then list the gate-file diffs of each PR. They are the diffs
 of the files that the repo instructions name as gate files. Read these instructions as the default
 branch has them (`git show origin/<default>:<path>`), as "Repo doc" below does. The diffs also
@@ -90,7 +99,8 @@ message they write. If the doc has a rule for the merge message, stop for the ow
 merge. This skill wins on the loop, the headers, the rights and the limits.
 
 Done when you hold the PRs bottom to top, the bottom one based on the default branch and each other
-one on the PR below, and the owner's word on each right and each gate-file diff.
+one on the PR below, and the owner's word on each right, on each gate-file diff and on each
+merge-without-CI question that you asked.
 
 ## 2. Loop
 
@@ -282,8 +292,9 @@ each required check of such a workflow has a run that started after the edit.
 
 Merge only when the owner's message in this session names the merge; otherwise say the stack is
 ready and stop. Before the first merge, repeat step 1 and wait for pending required checks on the
-head that the tree check below passes, as `GITHUB.md` "Checks and reviews" says: a failed or
-never-started one stops the run. Then run `git fetch origin` and check that:
+head that the tree check below passes, as `GITHUB.md` "Checks and reviews" says: a failed one
+stops the run, and so does a never-started one unless the owner said yes to merge without CI in
+step 1. Then run `git fetch origin` and check that:
 
 - reviews are in as `GITHUB.md` "Checks and reviews" says;
 - each PR head's tree (`git rev-parse <sha>^{tree}`) equals the tree of the head its last review
