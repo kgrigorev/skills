@@ -35,9 +35,11 @@ sentences on what a user can now do, or "No change for users: ...".>
 |---|---|---|---|---|---|
 ```
 
-"% at end" is a number, written when the ticket merges, parks or fails, or the loop stops. When
-another run spent quota in the same window while the ticket ran, add "shared" after the number,
-because its cost then holds that run's spend.
+A row that ran gets a number in "% at end" when its ticket merges, parks or fails, or when the
+loop stops; a skipped row has none. Add "shared" after the number when other work spent from the
+same quota while the ticket ran: the owner said so, or the work that **Room** in
+[SKILL.md](SKILL.md) counts had an update in that time. When unsure, add "shared". A shared
+row's cost holds that other spend.
 
 ## Loop data comment
 
