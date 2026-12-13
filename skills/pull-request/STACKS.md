@@ -54,11 +54,11 @@ boundaries, and each layer builds and passes the checks on its own.
 Build with the platform file's stack commands. When the repo's PR doc asks for a line naming the
 PR below, add it in the format the doc sets.
 
-Outside `gh stack`, after changing a lower layer, merge it into each branch above, bottom up, and
-push: no force-push, so no owner approval. Rebase instead only when the owner wants a linear
-history (or in a `gh stack` stack; see `GITHUB.md`). A rebase rewrites branches you already
-pushed, so the next push is a force-push: ask the owner before it. Some agent harnesses block
-force-push; then report the commands and let the owner run them.
+After changing a lower layer, merge it into each branch above, bottom up, and push: no
+force-push, so no owner approval. Rebase instead only when the owner wants a linear history. A
+rebase rewrites branches you already pushed, so the next push is a force-push: ask the owner
+before it. Some agent harnesses block force-push; then report the commands and let the owner run
+them.
 
 Done when every layer has an open PR whose base is the branch below it (the bottom one's is the
 default branch), with its title and body written by SKILL.md "Open a PR".
