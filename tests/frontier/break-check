@@ -45,6 +45,7 @@ run 'a missed break, then a caught one' 1 "[
   {\"file\":\"code\",\"old\":\"limit=10\\r\\nunused\",\"new\":\"\",\"test\":\"$check\"}]"
 has out "missed  code: 'unused=1' -> 'unused=2'"
 has out "caught  code: 'limit=10\\r\\nunused' -> ''"
+has out '1 caught, 1 missed'
 [ "$(wc -l <ran | tr -d ' ')" = 3 ] || fail 'the test command did not run once unbroken and once per break'
 
 # Each list holds a good break first, so a check that runs one break at a time would start it.
@@ -73,9 +74,17 @@ for case in 'an empty list|[]' 'not a list|{}' 'a missing key|[{"file":"code","o
   ! grep -q Traceback err || fail "a traceback: $(cat err)"
 done
 
-# The test command stops the script while the file is broken.
 setup
-run 'a stopped run restores the file' 143 "[{\"file\":\"code\",\"old\":\"limit=10\",\"new\":\"limit=11\",\"test\":\"grep -q limit=10 code || kill -TERM \$PPID\"}]"
+run 'the last lines of a failure on stderr' 0 '[{"file":"code","old":"limit=10","new":"limit=11","test":"grep -q limit=10 code || { echo first line; seq 40; echo last line; false; } >&2"}]'
+has out 'last line'
+! grep -q 'first line' out || fail "the output is not cut: $(cat out)"
+
+# The test command stops the script while the file is broken.
+for case in HUP:129 INT:130 TERM:143; do
+  setup
+  run "a run stopped by ${case%:*} restores the file" "${case#*:}" "[{\"file\":\"code\",\"old\":\"limit=10\",\"new\":\"limit=11\",\"test\":\"grep -q limit=10 code || kill -${case%:*} \$PPID\"}]"
+  ! grep -q Traceback err || fail "a traceback: $(cat err)"
+done
 
 setup
 run 'test runs write no Python bytecode' 0 "[{\"file\":\"code\",\"old\":\"limit=10\",\"new\":\"limit=11\",\"test\":\"test -n \\\"\$PYTHONDONTWRITEBYTECODE\\\" && grep -q limit=10 code\"}]"
