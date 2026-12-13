@@ -35,6 +35,12 @@ sentences on what a user can now do, or "No change for users: ...".>
 |---|---|---|---|---|---|
 ```
 
+A row that ran gets a number in "% at end" when its ticket merges, parks or fails, or when the
+loop stops; a skipped row has none. Add "shared" after the number when other work spent from the
+same quota while the ticket ran: the owner said so, or a ticket or PR of the owner's account
+outside this loop, in any repo, open or closed, had an update in that time. When unsure, add
+"shared". A shared row's cost holds that other spend.
+
 ## Loop data comment
 
 The loop id, the start percent and time, the coordinator's folder, the repo profile, the kickoff

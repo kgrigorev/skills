@@ -66,14 +66,19 @@ doc defines it). With no argument, use each ticket set of each repo in this sess
    "% at claim" and "% at end" are in one weekly window (an end below the claim shows a reset):
    - **Share:** cut the percent axis of the log at each claim and each end. Divide each segment
      evenly between the rows whose range covers it, and add up the parts of each row. A merged
-     ticket's share also holds the shares of its earlier failed rows.
+     ticket's share also holds the shares of its earlier failed rows. Rows with a "shared" mark
+     take part in the cuts and the division, but a merged ticket with a "shared" row is not
+     measured.
    - **Size:** the changed lines of the ticket's merged PRs, added up:
      `gh api repos/<owner>/<repo>/pulls/<n> --jq '.additions + .deletions'`.
 
    The cost of a size is the median share of the merged tickets of that size, and its range is
-   the lowest and the highest share. The logs do not record the model, so the range is for the session model; Sonnet costs
-   less, by an amount that no log measures. Done when each size has a median, a range and its
-   ticket count, or "no measurement".
+   the lowest and the highest share. The logs do not record the model, so the range is for the
+   session model; Sonnet costs less, by an amount that no log measures. A size with fewer than 3
+   measured tickets of its own takes the median and range of the nearest larger size with 3 or
+   more, marked "from <size>", with both ticket counts. With no such size, it uses its own
+   tickets, marked "thin", or "no measurement" when it has none. Done when each size has a
+   median, a range and its ticket count, or "no measurement".
 7. **Room.** A running loop is an open log of a repo in this session whose state is not stopped.
    For each one, reserve the cost still ahead of its Goal: the Goal of its kickoff and each later
    owner change in its loop data, with the ticket cost recorded there. A Goal ticket that has not
@@ -85,10 +90,10 @@ doc defines it). With no argument, use each ticket set of each repo in this sess
    1. One room line: the percent used in each window, each reserve with its loop, the room and
       the reset time.
    2. A table, smallest first, of at most 12 rows, then one line "+N more" with their sizes:
-      ticket, size, files, model and effort, median cost with its range and ticket count, the
-      running total of the medians over the rows that change no file of open work, and what the
-      work needs (what the check command must have to run, and the open PRs and loops that change
-      the same files).
+      ticket, size, files, model and effort, median cost with its range, ticket count and mark
+      ("from <size>" or "thin"), the running total of the medians over the rows that change no
+      file of open work, and what the work needs (what the check command must have to run, and
+      the open PRs and loops that change the same files).
    3. One line for each removed ticket and for each set with no ready ticket, with its reason.
    4. The next command for each ticket in table order while the running total of medians stays
       within the room: the model and effort to select in the harness, then `/frontier <ticket>`.

@@ -58,8 +58,9 @@ After a restart or a context loss, read the log and continue from it.
    - **Ticket cost:** for each candidate, "% at end" minus "% at claim" of the most similar clean
      ticket of the same area in the earlier agent loop logs of this repo. A clean ticket merged,
      its claim and its end are in the same weekly window (a "% at end" below the "% at claim"
-     shows a reset), and its percent range overlaps no other ticket's range in its log (two ranges
-     that share only an end point do not overlap). Without a clean ticket of the area, use the
+     shows a reset), its "% at end" is a plain number with no "shared" mark, and its percent
+     range overlaps no other ticket's range in its log (two ranges that share only an end point
+     do not overlap). Without a clean ticket of the area, use the
      largest value of a clean ticket of any area, or 1.5 when no log has a clean ticket.
    - **Room:** the `start` limit minus the percent now, minus the ticket cost of each ticket that
      another session works on now: a ticket assigned to the owner's account or an open PR by that
