@@ -197,7 +197,9 @@ earns one more Merger. A rejected push means `git fetch origin`, then one
 `git merge --no-stat origin/<branch>` of the branch whose push failed, and one more push; a second
 failure stops the run for the owner. A linked stack merges up with `gh stack checkout <PR>`,
 `gh stack rebase --no-trunk` and `gh stack submit` (`GITHUB.md` "Build a stack"): ask the owner
-before the first. After the checkout, fast-forward each local stack branch to its remote
+before the first. Run them in a merge-up worktree on the top branch, since `gh stack` needs a
+checked-out branch. If git refuses a stack branch because another worktree holds it, stop for the
+owner. After the checkout, fast-forward each local stack branch to its remote
 (`git fetch origin <branch>:<branch>`, or `git merge --ff-only --no-stat origin/<branch>` for the
 checked-out one): `submit` force-pushes local branches, so a stale one erases a Fixer's push. A
 branch that will not fast-forward holds commits the remote lacks: stop for the owner. On a
