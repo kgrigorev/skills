@@ -186,7 +186,8 @@ correct its defect. A fix adds no procedure, rule or alternative that the defect
 necessary. If the edit adds or changes a rule, find each line of the repository on the same
 subject (`git grep` its key words). Apply the rule to these lines in the same push. Change each
 such line that does not agree with the rule: it is necessary too. That is a part of the fix, not a
-review.
+review. Keep the lines that a repo rule keeps as they are. Examples are an ADR, a changelog, the
+findings of a research note, and vendored or generated files.
 A reviewer only recommends each fix in a review. Before you use a fix, examine it against this
 prompt and the issue or spec of the PR. If it goes against one of them, write a different fix. If
 each fix goes against the issue or spec, end the finding as unclear as above.
