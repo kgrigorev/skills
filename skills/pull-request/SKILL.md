@@ -23,16 +23,15 @@ every `gh` and `glab` command.
 ## Open a PR
 
 1. **Scope.** One concern. Name the PR's reviewer first, because the reviewer sets the budget:
-   - **Agent review:** the owner's words or your brief say that `settle`, or another loop of
-     reviewer and fixer agents, reviews the PR. An `agent-loop` writer's PRs have agent review.
-     The budget is one whole concern in one PR, its tests and docs included, at any line count.
-     Size it so that one fresh reviewer agent can read the whole diff and the code it touches,
-     run its tests and check each claim critically. When one reviewer cannot do that, split the
-     work into smaller concerns.
-   - **Human review:** every other PR. The budget is the repo's own line counter and size limit
-     when it names them (in its `AGENTS.md`, its scripts or its CI size job). For what it does
-     not name, use these: aim for about 200 changed lines and at most about 20 files; a PR may
-     grow to 300 lines to keep one concern whole, and only its own tests take it past 300.
+   - **Human review:** the owner's words, your brief or the repo's docs say that a person reviews
+     the PR. The budget is the repo's own line counter and size limit when it names them (in its
+     `AGENTS.md`, its scripts or its CI size job). For what it does not name, use these: aim for
+     about 200 changed lines and at most about 20 files; a PR may grow to 300 lines to keep one
+     concern whole, and only its own tests take it past 300.
+   - **Agent review:** every other PR. The budget is one whole concern in one PR, its tests and
+     docs included, at any line count. Size it so that one fresh reviewer agent can read the
+     whole diff and the code it touches, run its tests and check each claim critically. When one
+     reviewer cannot do that, split the work into smaller concerns.
 
    Without a repo counter, count with `git diff --stat -C --diff-filter=d origin/<base>...HEAD`,
    where the base is the default branch, or the branch below in a stack: added plus deleted
