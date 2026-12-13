@@ -16,5 +16,8 @@ fail="$head does not hold $1 at $tip"
 git cat-file -e "$tip^{commit}" 2>/dev/null || { echo "$fail"; exit 1; }
 status=0
 git merge-base --is-ancestor "$tip" "$head" || status=$?
+# merge-base also gives 1 when it skips a commit that it cannot read, as old git versions and
+# a commit-graph make it do. A walk of both histories fails then.
+[ "$status" -ne 1 ] || git rev-list "$tip" "$head" >/dev/null || status=2
 [ "$status" -ne 1 ] || { echo "$fail"; exit 1; }
 [ "$status" -eq 0 ] || { echo "holds-tip: git could not compare $tip and $head" >&2; exit 2; }

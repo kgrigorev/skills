@@ -524,6 +524,25 @@ expect 'a merge that moves a PR file by directory rename is not' 1 "$dirs_head m
   "$bin/catch-up" "$dirs_pr" "$dirs_head" main
 rm -f "$(git rev-parse --git-dir)/objects/$(git rev-parse "main^{tree}" | sed 's|^..|&/|')"
 expect 'a tree git cannot read is an error, not a pass' 2 '' "$bin/catch-up" "$dirs_pr" "$dirs_head" main
+# lose <commit>: deletes the loose object of <commit>.
+lose() { rm -f "$(git rev-parse --git-dir)/objects/$(echo "$1" | sed 's|^..|&/|')"; }
+git checkout -q --detach "$dirs_pr"
+git commit -q --allow-empty -m 'below reviewed'
+below=$(git rev-parse HEAD)
+git commit -q --allow-empty -m reviewed
+lost_pr=$(git rev-parse HEAD)
+git commit -q --allow-empty -m 'after reviewed'
+lose "$below"
+expect 'catch-up: a commit below <reviewed> that git cannot read is an error' 2 '' \
+  "$bin/catch-up" "$lost_pr" "$(git rev-parse HEAD)" main
+git checkout -q --detach "$dirs_pr"
+git rev-parse HEAD | git commit-graph write --stdin-commits
+git commit -q --allow-empty -m gap
+gap=$(git rev-parse HEAD)
+git commit -q --allow-empty -m 'after gap'
+lose "$gap"
+expect 'catch-up: a commit past the commit-graph that git cannot read is an error' 2 '' \
+  "$bin/catch-up" "$dirs_pr" "$(git rev-parse HEAD)" main
 
 # holds-tip: a PR head in a clone, and a second clone that moves main on origin.
 git init -q --bare -b main "$root/holds-origin.git"
@@ -557,6 +576,24 @@ gap=$(git rev-parse HEAD)
 git commit -q --allow-empty -m 'after gap'
 rm -f "$(git rev-parse --git-dir)/objects/$(echo "$gap" | sed 's|^..|&/|')"
 expect 'holds-tip: a commit git cannot read is an error, not a pass' 2 '' \
+  "$bin/holds-tip" main "$(git rev-parse HEAD)"
+git checkout -q --detach origin/main
+git rev-parse HEAD | git commit-graph write --stdin-commits
+git commit -q --allow-empty -m 'gap past the graph'
+gap=$(git rev-parse HEAD)
+git commit -q --allow-empty -m 'after the gap'
+lose "$gap"
+expect 'holds-tip: a commit past the commit-graph that git cannot read is an error' 2 '' \
+  "$bin/holds-tip" main "$(git rev-parse HEAD)"
+rm -rf "$(git rev-parse --git-dir)/objects/info/commit-graph" "$(git rev-parse --git-dir)/objects/info/commit-graphs"
+git checkout -q --detach origin/main
+git commit -q --allow-empty -m 'below the tip'
+below=$(git rev-parse HEAD)
+git commit -q --allow-empty -m tip
+git push -q origin HEAD:main
+git commit -q --allow-empty -m 'after the tip'
+lose "$below"
+expect 'holds-tip: a commit below the tip that git cannot read is an error' 2 '' \
   "$bin/holds-tip" main "$(git rev-parse HEAD)"
 git remote set-url origin "$root/no-such.git"
 expect 'holds-tip: an origin it cannot read is an error' 2 '' "$bin/holds-tip" main "$tip_head"

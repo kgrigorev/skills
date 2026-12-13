@@ -24,6 +24,9 @@ name=$3
 ancestor() {
   status=0
   git merge-base --is-ancestor "$1" "$2" || status=$?
+  # merge-base also gives 1 when it skips a commit that it cannot read, as old git versions and
+  # a commit-graph make it do. A walk of both histories fails then.
+  [ "$status" -ne 1 ] || git rev-list "$1" "$2" >/dev/null || status=2
   [ "$status" -le 1 ] || { echo "catch-up: git could not compare $1 and $2" >&2; exit 2; }
   return "$status"
 }
