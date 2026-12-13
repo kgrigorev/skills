@@ -543,6 +543,11 @@ git commit -q --allow-empty -m 'after gap'
 lose "$gap"
 expect 'catch-up: a commit past the commit-graph that git cannot read is an error' 2 '' \
   "$bin/catch-up" "$dirs_pr" "$(git rev-parse HEAD)" main
+past=$(git commit-tree "$dirs_pr^{tree}" -p main -m 'main past head')
+git update-ref refs/heads/main "$(git commit-tree "$dirs_pr^{tree}" -p "$past" -m 'main tip')"
+lose "$past"
+expect 'catch-up: a commit on <default> past <head> that git cannot read is an error' 2 '' \
+  "$bin/catch-up" "$dirs_pr" "$dirs_head" main
 
 # holds-tip: a PR head in a clone, and a second clone that moves main on origin.
 git init -q --bare -b main "$root/holds-origin.git"
