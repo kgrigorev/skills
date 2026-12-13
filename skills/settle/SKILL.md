@@ -43,9 +43,9 @@ the PR above it, and none above the named PR. Stop and report on:
   `base.repo.full_name`) or is not yours (`user.login` against `gh api user -q .login`);
 - a walk that ends on another base, or a second PR on one base;
 - an open PR based on the named PR's head: the named PR settles only with the stack above it.
-  Walk up to the top PR with the same checks, and list each PR's gate-file diffs. Then, in one
-  message, give the PR URLs and ask whether the owner meant that stack, together with the "Rights"
-  and "Gate files" questions for it.
+  Walk up to the top PR with the same checks, with none above the top PR in place of none above
+  the named PR, and list each PR's gate-file diffs. Then, in one message, give the PR URLs and ask
+  whether the owner meant that stack, together with the "Rights" and "Gate files" questions for it.
 
 Check whether GitHub linked the stack, with the query in `GITHUB.md` "Merge a stack" on the bottom
 PR. A lone PR that prints a stack number stops the run for the owner: GitHub holds a stack this walk
