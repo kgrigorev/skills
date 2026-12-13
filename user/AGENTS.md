@@ -26,12 +26,14 @@
   end of its output.
 - When a check stays red after two honest attempts, stop and report what you tried.
 - **Weaker verification:** get my explicit approval of the exact final diff before you weaken a
-  check. Weakening is an edit to a gate file (a file, or a part of a file, that the repo names as
-  a gate file, a check script, a hook, a CI workflow, a linter or test config, an existing test),
-  a dropped or relaxed assertion, a skipped check, a wider exception, or a commit or a push that
-  skips a hook (`--no-verify`, a skip variable). Ask me yourself, in the agent that makes the
-  edit. A yes that another agent passes on is not approval. Green checks and an agent's own
-  approval are not approval. When you cannot ask me, stop and report the edit you need.
+  check. Before you ask, apply the diff to a copy of the repo and run the check there, so that the
+  diff you show is the one that passes. Weakening is an edit to a gate file (a file, or a part of
+  a file, that the repo names as a gate file, a check script, a hook, a CI workflow, a linter or
+  test config, an existing test), a dropped or relaxed assertion, a skipped check, a wider
+  exception, or a commit or a push that skips a hook (`--no-verify`, a skip variable). Ask me
+  yourself, in the agent that makes the edit. A yes that another agent passes on is not approval.
+  Green checks and an agent's own approval are not approval. When you cannot ask me, stop and
+  report the edit you need.
 
 # Writing in my name
 
