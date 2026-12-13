@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Break check: apply each break to a file, run its test command, and restore the file.
+
+Usage: break-check <list.json>
+
+The list is a JSON array with one object of four strings per break:
+  [{"file": "src/a.py", "old": "x > 0", "new": "x >= 0", "test": "pytest -q tests/test_a.py"}]
+"old" must occur exactly once in "file". Paths are relative to the current folder, and sh runs
+"test" there.
+
+Each test command first runs on the unbroken files and must pass. Then each break prints one line:
+  caught  the test command failed on the broken file; its last output lines follow
+  missed  the test command passed
+
+Exit status: 0 every break caught, 1 a break missed, 2 nothing is proven: a bad list, an "old"
+that does not occur exactly once, or a test command that fails on the unbroken files.
+"""
+
+import json
+import os
+import pathlib
+import signal
+import subprocess
+import sys
+
+KEYS = ("file", "old", "new", "test")
+TAIL = 15
+
+
+def die(message):
+    print(f"break-check: {message}", file=sys.stderr)
+    sys.exit(2)
+
+
+def count(text, part):
+    """Count the matches of part in text, overlapping ones too."""
+    found, at = 0, text.find(part)
+    while at >= 0:
+        found, at = found + 1, text.find(part, at + 1)
+    return found
+
+
+def load(path):
+    """Read the list and check every break before any file changes."""
+    try:
+        breaks = json.loads(pathlib.Path(path).read_bytes())
+    except (OSError, ValueError) as error:
+        die(f"cannot read {path}: {error}")
+    if not isinstance(breaks, list) or not breaks:
+        die(f"{path} must hold a JSON array with at least one break")
+    errors = []
+    for number, item in enumerate(breaks, 1):
+        if not isinstance(item, dict) or not all(isinstance(item.get(key), str) for key in KEYS):
+            errors.append(f"break {number} needs the strings {', '.join(KEYS)}")
+        elif not item["old"] or item["old"] == item["new"]:
+            errors.append(f"break {number} needs an 'old' text that 'new' changes")
+        else:
+            try:
+                found = count(pathlib.Path(item["file"]).read_bytes(), item["old"].encode())
+            except OSError as error:
+                errors.append(f"break {number}: {error}")
+                continue
+            if found != 1:
+                errors.append(f"break {number}: {item['old']!r} occurs {found} times in {item['file']}, not once")
+    if errors:
+        die("\n".join(errors))
+    return breaks
+
+
+def run(command):
+    # A cached .pyc of one break can pass for the next one of the same size in the same second.
+    result = subprocess.run(
+        command,
+        shell=True,
+        env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+    )
+    tail = result.stdout.decode(errors="replace").splitlines()[-TAIL:]
+    return result.returncode == 0, "".join(f"    {line}\n" for line in tail)
+
+
+def stop(number, _frame):
+    # An exit by exception runs the `finally` that restores the file.
+    sys.exit(128 + number)
+
+
+def main():
+    if len(sys.argv) != 2:
+        die("usage: break-check <list.json>")
+    breaks = load(sys.argv[1])
+    for number in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM):
+        signal.signal(number, stop)
+    for command in dict.fromkeys(item["test"] for item in breaks):
+        passed, output = run(command)
+        if not passed:
+            die(f"this test command fails on the unbroken files: {command}\n{output}")
+    missed = 0
+    for item in breaks:
+        path = pathlib.Path(item["file"])
+        original = path.read_bytes()
+        try:
+            path.write_bytes(original.replace(item["old"].encode(), item["new"].encode()))
+            passed, output = run(item["test"])
+        finally:
+            path.write_bytes(original)
+        missed += passed
+        verdict = "missed" if passed else "caught"
+        print(f"{verdict}  {item['file']}: {item['old']!r} -> {item['new']!r}", flush=True)
+        if not passed:
+            print(output, end="", flush=True)
+    print(f"{len(breaks) - missed} caught, {missed} missed")
+    sys.exit(1 if missed else 0)
+
+
+if __name__ == "__main__":
+    main()

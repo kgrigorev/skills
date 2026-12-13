@@ -45,17 +45,24 @@ state -q .state` must print `OPEN`.
    ticket as taken.
 4. **Build:** read `~/.agents/skills/implement/SKILL.md` and do its steps on the ticket. Its
    ticket fetch is step 1, and its `code-review` call is step 5. Use its
-   `tdd` seams, but pick them yourself and name each in the PR with what it misses. Make one
-   commit for each self-contained step with the `commit` skill. Before each commit:
-   1. Stage the step.
-   2. Break each behaviour that the step adds, error paths included, one at a time.
-   3. Undo each break with `git restore <file>`. If the file has unstaged work, edit it back.
-   4. For each break that no test caught, add a test and stage it. Break the code again, see
-      the test fail, and undo the break.
+   `tdd` seams, but pick them yourself and name each in the PR with what it misses. Before the
+   first commit, size the change: estimate it against the budget of `pull-request` "Open a PR".
+   Over the budget, read its `STACKS.md` and name the layers in dependency order, then build them
+   bottom up, one commit per layer. Within the budget, make one commit for each self-contained
+   step. Make each commit with the `commit` skill. Before each one:
+   1. Stage the step. For a layer, check that the staged diff fits the budget, and split what
+      does not before you commit.
+   2. In a JSON file outside the repo, write one break for each behaviour that the step adds,
+      error paths included. Run `<this-skill-dir>/scripts/break-check <file>`; its header gives
+      the format.
+   3. Under each `caught` line, check that the test of that behaviour is what failed.
+   4. For each `missed` line, add a test, stage it, and run the script again.
    5. In the PR, name each behaviour that you cannot test, with the reason.
 
-   Keep build commits local until step 6. When a reviewer runs before a commit, tell it if the
-   gate is running or has passed on that tree. Done when every criterion holds and the gate passes.
+   The script restores each file. If a run is killed, `git restore <file>` removes the break that
+   it left. Keep build commits local until step 6. When a reviewer runs before a commit, tell it
+   if the gate is running or has passed on that tree. Done when every criterion holds and the
+   gate passes on each commit.
 5. **Review:** give `code-review` the ticket as the spec and `origin/<default branch>` as the
    fixed point. Fix and review again, at most 3 rounds. Make each fix a
    `git commit --fixup=<commit>` of the commit it corrects, and correct only commits above the
@@ -63,8 +70,10 @@ state -q .state` must print `OPEN`.
    Done when a round finds no new finding, or after 3 rounds.
 6. **Ship:** run `git rebase --autosquash <base>`, where `<base>` is the pushed claim commit, or
    the branch point when the claim pushed nothing. The rebase changes only local commits, so no
-   push needs `--force`. Open the PRs with the `pull-request` skill: one PR, or a stack when the
-   change is over its budget. A draft PR from step 3 is the bottom PR. Done when
+   push needs `--force`. Open the PRs with the `pull-request` skill: one PR, or the stack that
+   step 4 named, each layer's branch ending at that layer's commit. When a stack has fixups, add
+   `--exec '<check command>'` to the rebase, so each layer passes on its own. A draft PR from
+   step 3 is the bottom PR. Done when
    `git log <base>..HEAD` shows no `fixup!` subject and each PR is ready for review.
 7. **Close:** close the ticket as the tracker doc says. If the close changes a file, commit it
    on the top PR branch and push. A fix pushed after this step updates what the close step

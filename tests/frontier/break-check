@@ -1,0 +1,84 @@
+#!/bin/sh
+# Tests skills/frontier/scripts/break-check against files in a temporary directory. Needs python3.
+# Usage: tests/frontier/break-check   (KEEP=1 keeps the temporary directory)
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+bin=$here/../../skills/frontier/scripts/break-check
+[ -x "$bin" ] || { echo "missing script: $bin" >&2; exit 1; }
+command -v python3 >/dev/null || { echo 'missing required tool: python3' >&2; exit 1; }
+root=$(mktemp -d "${TMPDIR:-/tmp}/test-break-check.XXXXXX")
+trap '[ -n "${KEEP:-}" ] || rm -rf "$root"' EXIT
+trap 'exit 130' HUP INT TERM
+cd "$root"
+unset PYTHONDONTWRITEBYTECODE
+
+failed=0
+# setup: a fresh file under test, `code`, and a copy to compare it with.
+setup() {
+  printf 'limit=10\r\nunused=1\naaa\n' >code
+  cp code original
+  rm -f ran
+}
+# run <name> <wanted exit status> <list>: the script's output is left in out and err.
+run() {
+  name=$1 want=$2
+  printf '%s\n' "$3" >list.json
+  got=0
+  "$bin" list.json >out 2>err || got=$?
+  [ "$got" = "$want" ] || fail "exit $got, wanted $want: $(cat out err)"
+  cmp -s code original || fail 'the file is not restored'
+}
+fail() { echo "FAIL $name: $1" >&2; failed=1; }
+has() { grep -qF -- "$2" "$1" || fail "$1 lacks '$2': $(cat "$1")"; }
+
+# The test command of the breaks: it records each run and passes while the limit is 10.
+check='echo run >>ran; grep -q limit=10 code || { echo limit is wrong; false; }'
+
+setup
+run 'a caught break' 0 "[{\"file\":\"code\",\"old\":\"limit=10\",\"new\":\"limit=11\",\"test\":\"$check\"}]"
+has out 'caught  code: '
+has out 'limit is wrong'
+
+setup
+run 'a missed break, then a caught one' 1 "[
+  {\"file\":\"code\",\"old\":\"unused=1\",\"new\":\"unused=2\",\"test\":\"$check\"},
+  {\"file\":\"code\",\"old\":\"limit=10\\r\\nunused\",\"new\":\"\",\"test\":\"$check\"}]"
+has out "missed  code: 'unused=1' -> 'unused=2'"
+has out "caught  code: 'limit=10\\r\\nunused' -> ''"
+[ "$(wc -l <ran | tr -d ' ')" = 3 ] || fail 'the test command did not run once unbroken and once per break'
+
+# Each list holds a good break first, so a check that runs one break at a time would start it.
+good="{\"file\":\"code\",\"old\":\"limit=10\",\"new\":\"limit=11\",\"test\":\"$check\"}"
+for case in 'no match|limit=99|occurs 0 times' 'two matches|=1|occurs 2 times' 'overlapping matches|aa|occurs 2 times'; do
+  setup
+  old=${case#*|}
+  run "${case%%|*}" 2 "[$good,{\"file\":\"code\",\"old\":\"${old%%|*}\",\"new\":\"x\",\"test\":\"$check\"}]"
+  has err "${case##*|}"
+  [ ! -e ran ] || fail 'a test command ran'
+done
+
+setup
+run 'a test that fails on the unbroken file' 2 '[{"file":"code","old":"limit=10","new":"limit=11","test":"echo broken setup; false"}]'
+has err 'fails on the unbroken files'
+has err 'broken setup'
+[ ! -s out ] || fail "it reported a result: $(cat out)"
+
+for case in 'an empty list|[]' 'not a list|{}' 'a missing key|[{"file":"code","old":"a","new":"b"}]' \
+  'an empty old text|[{"file":"code","old":"","new":"b","test":"true"}]' \
+  'a break that changes nothing|[{"file":"code","old":"limit","new":"limit","test":"true"}]' \
+  'a missing file|[{"file":"nope","old":"a","new":"b","test":"true"}]' 'bad JSON|['; do
+  setup
+  run "${case%%|*}" 2 "${case#*|}"
+  [ -s err ] || fail 'no message'
+  ! grep -q Traceback err || fail "a traceback: $(cat err)"
+done
+
+# The test command stops the script while the file is broken.
+setup
+run 'a stopped run restores the file' 143 "[{\"file\":\"code\",\"old\":\"limit=10\",\"new\":\"limit=11\",\"test\":\"grep -q limit=10 code || kill -TERM \$PPID\"}]"
+
+setup
+run 'test runs write no Python bytecode' 0 "[{\"file\":\"code\",\"old\":\"limit=10\",\"new\":\"limit=11\",\"test\":\"test -n \\\"\$PYTHONDONTWRITEBYTECODE\\\" && grep -q limit=10 code\"}]"
+
+[ "$failed" -eq 0 ] || exit 1
+echo 'break-check: all tests passed'

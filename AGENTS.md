@@ -15,6 +15,8 @@
   worktrees. `tests/pull-request/prune-merged` tests it, and `scripts/check` runs that test.
 - Settle: `skills/settle/scripts` holds the header, pin, protected-path, catch-up and tip checks of
   the `settle` skill. `tests/settle/scripts` tests them, and `scripts/check` runs that test.
+- Frontier: `skills/frontier/scripts/break-check` runs the break check of the `frontier` skill.
+  `tests/frontier/break-check` tests it.
 - STE checker: `tests/ste100/check_ste` tests the report of
   `skills/ste100/scripts/check_ste.py`, and `scripts/check` runs that test.
 - Commit messages and PR titles and bodies must pass `scripts/no-ai-attribution`, whose header
