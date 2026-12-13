@@ -59,8 +59,8 @@ state -q .state` must print `OPEN`.
    4. For each `missed` line, add a test, stage it, and run the script again.
    5. In the PR, name each behaviour that you cannot test, with the reason.
 
-   The script restores each file. If a run is killed, `git restore <file>` removes the break that
-   it left. Keep build commits local until step 6. When a reviewer runs before a commit, tell it
+   The script restores each file. If a run is killed, edit the break that it left back out of
+   the file. Keep build commits local until step 6. When a reviewer runs before a commit, tell it
    if the gate is running or has passed on that tree. Done when every criterion holds and the
    gate passes on each commit.
 5. **Review:** give `code-review` the ticket as the spec and `origin/<default branch>` as the
@@ -71,7 +71,7 @@ state -q .state` must print `OPEN`.
 6. **Ship:** run `git rebase --autosquash <base>`, where `<base>` is the pushed claim commit, or
    the branch point when the claim pushed nothing. The rebase changes only local commits, so no
    push needs `--force`. Open the PRs with the `pull-request` skill: one PR, or the stack that
-   step 4 named, each layer's branch ending at that layer's commit. When a stack has fixups, add
+   step 4 named, each layer's branch ending at that layer's commit. For a stack, add
    `--exec '<check command>'` to the rebase, so each layer passes on its own. A draft PR from
    step 3 is the bottom PR. Done when
    `git log <base>..HEAD` shows no `fixup!` subject and each PR is ready for review.
