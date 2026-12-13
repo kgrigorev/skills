@@ -55,13 +55,12 @@ After a restart or a context loss, read the log and continue from it.
    and a Goal that names the tickets that fit the quota:
    - **Candidates:** the ready tickets of the set with no assignee and no open PR that closes them,
      whose open blockers are all candidates too.
-   - **Ticket cost:** for each candidate, "% at end" minus "% at claim" of the most similar clean
-     ticket of the same area in the earlier agent loop logs of this repo. A clean ticket merged,
-     its claim and its end are in the same weekly window (a "% at end" below the "% at claim"
-     shows a reset), its "% at end" is a plain number with no "shared" mark, and its percent
-     range overlaps no other ticket's range in its log (two ranges that share only an end point
-     do not overlap). Without a clean ticket of the area, use the
-     largest value of a clean ticket of any area, or 1.5 when no log has a clean ticket.
+   - **Ticket cost:** for each candidate, "% at end" minus "% at claim" of the merged row of the
+     most similar clean ticket of the same area in the earlier agent loop logs of this repo. A
+     clean ticket is a measured ticket ([LOG.md](LOG.md), under the Tickets table) whose merged
+     row's range overlaps the range of no row of another ticket in its log (two ranges that share
+     only an end point do not overlap). Without a clean ticket of the area, use the largest value
+     of a clean ticket of any area, or 1.5 when no log has a clean ticket.
    - **Room:** the `start` limit minus the percent now, minus the ticket cost of each ticket that
      another session works on now: a ticket assigned to the owner's account or an open PR by that
      account, outside this loop, with an update in the last 24 hours.
