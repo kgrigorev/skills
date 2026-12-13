@@ -74,11 +74,11 @@ doc defines it). With no argument, use each ticket set of each repo in this sess
 
    The cost of a size is the median share of the merged tickets of that size, and its range is
    the lowest and the highest share. The logs do not record the model, so the range is for the
-   session model; Sonnet costs less, by an amount that no log measures. A size with fewer than 3 measured tickets of its own
-   takes the median and range of the nearest larger size with 3 or more, marked "from <size>",
-   with both ticket counts. With no such size, it uses its own tickets, marked "thin", or "no
-   measurement" when it has none. Done when each size has a median, a range and its ticket
-   count, or "no measurement".
+   session model; Sonnet costs less, by an amount that no log measures. A size with fewer than 3
+   measured tickets of its own takes the median and range of the nearest larger size with 3 or
+   more, marked "from <size>", with both ticket counts. With no such size, it uses its own
+   tickets, marked "thin", or "no measurement" when it has none. Done when each size has a
+   median, a range and its ticket count, or "no measurement".
 7. **Room.** A running loop is an open log of a repo in this session whose state is not stopped.
    For each one, reserve the cost still ahead of its Goal: the Goal of its kickoff and each later
    owner change in its loop data, with the ticket cost recorded there. A Goal ticket that has not
