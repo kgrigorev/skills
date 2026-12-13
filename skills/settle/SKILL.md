@@ -42,8 +42,10 @@ the PR above it, and none above the named PR. Stop and report on:
 - a PR that is not open, is a draft, comes from a fork (its `head.repo.full_name` differs from
   `base.repo.full_name`) or is not yours (`user.login` against `gh api user -q .login`);
 - a walk that ends on another base, or a second PR on one base;
-- an open PR based on the named PR's head: the named PR settles only with the stack above it, so
-  give that PR's URL and ask whether the owner meant that stack.
+- an open PR based on the named PR's head: the named PR settles only with the stack above it.
+  Walk up to the top PR with the same checks, with none above the top PR in place of none above
+  the named PR, and list each PR's gate-file diffs. Then, in one message, give the PR URLs and ask
+  whether the owner meant that stack, together with the "Rights" and "Gate files" questions for it.
 
 Check whether GitHub linked the stack, with the query in `GITHUB.md` "Merge a stack" on the bottom
 PR. A lone PR that prints a stack number stops the run for the owner: GitHub holds a stack this walk
@@ -197,7 +199,9 @@ earns one more Merger. A rejected push means `git fetch origin`, then one
 `git merge --no-stat origin/<branch>` of the branch whose push failed, and one more push; a second
 failure stops the run for the owner. A linked stack merges up with `gh stack checkout <PR>`,
 `gh stack rebase --no-trunk` and `gh stack submit` (`GITHUB.md` "Build a stack"): ask the owner
-before the first. After the checkout, fast-forward each local stack branch to its remote
+before the first. Run them in a merge-up worktree on the top branch, since `gh stack` needs a
+checked-out branch. If git refuses a stack branch because another worktree holds it, stop for the
+owner. After the checkout, fast-forward each local stack branch to its remote
 (`git fetch origin <branch>:<branch>`, or `git merge --ff-only --no-stat origin/<branch>` for the
 checked-out one): `submit` force-pushes local branches, so a stale one erases a Fixer's push. A
 branch that will not fast-forward holds commits the remote lacks: stop for the owner. On a
