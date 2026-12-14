@@ -139,7 +139,7 @@ comments 40 1 2026-01-02T10:00:00Z "Review of $sha [$run]: critical=0 important=
 comments 40 2 2026-01-02T12:00:00Z "Fix of $sha [$run]: pushed=none fixed=0 rebutted=0 unclear=0" \
   2026-01-02T13:00:00Z "Quoting:${nl}Review of $sha [$run]: critical=0 important=0 minor=0"
 expect 'the newest run header on any comment page is printed, other comments are not' 0 \
-  "40${t}40${t}main${t}f${t}2026-01-02T12:00:00Z${t}fix" \
+  "40${t}40${t}main${t}f${t}2026-01-02T12:00:00Z Fix: pushed=none fixed=0 rebutted=0 unclear=0${t}fix" \
   "$script" example/app
 
 fresh empty
