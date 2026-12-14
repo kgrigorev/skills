@@ -11,6 +11,7 @@ harnesses.
 | `frontier` | Ships the next ready ticket, or one named ready ticket, from the repo's issue tracker: claim, build with `implement`, review, open the PRs, close. |
 | `ticket-fit` | Lists the tickets that are ready now, smallest first, with a model, an effort and a measured cost for each. Reads only. |
 | `settle` | Settles a GitHub PR or a stack of PRs with independent agent reviews and fixes (and a whole-stack review for a stack), then merges it when asked. |
+| `pr-backlog` | Works down the open-PR backlog of several repos: one `settle` session per free stack, leaving stacks that other sessions hold, and merges trivial PRs when asked. |
 | `agent-loop` | Runs an unattended loop that merges a repo's tickets one at a time with writer agents, inside the limits and grants of the owner's kickoff. |
 | `mise` | Configures pinned tools, environment variables and mise tasks, and chooses between mise and ecosystem runners. |
 | `type-design` | Makes illegal states unrepresentable and validates external input at boundaries. |
