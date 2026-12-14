@@ -244,6 +244,14 @@ else
   fail 'pre-push failed on green detached-worktree branch push'
 fi
 git -C "$hook_dir/clone" worktree remove --force "$hook_dir/detached"
+printf '#!/bin/sh\necho NOISY_CHECK_LINE\necho LAST_CHECK_LINE\n' >"$hook_dir/clone/scripts/check"
+git -C "$hook_dir/clone" commit -qam 'docs: noisy check'
+if git -C "$hook_dir/clone" push -q origin HEAD:refs/heads/topic >"$work/out" 2>&1 &&
+  grep -qF LAST_CHECK_LINE "$work/out" && ! grep -qF NOISY_CHECK_LINE "$work/out"; then
+  echo 'ok   pre-push shows only the last line of a green scripts/check'
+else
+  fail 'pre-push showed more than the last line of a green scripts/check'
+fi
 git -C "$hook_dir/clone" checkout -q main
 printf '#!/bin/sh\nexit 1\n' >"$hook_dir/clone/scripts/check"
 chmod +x "$hook_dir/clone/scripts/check"
