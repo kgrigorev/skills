@@ -44,8 +44,8 @@ Done when each stack has its holder (a session id and title, or the time of the 
 For each free stack, after `git fetch origin` in a checkout of the repo:
 
 - **Trivial:** it passes the trivial test of `settle` step 2. Run its commands.
-- **Gate files:** list each PR's gate-file diffs as `settle` step 1 says, and name each one that
-  is weaker verification under the owner's rule of that name.
+- **Gate files:** list each PR's gate-file diffs as `settle` step 1 says. Read each one, and name
+  each one that is weaker verification under the owner's rule of that name.
 - **CI:** read the checks of each head as `pull-request` `GITHUB.md` "Checks and reviews" says,
   with the reason of each check that did not start.
 - **Branches:** per PR, whether it holds the tip of its base, and whether
