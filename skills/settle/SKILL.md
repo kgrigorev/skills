@@ -276,6 +276,13 @@ unpushed, with the PR's counts and comment URL.
 Then run the repo's check command on the top branch with no other suite running; for two PRs or
 more, run `git fetch origin` first. For one PR, note the head the check ran on.
 
+**Landing check.** A stack of two PRs or more lands on the default branch's current tip. When
+`git merge-base --is-ancestor origin/<default> origin/<bottom branch>` fails, run the check also on
+that landing, after the check on the top branch: in a worktree at the top head (`PROMPTS.md`
+"Worktrees"), run `git merge --no-commit --no-stat origin/<default>`, then the check. In every
+outcome, run `git merge --abort` and remove the worktree. A conflict or a failing check there stops
+the run for the owner: the stack clashes with the default branch's new commits.
+
 **Text check.** A squash merge makes the title and body of a PR the commit message. Examine them
 with the text checks of `AGENTS.md` files and skills that you obey. If a PR can change a file of
 these checks, use the copy in a worktree of `origin/<default>` (`PROMPTS.md` "Worktrees"). Remove
@@ -284,10 +291,10 @@ that worktree after the checks. Correct each problem with a title or body edit (
 edit of the title or body does not change the head, thus a new review is not necessary. After a
 return to step 3, do the text check again.
 
-Done when the stack is settled, the check is green and the title and body of each PR passed the
-text check, and also: for two PRs or more, each PR's last stack review names its current head and
-reports critical=0 and important=0; for one PR, its branch holds the default branch's tip.
-Otherwise merge nothing and report.
+Done when the stack is settled, the check and, when it runs, the landing check are green, the title
+and body of each PR passed the text check, and also: for two PRs or more, each PR's last stack
+review names its current head and reports critical=0 and important=0; for one PR, its branch holds
+the default branch's tip. Otherwise merge nothing and report.
 
 ## 4. Merge
 
