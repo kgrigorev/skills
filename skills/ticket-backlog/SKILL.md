@@ -25,8 +25,9 @@ Steps 1 to 6 only read. Write to the tracker only in step 7, after the owner's y
 1. **Snapshot.** Save each open ticket with all its comments to a scratch folder, one file per
    ticket. Set aside each ticket that is claimed or that an open PR changes: the run leaves it
    alone and step 6 lists it. Read the repo's `.out-of-scope/` folder if it has one. List the
-   commits of the default branch since the oldest open ticket. Done when the number of files
-   equals the number of open tickets that the tracker reports.
+   commits of the default branch since the oldest open ticket. Take the count of open tickets
+   from a query other than the list, such as the `total_count` of GitHub's issue search, and
+   list with a limit above that count. Done when the number of files equals that count.
 2. **Cluster.** Group the tickets by the file, prompt or module that their fix would edit. Done
    when each ticket is in one cluster, with at most 10 tickets in a cluster.
 3. **Analyse.** Start one reader subagent per cluster. The reader reads its tickets in full and
@@ -54,8 +55,8 @@ Steps 1 to 6 only read. Write to the tracker only in step 7, after the owner's y
    so that the close comments can link its files. Then apply the actions in this order: new
    tickets, so that comments can cite their ids; each group lead; the other tickets. Where the
    tickets are files, the actions are commits, landed as the tracker doc says. Read the result
-   back. Done when each open ticket has one state role, and one category role where the tracker
-   maps one, and the read-back matches the actions.
+   back. Done when each open ticket has one category role and one state role, and the read-back
+   matches the actions.
 
 ## Verdicts
 
