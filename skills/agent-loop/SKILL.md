@@ -138,8 +138,8 @@ with the other worktrees of the ticket.
    worktree of your own after the setup command, then merge that head as "Park" says for a merge.
    Without the grant, park the ticket for the owner's yes.
 7. **After the merge:** the ticket is closed, `prune-merged` ran, the ticket's worktrees are gone,
-   and a reader filed each Minor finding that a later ticket would meet and corrected each open
-   ticket that the merge made false.
+   and a reader did the follow-ups of `BRIEF.md` step 6 for the Minor findings that `settle` left
+   open, given that step's sentences from "Then have a reader" word for word.
 
 **Verify** each report before you log it: a report is a claim, not proof. For `merged`, check that
 the ticket is closed, each PR is merged, and the default branch's tree equals the tree of the

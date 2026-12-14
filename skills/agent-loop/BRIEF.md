@@ -41,9 +41,12 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
    reserved item, remove your subagents' clean, pushed worktrees and return `settled` with the head
    sha. The coordinator merges and does step 6.
 6. After the merge: confirm the ticket is closed, run `prune-merged --apply` for each branch and
-   for your subagents' branches, remove your subagents' clean worktrees, and have a reader file each
-   Minor finding that a later ticket would meet and correct each open ticket that the merge made
-   false.
+   for your subagents' branches, and remove your subagents' clean worktrees. Then have a reader
+   correct each open ticket that the merge made false and sort each Minor finding that a later
+   ticket would meet. The reader searches the open tickets and the repo's record of rejected
+   requests (such as `.out-of-scope/`). It comments on the open ticket that covers a finding, drops
+   a finding that the record rejects, and files the remaining findings of this ticket together in
+   one new ticket.
 
 ## Grants
 <The kickoff's grants, word for word.>
@@ -71,6 +74,6 @@ tells you to continue from the sha that it pushed: fast-forward your branch to t
 
 ## Report (8 lines or less)
 Outcome (`merged`, `settled`, `parked`, `failed`, `gate-edit`, `red`, `blocked-by`), PR URLs, merged sha,
-settle passes and counts, decisions, filed tickets, and one plain sentence on what a user can now
-do (or "No change for users: ...").
+settle passes and counts, decisions, filed and commented tickets, dropped findings, and one plain
+sentence on what a user can now do (or "No change for users: ...").
 ```
