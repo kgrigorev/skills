@@ -62,14 +62,16 @@ fresh() {
   mkdir "$FAKE"
   echo main >"$FAKE/default"
 }
-# pulls <page> <number> <base> <head> <title> ...: writes one page of the open-PR list.
+# pulls <page> <number> <base> <head> <title> ...: writes one page of the open-PR list. A head
+# written <owner>/<repo>:<branch> comes from that repository, a plain head from example/app.
 pulls() {
   file=$FAKE/pulls$1.json
   shift
   : >"$root/rows"
   while [ "$#" -gt 0 ]; do
-    jq -n --argjson n "$1" --arg base "$2" --arg head "$3" --arg title "$4" \
-      '{number: $n, base: {ref: $base}, head: {ref: $head}, title: $title}' >>"$root/rows"
+    case $3 in *:*) from=${3%%:*} ref=${3#*:} ;; *) from=example/app ref=$3 ;; esac
+    jq -n --argjson n "$1" --arg base "$2" --arg ref "$ref" --arg from "$from" --arg title "$4" \
+      '{number: $n, base: {ref: $base}, head: {ref: $ref, repo: {full_name: $from}}, title: $title}' >>"$root/rows"
     shift 4
   done
   jq -s . "$root/rows" >"$file"
@@ -108,6 +110,27 @@ expect 'a stack on a branch that is no open head keeps that base on its bottom r
   "20${t}20${t}gone${t}x${t}-${t}on a merged branch
 20${t}21${t}x${t}y${t}-${t}above it" \
   "$script" example/app
+
+fresh forks
+pulls 1 61 main fork/app:feat 'from a fork' 62 main feat 'own feat' 63 feat top 'on own feat'
+expect 'a fork head with the same branch name holds no stack' 0 \
+  "61${t}61${t}main${t}feat${t}-${t}from a fork
+62${t}62${t}main${t}feat${t}-${t}own feat
+62${t}63${t}feat${t}top${t}-${t}on own feat" \
+  "$script" example/app
+
+fresh branching
+pulls 1 72 a c 'second on a' 70 main a 'bottom' 71 a b 'first on a'
+expect 'two PRs on one base print in number order' 0 \
+  "70${t}70${t}main${t}a${t}-${t}bottom
+70${t}71${t}a${t}b${t}-${t}first on a
+70${t}72${t}a${t}c${t}-${t}second on a" \
+  "$script" example/app
+
+fresh garbled
+pulls 1 80 main h 'fix'
+echo 'not json' >"$FAKE/pulls2.json"
+expect 'a list page that is not JSON is an error' 2 '' "$script" example/app
 
 fresh headers
 pulls 1 40 main f 'fix'

@@ -1,8 +1,8 @@
 #!/bin/sh
 # Prints the open PRs of a repository, one per line, grouped by stack and bottom to top in each:
 # "<bottom PR><TAB><PR><TAB><base><TAB><head><TAB><newest run header><TAB><title>".
-# A PR whose base is the head of another open PR sits above it; the bottom PR's base is the
-# default branch, or a branch no open PR holds (an orphan stack). The newest run header is the
+# A PR whose base is the head branch of another open PR of this repository sits above it; the
+# bottom PR's base is the default branch, or a branch no such PR holds (an orphan stack). The newest run header is the
 # created_at of the newest comment whose first line reads "<Kind> of <40-digit sha> [<run id>]: ",
 # as settle's subagents write it, or "-" when the PR has none.
 # Usage: open-prs <owner>/<repo>
@@ -22,7 +22,8 @@ pages() {
   n=1 all='[]'
   while :; do
     page=$(gh api "${1}per_page=100&page=$n") || return 1
-    [ "$(printf '%s\n' "$page" | jq length)" -gt 0 ] || break
+    count=$(printf '%s\n' "$page" | jq length) || return 1
+    [ "$count" -gt 0 ] || break
     all=$(printf '%s\n%s\n' "$all" "$page" | jq -s 'add')
     n=$((n + 1))
   done
@@ -39,15 +40,15 @@ for pr in $(printf '%s\n' "$prs" | jq '.[].number'); do
     [.[] | select(.body | split("\n")[0] | test("^[A-Z][A-Za-z ]* of [0-9a-f]{40} \\[[0-9a-f-]+\\]: ")) | .created_at]
     | max // "-"')
   rows=$(printf '%s\n' "$prs" | jq --argjson rows "$rows" --argjson pr "$pr" --arg newest "$newest" \
-    '$rows + [.[] | select(.number == $pr) | {number, base: .base.ref, head: .head.ref, title, newest: $newest}]')
+    '$rows + [.[] | select(.number == $pr) | {number, base: .base.ref, head: .head.ref, from: .head.repo.full_name, title, newest: $newest}]')
 done
-printf '%s\n' "$rows" | jq -r --arg default "$default" '
+printf '%s\n' "$rows" | jq -r --arg default "$default" --arg repo "$repo" '
   . as $all
   # walk: [bottom number, depth], following each base down to the PR that holds it as its head.
   | def walk($p; $depth):
-      ([$all[] | select(.head == $p.base and $p.base != $default)] | first) as $below
+      ([$all[] | select(.head == $p.base and .from == $repo and $p.base != $default)] | first) as $below
       | if $below == null or $depth > ($all | length) then [$p.number, $depth]
         else walk($below; $depth + 1) end;
   [.[] | . as $p | walk($p; 0) as [$bottom, $depth] | $p + {bottom: $bottom, depth: $depth}]
-  | sort_by(.bottom, .depth)
+  | sort_by(.bottom, .depth, .number)
   | .[] | [.bottom, .number, .base, .head, .newest, .title] | @tsv'

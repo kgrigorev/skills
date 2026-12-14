@@ -25,11 +25,10 @@ Done when you hold every open PR of each repo, in its stack.
 
 ## 2. Holders
 
-Read the pages of `mcp__claude-code-remote__list_sessions` with `mine: true` and `limit: 100`,
-passing `last_id` as `after_id`. It lists the account's cloud sessions. The local
-`ccd_session_mgmt` list shows only this computer's sessions, so it cannot rule a holder out. Stop
-when `has_more` is false or after a page on which every session is archived, and give the number of
-pages you read in the status.
+Read every page of `mcp__claude-code-remote__list_sessions` with `mine: true` and `limit: 100`,
+passing `last_id` as `after_id` until `has_more` is false. It lists the account's cloud sessions,
+oldest-created last, so an old session that still runs can sit behind archived ones. The local
+`ccd_session_mgmt` list shows only this computer's sessions, so it cannot rule a holder out.
 
 A session that is not archived holds a stack when its title, its tags or its `post_turn_summary`
 names the repo and a PR of the stack, or the PR's URL. A range such as `#448-#467` names each PR
@@ -45,19 +44,25 @@ Done when each stack has its holder (a session id and title, or the time of the 
 For each free stack, after `git fetch origin` in a checkout of the repo:
 
 - **Trivial:** it passes the trivial test of `settle` step 2. Run its commands.
-- **Gate files:** list each PR's gate-file diffs as `settle` step 1 says.
-- **Weaker verification:** name each gate-file diff that drops or relaxes an assertion, skips a
-  test, or widens an exception.
-- **CI:** read the check runs of each head. When a check did not start, read its annotation
-  (`gh api repos/{owner}/{repo}/check-runs/<id>/annotations`) for the reason.
+- **Gate files:** list each PR's gate-file diffs as `settle` step 1 says, and name each one that
+  is weaker verification under the owner's rule of that name.
+- **CI:** read the checks of each head as `pull-request` `GITHUB.md` "Checks and reviews" says,
+  with the reason of each check that did not start.
+- **Branches:** per PR, whether it holds the tip of its base, and whether
+  `git merge-tree --write-tree origin/<base> origin/<head>` reports a conflict (exit 1).
+- **To verify:** read each PR body, and note each claim in it that nobody has checked yet.
 
 Every free stack that is not trivial is a candidate.
+
+Done when each free stack has all five items.
 
 ## 4. Pick
 
 Pick as many candidates as the owner asked for, in repo priority order, oldest bottom PR first. A
 stack counts as one pick, and a trivial PR counts as none. When fewer candidates are free, pick
 them all and say so. With no pick, go to step 6.
+
+Done when you hold the picks, or know that no candidate is free.
 
 ## 5. Start
 
@@ -72,7 +77,7 @@ For each pick, call `create_session` with:
 Then tag this session `pr-backlog` with `set_session_tags` (`get_session` with no id gives its id).
 Send the parent session of each holder (`parent_session_id`) one message with
 `mcp__claude-code-remote__send_message` and priority `later`: the stacks you started and the id
-of each child.
+of each child, so that it starts no second run on them. A holder with no parent gets no message.
 
 Done when each pick has a child session id.
 
