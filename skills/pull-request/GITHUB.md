@@ -5,13 +5,23 @@ The commands use `gh api` REST calls, because some harnesses refuse GitHub Graph
 `gh pr`, `gh repo view`, `gh api graphql`, `scripts/land-squash-stack` and `scripts/prune-merged`
 use GraphQL. If the harness refuses GraphQL, continue with the REST calls and do not wait for the
 owner. In your report, tell the owner which data you could not see and which steps you could not
-do. These two queries select the merge command:
+do.
 
-- The query in "Merge a stack" that reads the stack number.
-- The query in "Merge queue" that finds the queue of a branch.
+**Merge without GraphQL.** When the harness refuses GraphQL, merge a lone PR with "Merge a PR",
+pinned to the head whose checks you read, with no stack query. A lone PR is based on the default
+branch, and no open PR is based on its head ("PRs based on a branch" in "Open and update" prints
+`[]`). Stop before the merge, so that the owner merges, in these cases:
 
-If the harness refuses one of these two queries, continue until the merge. Then stop and let the
-owner do the merge. Without the stack query, the run cannot know if GitHub linked the stack.
+- Two PRs or more: `gh stack merge` and `scripts/land-squash-stack` use GraphQL.
+- A branch with a merge queue, or one that "Merge queue" cannot clear without GraphQL: the queue
+  poll uses GraphQL.
+
+At the stop, give the owner for each PR the head sha whose checks you read and the exact merge
+command: for a lone PR, the command of "Merge a PR" with that sha and the method that "Merge
+settings" chooses; on a branch with a merge queue, or one not cleared, the `gh pr merge` command of
+"Merge queue" with `--match-head-commit <sha>`, and the queue query; for a stack, the commands of
+"Merge a stack" with the method flag, and its stack query, which the owner runs first to select the
+command.
 
 ## Open and update
 
@@ -131,8 +141,18 @@ merge queue, follow "Merge queue". Done when
 
 ## Merge queue
 
-A branch has a merge queue when this query returns a value; its `mergeMethod` is the queue's
-method:
+A branch has a merge queue when a ruleset on it holds a `merge_queue` rule. This command prints the
+rule, and its `parameters.merge_method` is the queue's method:
+
+```sh
+gh api 'repos/{owner}/{repo}/rules/branches/<default branch>' \
+  --jq '[.[] | select(.type == "merge_queue")] | first // empty'
+```
+
+Classic branch protection can also require a merge queue, and neither its REST read nor the rules
+read shows that setting. Thus, when the command prints nothing and the classic protection read of
+"Checks and reviews" does not answer `Branch not protected`, the branch has a queue when this query
+returns a value; its `mergeMethod` is the queue's method:
 
 ```sh
 gh api graphql -F owner='{owner}' -F name='{repo}' -F branch='<default branch>' \
@@ -326,7 +346,7 @@ adding the first PR, run `git fetch origin` and check that every branch in the s
 tip of the one below it (`git merge-base --is-ancestor origin/<lower> origin/<upper>`); merge up any
 missing commits first. For each layer, record `<head>` (`git rev-parse origin/<branch>`),
 add the PR as in "Merge queue", and wait until it says `MERGED` before you move the next PR as in
-step 2 above. With a `mergeMethod` of `MERGE`, wait for `<next>`'s checks and repeat. With
+step 2 above. With a queue method of `MERGE`, wait for `<next>`'s checks and repeat. With
 `SQUASH`, run `git fetch origin` and check out `<next branch>` at `origin/<next branch>` before
 you add `<next>`: if `git rev-parse origin/<default branch>^{tree} <head>^{tree}` prints one value
 twice, run `git merge -s ours --no-edit origin/<default branch>` and push; else if `<squash
