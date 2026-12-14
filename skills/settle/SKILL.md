@@ -49,12 +49,26 @@ the PR above it, and none above the named PR. Stop and report on:
 
 Check whether GitHub linked the stack, with the query in `GITHUB.md` "Merge a stack" on the bottom
 PR. A lone PR that prints a stack number stops the run for the owner: GitHub holds a stack this walk
-did not find.
+did not find. Also find whether the default branch has a merge queue (`GITHUB.md` "Merge queue").
+When the harness refuses GraphQL, `GITHUB.md` "Merge without GraphQL" tells whether the run merges
+or stops before the merge.
 
 **Rights.** The run writes with the owner's rights: PR comments, pushes to the PR branches, title
-and body edits, and the merge of step 4. Before step 2, ask the owner one question for each of
-these that their messages in this session do not give. The answer holds for the whole run. Without
-the merge, the run ends at step 3 with the stack ready.
+and body edits, and the merge of step 4. Before step 2, ask the owner one question for each of these
+that their messages in this session do not give. The answer holds for the whole run. Without the
+merge, the run ends at step 3 with the stack ready. When the run stops before the merge, ask nothing
+about the merge: say in one line of the rights message, or of your first message when you ask
+nothing, that the run stops before the merge, and why. Such a run ends with the checks and the
+report of step 4.
+
+**CI state.** When the owner gives the merge right or you ask for it, and the run does not stop
+before the merge, also read the check runs on each PR's head and the annotations of each run that
+failed, one time, with the commands of `GITHUB.md` "Checks and reviews". When every failing run has
+an annotation that starts `The job was not started`, ask in the same message as the rights whether
+to merge without CI, with the repo's check of step 3, which runs later, as the evidence. A yes is
+the owner's word to merge past checks that did not start, on each head of this run. "Repo doc" and
+step 4 ask for that word. It does not cover a check that failed for another reason. When no run
+failed, or a failing run has no such annotation, ask nothing more.
 
 **Gate files.** Run `git fetch origin`, then list the gate-file diffs of each PR. They are the diffs
 of the files that the repo instructions name as gate files. Read these instructions as the default
@@ -90,7 +104,8 @@ message they write. If the doc has a rule for the merge message, stop for the ow
 merge. This skill wins on the loop, the headers, the rights and the limits.
 
 Done when you hold the PRs bottom to top, the bottom one based on the default branch and each other
-one on the PR below, and the owner's word on each right and each gate-file diff.
+one on the PR below, and the owner's word on each right that the run uses, on each gate-file diff
+and on each merge-without-CI question that you asked.
 
 ## 2. Loop
 
@@ -261,26 +276,32 @@ unpushed, with the PR's counts and comment URL.
 Then run the repo's check command on the top branch with no other suite running; for two PRs or
 more, run `git fetch origin` first. For one PR, note the head the check ran on.
 
-Done when the stack is settled and the check is green, and also: for two PRs or more, each PR's
-last stack review names its current head and reports critical=0 and important=0; for one PR, its
-branch holds the default branch's tip. Otherwise merge nothing and report.
+**Text check.** A squash merge makes the title and body of a PR the commit message. Examine them
+with the text checks of `AGENTS.md` files and skills that you obey. If a PR can change a file of
+these checks, use the copy in a worktree of `origin/<default>` (`PROMPTS.md` "Worktrees"). Remove
+that worktree after the checks. Correct each problem with a title or body edit (step 1 "Rights",
+`GITHUB.md` "Open and update"). If the rules of the check tell you to keep the text, keep it. An
+edit of the title or body does not change the head, thus a new review is not necessary. After a
+return to step 3, do the text check again.
+
+Done when the stack is settled, the check is green and the title and body of each PR passed the
+text check, and also: for two PRs or more, each PR's last stack review names its current head and
+reports critical=0 and important=0; for one PR, its branch holds the default branch's tip.
+Otherwise merge nothing and report.
 
 ## 4. Merge
 
-A squash merge makes the title and body of a PR the commit message. Before the first merge, examine
-them with the text checks of `AGENTS.md` files and skills that you obey. If a PR can change a file
-of these checks, use the copy in a worktree of `origin/<default>` (`PROMPTS.md` "Worktrees"). Remove
-that worktree after the checks. Correct each problem with a title or body edit (step 1 "Rights",
-`GITHUB.md` "Open and update"). If the rules of the check tell you to keep the text, keep it.
+A title or body edit starts again each workflow that runs on a PR's `edited` activity: one that
+lists `edited` in its `pull_request` or `pull_request_target` types. Before the merge, wait until
+each required check of such a workflow has a run that started after the edit.
 
-An edit of the title or body does not change the head, thus a new review is not necessary. An edit
-starts again each workflow that lists `edited` in its `pull_request` types. Wait until each required
-check of such a workflow has a run that started after the edit.
-
-Merge only when the owner's message in this session names the merge; otherwise say the stack is
-ready and stop. Before the first merge, repeat step 1 and wait for pending required checks on the
-head that the tree check below passes, as `GITHUB.md` "Checks and reviews" says: a failed or
-never-started one stops the run. Then run `git fetch origin` and check that:
+When step 1 found that the run stops before the merge, wait for the required checks and do the
+checks below as before a merge, then stop with the report of `GITHUB.md` "Merge without GraphQL",
+with the head that the tree check passed. Otherwise, merge only when the owner's message in this
+session names the merge; else say the stack is ready and stop. Before the first merge, repeat step 1
+and wait for pending required checks on the head that the tree check below passes, as `GITHUB.md`
+"Checks and reviews" says: a failed one stops the run, and so does a never-started one unless the
+owner said yes to merge without CI in step 1. Then run `git fetch origin` and check that:
 
 - reviews are in as `GITHUB.md` "Checks and reviews" says;
 - each PR head's tree (`git rev-parse <sha>^{tree}`) equals the tree of the head its last review
@@ -315,4 +336,5 @@ and which stay open.
 Done when every PR is merged (`GITHUB.md` "Merge a PR") and the default branch passes the tree
 check of `GITHUB.md` "Merge a stack", with the top head the tree check passed; another tree means
 the default branch moved during or after the merge, or the landing is wrong, so report both hashes
-to the owner. Report each PR's final counts and comment URL.
+to the owner. When the run stops before the merge, done when the owner has the report of
+`GITHUB.md` "Merge without GraphQL" for each PR. Report each PR's final counts and comment URL.
