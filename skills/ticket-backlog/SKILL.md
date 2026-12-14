@@ -77,8 +77,9 @@ Close a valid ticket as not worth it when one of these is true:
 - Its only ground is a rule that the repo dropped.
 
 The close comment gives the reason and the evidence that would reopen the ticket. A ticket that
-lacks the facts to judge goes to `needs-info` as `triage` says. Any other valid ticket is a
-decision for the owner in step 6.
+lacks the facts to judge goes to `needs-info` as `triage` says. For any other valid ticket, weigh
+its gain against its cost yourself, with the evidence you have. Only a choice between two designs
+that both work goes to the owner.
 
 ## Groups
 
