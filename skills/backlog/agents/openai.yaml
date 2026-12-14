@@ -1,5 +1,0 @@
-interface:
-  display_name: "Backlog"
-  short_description: "Triage every open issue and apply the result after one owner yes"
-policy:
-  allow_implicit_invocation: false
