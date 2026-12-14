@@ -9,6 +9,7 @@ harnesses.
 | `commit` | Keeps each commit to one logical change and writes conventional messages with short subjects and no AI attribution. |
 | `pull-request` | Opens and updates GitHub PRs or GitLab MRs, manages stacked changes, and performs merges. |
 | `frontier` | Ships the next ready ticket, or one named ready ticket, from the repo's issue tracker: claim, build with `implement`, review, open the PRs, close. |
+| `backlog` | Triages every open issue of a repo in one run, merges duplicates, closes what is not worth its cost, and applies the result after one yes from the owner. |
 | `ticket-fit` | Lists the tickets that are ready now, smallest first, with a model, an effort and a measured cost for each. Reads only. |
 | `settle` | Settles a GitHub PR or a stack of PRs with independent agent reviews and fixes (and a whole-stack review for a stack), then merges it when asked. |
 | `agent-loop` | Runs an unattended loop that merges a repo's tickets one at a time with writer agents, inside the limits and grants of the owner's kickoff. |
