@@ -16,10 +16,10 @@ Read `settle` first: step 1 "Gate files" and step 2 "Trivial PR" define the term
 ## 1. List
 
 For each repo the owner names, in their priority order, run
-`bash <this-skill-dir>/scripts/open-prs <owner>/<repo>`. Its header gives the columns. The rows
-with one bottom PR are one **stack**, and a stack settles as one unit, also when it has one PR.
-A stack whose bottom row has another base than the default branch is an orphan: report it and
-leave it out.
+`bash <this-skill-dir>/scripts/open-prs <owner>/<repo>`. The comment at the top of the script
+gives the columns. The rows with one bottom PR are one **stack**, and a stack settles as one unit,
+also when it has one PR. A stack whose bottom row has another base than the default branch is an
+orphan: report it and leave it out.
 
 Done when you hold every open PR of each repo, in its stack.
 
