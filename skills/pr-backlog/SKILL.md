@@ -31,7 +31,7 @@ oldest-created last, so an old session that still runs can sit behind archived o
 `ccd_session_mgmt` list shows only this computer's sessions, so it cannot rule a holder out.
 
 A session that is not archived holds a stack when its title, its tags or its `post_turn_summary`
-names the repo and a PR of the stack, or the PR's URL. A range such as `#448-#467` names each PR
+names the repo and a PR of the stack, or the PR's URL. A range such as `#40-#46` names each PR
 between. A PR number without a repo makes the session a possible holder: leave the stack to it and
 say so. A stack also has a holder when a row's newest run header is less than 2 hours old
 (compare with `date -u`).
