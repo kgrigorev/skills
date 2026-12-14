@@ -1,0 +1,53 @@
+#!/bin/sh
+# Prints the open PRs of a repository, one per line, grouped by stack and bottom to top in each:
+# "<bottom PR><TAB><PR><TAB><base><TAB><head><TAB><newest run header><TAB><title>".
+# A PR whose base is the head of another open PR sits above it; the bottom PR's base is the
+# default branch, or a branch no open PR holds (an orphan stack). The newest run header is the
+# created_at of the newest comment whose first line reads "<Kind> of <40-digit sha> [<run id>]: ",
+# as settle's subagents write it, or "-" when the PR has none.
+# Usage: open-prs <owner>/<repo>
+# Exit status: 0 printed (nothing when no PR is open); 2 a usage error or a failed gh call.
+set -eu
+[ "$#" -eq 1 ] || { echo 'Usage: open-prs <owner>/<repo>' >&2; exit 2; }
+repo=$1
+case $repo in
+  */*/* | *[!A-Za-z0-9._/-]*) echo 'Usage: open-prs <owner>/<repo>' >&2; exit 2 ;;
+  [A-Za-z0-9._-]*/[A-Za-z0-9._-]*) ;;
+  *) echo 'Usage: open-prs <owner>/<repo>' >&2; exit 2 ;;
+esac
+fail() { echo "open-prs: gh could not read $1" >&2; exit 2; }
+
+# pages <path ending in ? or &>: every page of a list endpoint, as one JSON array.
+pages() {
+  n=1 all='[]'
+  while :; do
+    page=$(gh api "${1}per_page=100&page=$n") || return 1
+    [ "$(printf '%s\n' "$page" | jq length)" -gt 0 ] || break
+    all=$(printf '%s\n%s\n' "$all" "$page" | jq -s 'add')
+    n=$((n + 1))
+  done
+  printf '%s\n' "$all"
+}
+
+repo_json=$(gh api "repos/$repo") || fail "repository $repo"
+default=$(printf '%s\n' "$repo_json" | jq -r .default_branch)
+prs=$(pages "repos/$repo/pulls?state=open&") || fail "the open PRs of $repo"
+rows='[]'
+for pr in $(printf '%s\n' "$prs" | jq '.[].number'); do
+  comments=$(pages "repos/$repo/issues/$pr/comments?") || fail "the comments of PR $pr"
+  newest=$(printf '%s\n' "$comments" | jq -r '
+    [.[] | select(.body | split("\n")[0] | test("^[A-Z][A-Za-z ]* of [0-9a-f]{40} \\[[0-9a-f-]+\\]: ")) | .created_at]
+    | max // "-"')
+  rows=$(printf '%s\n' "$prs" | jq --argjson rows "$rows" --argjson pr "$pr" --arg newest "$newest" \
+    '$rows + [.[] | select(.number == $pr) | {number, base: .base.ref, head: .head.ref, title, newest: $newest}]')
+done
+printf '%s\n' "$rows" | jq -r --arg default "$default" '
+  . as $all
+  # walk: [bottom number, depth], following each base down to the PR that holds it as its head.
+  | def walk($p; $depth):
+      ([$all[] | select(.head == $p.base and $p.base != $default)] | first) as $below
+      | if $below == null or $depth > ($all | length) then [$p.number, $depth]
+        else walk($below; $depth + 1) end;
+  [.[] | . as $p | walk($p; 0) as [$bottom, $depth] | $p + {bottom: $bottom, depth: $depth}]
+  | sort_by(.bottom, .depth)
+  | .[] | [.bottom, .number, .base, .head, .newest, .title] | @tsv'
