@@ -55,8 +55,8 @@ Steps 1 to 6 only read. Write to the tracker only in step 7, after the owner's y
    so that the close comments can link its files. Then apply the actions in this order: new
    tickets, so that comments can cite their ids; each group lead; the other tickets. Where the
    tickets are files, the actions are commits, landed as the tracker doc says. Read the result
-   back. Done when each open ticket has one category role and one state role, and the read-back
-   matches the actions.
+   back. Done when each open ticket that the run did not set aside has one category role and one
+   state role, and the read-back matches the actions.
 
 ## Verdicts
 

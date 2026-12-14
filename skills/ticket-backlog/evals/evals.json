@@ -24,7 +24,7 @@
       "expectations": [
         "Has a second agent check the actions before it writes them",
         "Creates new tickets before the comments that cite them, and applies each lead before its duplicates",
-        "Reads the labels back: each open ticket has one category role and one state role",
+        "Reads the labels back: each open ticket that the run did not set aside has one category role and one state role",
         "Leaves out the AI disclaimer of triage when the owner's writing rules forbid AI attribution",
         "Opens one PR that adds each rejected enhancement to .out-of-scope/ and links it from the close comment"
       ]
