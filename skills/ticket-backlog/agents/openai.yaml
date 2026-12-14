@@ -1,0 +1,3 @@
+interface:
+  display_name: "Ticket backlog"
+  short_description: "Triage every open ticket and apply the result after one owner yes"
