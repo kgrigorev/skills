@@ -17,10 +17,14 @@ Read `settle` first: step 1 "Gate files" and step 2 "Trivial PR" define the term
 ## 1. List
 
 For each repo the owner names, in their priority order, run
-`bash <this-skill-dir>/scripts/open-prs <owner>/<repo>`. The comment at the top of the script
+`<this-skill-dir>/scripts/open-prs <owner>/<repo>`. The comment at the top of the script
 gives the columns. The rows with one bottom PR are one **stack**, and a stack settles as one unit,
 also when it has one PR. A stack whose bottom row has another base than the default branch is an
-orphan: report it and leave it out.
+orphan: report it and leave it out. Also report and leave out each stack that `settle` step 1 stops
+on: two rows with one base, or a PR that is a draft, comes from a fork or is not the owner's.
+`gh api --paginate 'repos/<owner>/<repo>/pulls?state=open&per_page=100' --jq '.[] | [.number, .draft, .user.login, .head.repo.full_name] | @tsv'`
+gives these fields: a fork head has another `full_name` than the repo, and
+`gh api user -q .login` gives the owner.
 
 Done when you hold every open PR of each repo, in its stack.
 
@@ -186,7 +190,7 @@ at the merge. When that header is not a `Review` or `Stack review` with critical
 important=0, say that the PR landed unsettled.
 
 For each merged PR, `gh api repos/<owner>/<repo>/commits/<merge sha> --jq '.parents | length'`
-gives 1 for a squash and 2 for a merge commit, which must agree with the repo's pull-request doc.
+gives 1 for a squash or a rebase and 2 for a merge commit, which must agree with the repo's pull-request doc.
 Give the owner the table of step 7 with the new state.
 
 A child also sends one message with each authority that the owner gave it in its session. It is no
