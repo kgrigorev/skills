@@ -1,0 +1,193 @@
+#!/bin/sh
+# Tests skills/pr-backlog/scripts/open-prs against a stand-in gh. Needs jq.
+# Usage: tests/pr-backlog/open-prs   (KEEP=1 keeps the temporary directory)
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+script=$here/../../skills/pr-backlog/scripts/open-prs
+[ -x "$script" ] || { echo "missing script: $script" >&2; exit 1; }
+command -v jq >/dev/null || { echo 'missing required tool: jq' >&2; exit 1; }
+root=$(mktemp -d "${TMPDIR:-/tmp}/test-open-prs.XXXXXX")
+trap '[ -n "${KEEP:-}" ] || rm -rf "$root"' EXIT
+trap 'exit 130' HUP INT TERM
+
+# The stand-in gh reads a path in any case, as GitHub does. `api repos/<repo>` prints
+# {default_branch, full_name}, with the branch from $FAKE/default. A list call
+# with `page=<n>` prints $FAKE/pulls<n>.json, and a comments call for PR <pr> prints
+# $FAKE/comments-<pr>-<n>.json; a missing file is an empty page, as GitHub returns past the end.
+mkdir "$root/bin"
+cat >"$root/bin/gh" <<'GH'
+#!/bin/sh
+set -eu
+# $FAKE/fail names a part of the call that fails, as gh does without a network.
+if [ -f "$FAKE/fail" ]; then
+  case " $* " in *"$(cat "$FAKE/fail")"*) echo 'fake gh: error connecting' >&2; exit 1 ;; esac
+fi
+[ "$1" = api ] || { echo "fake gh: unexpected call: $*" >&2; exit 64; }
+path=$(printf '%s\n' "$2" | tr '[:upper:]' '[:lower:]')
+page=$(printf '%s\n' "$2" | sed -n 's/.*[?&]page=\([0-9]*\).*/\1/p')
+case $path in
+  repos/example/app) jq -n --arg b "$(cat "$FAKE/default")" '{default_branch: $b, full_name: "example/app"}' ;;
+  'repos/example/app/pulls?'*) cat "$FAKE/pulls$page.json" 2>/dev/null || echo '[]' ;;
+  repos/example/app/issues/*/comments*)
+    pr=$(printf '%s\n' "$path" | sed 's|^repos/example/app/issues/\([0-9]*\)/.*|\1|')
+    cat "$FAKE/comments-$pr-$page.json" 2>/dev/null || echo '[]' ;;
+  *) echo "fake gh: unexpected call: $*" >&2; exit 64 ;;
+esac
+GH
+chmod +x "$root/bin/gh"
+export PATH="$root/bin:$PATH"
+
+failed=0
+# expect <name> <wanted exit status> <wanted stdout> <command...>
+# A failure that prints nothing on stdout must say why on stderr, in the script's own words.
+expect() {
+  name=$1 want_status=$2 want_out=$3
+  shift 3
+  status=0
+  out=$("$@" 2>"$root/stderr") || status=$?
+  said=yes
+  if [ "$want_status" != 0 ] && [ -z "$want_out" ]; then
+    grep -qE '^(open-prs: |Usage: )' "$root/stderr" || said=no
+  fi
+  if [ "$status" = "$want_status" ] && [ "$out" = "$want_out" ] && [ "$said" = yes ]; then
+    echo "ok   $name"
+  else
+    echo "FAIL $name: exit $status, stdout '$out', own message: $said (wanted exit $want_status, stdout '$want_out')"
+    sed 's/^/     /' "$root/stderr"
+    failed=1
+  fi
+}
+
+fresh() {
+  FAKE=$root/fake.$1
+  export FAKE
+  mkdir "$FAKE"
+  echo main >"$FAKE/default"
+}
+# pulls <page> <number> <base> <head> <title> ...: writes one page of the open-PR list. A head
+# written <owner>/<repo>:<branch> comes from that repository, a plain head from example/app.
+pulls() {
+  file=$FAKE/pulls$1.json
+  shift
+  : >"$root/rows"
+  while [ "$#" -gt 0 ]; do
+    case $3 in *:*) from=${3%%:*} ref=${3#*:} ;; *) from=example/app ref=$3 ;; esac
+    jq -n --argjson n "$1" --arg base "$2" --arg ref "$ref" --arg from "$from" --arg title "$4" \
+      '{number: $n, base: {ref: $base}, head: {ref: $ref, repo: {full_name: $from}}, title: $title}' >>"$root/rows"
+    shift 4
+  done
+  jq -s . "$root/rows" >"$file"
+}
+# comments <pr> <page> <created_at> <body> ...: writes one page of a PR's comments.
+comments() {
+  file=$FAKE/comments-$1-$2.json
+  shift 2
+  : >"$root/rows"
+  while [ "$#" -gt 0 ]; do
+    jq -n --arg at "$1" --arg body "$2" '{created_at: $at, body: $body}' >>"$root/rows"
+    shift 2
+  done
+  jq -s . "$root/rows" >"$file"
+}
+
+t=$(printf '\t')
+sha=0123456789abcdef0123456789abcdef01234567
+run=6ebfeed3-dff7-4553-8059-c5f310c2fe9b
+nl='
+'
+
+fresh stacks
+pulls 1 12 b c 'top' 30 main lone 'lone fix'
+pulls 2 10 main a 'bottom' 11 a b 'middle'
+expect 'a stack prints bottom to top under its bottom PR, on every list page' 0 \
+  "10${t}10${t}main${t}a${t}-${t}bottom
+10${t}11${t}a${t}b${t}-${t}middle
+10${t}12${t}b${t}c${t}-${t}top
+30${t}30${t}main${t}lone${t}-${t}lone fix" \
+  "$script" example/app
+
+fresh orphan
+pulls 1 20 gone x 'on a merged branch' 21 x y 'above it'
+expect 'a stack on a branch that is no open head keeps that base on its bottom row' 0 \
+  "20${t}20${t}gone${t}x${t}-${t}on a merged branch
+20${t}21${t}x${t}y${t}-${t}above it" \
+  "$script" example/app
+
+fresh forks
+pulls 1 61 main fork/app:feat 'from a fork' 62 main feat 'own feat' 63 feat top 'on own feat'
+expect 'a fork head with the same branch name holds no stack' 0 \
+  "61${t}61${t}main${t}feat${t}-${t}from a fork
+62${t}62${t}main${t}feat${t}-${t}own feat
+62${t}63${t}feat${t}top${t}-${t}on own feat" \
+  "$script" example/app
+
+fresh branching
+pulls 1 72 a c 'second on a' 70 main a 'bottom' 71 a b 'first on a'
+expect 'two PRs on one base print in number order' 0 \
+  "70${t}70${t}main${t}a${t}-${t}bottom
+70${t}71${t}a${t}b${t}-${t}first on a
+70${t}72${t}a${t}c${t}-${t}second on a" \
+  "$script" example/app
+
+fresh release
+pulls 1 90 release main 'main into release' 91 main feat 'on main'
+expect 'a PR whose head is the default branch holds no stack' 0 \
+  "90${t}90${t}release${t}main${t}-${t}main into release
+91${t}91${t}main${t}feat${t}-${t}on main" \
+  "$script" example/app
+
+fresh loop
+pulls 1 95 x y 'y on x' 96 y x 'x on y'
+expect 'two PRs that each sit on the head of the other end the walk' 0 \
+  "95${t}96${t}y${t}x${t}-${t}x on y
+96${t}95${t}x${t}y${t}-${t}y on x" \
+  "$script" example/app
+
+fresh case
+pulls 1 10 main a 'bottom' 11 a b 'top'
+expect 'a repository name in another case finds the same stack' 0 \
+  "10${t}10${t}main${t}a${t}-${t}bottom
+10${t}11${t}a${t}b${t}-${t}top" \
+  "$script" Example/App
+
+fresh garbled
+pulls 1 80 main h 'fix'
+echo 'not json' >"$FAKE/pulls2.json"
+expect 'a list page that is not JSON is an error' 2 '' "$script" example/app
+
+fresh headers
+pulls 1 40 main f 'fix'
+comments 40 1 2026-01-02T10:00:00Z "Review of $sha [$run]: critical=0 important=1 minor=0" \
+  2026-01-03T09:00:00Z 'a plain comment, newer than every header'
+comments 40 2 2026-01-02T12:00:00Z "Fix of $sha [$run]: pushed=none fixed=0 rebutted=0 unclear=0" \
+  2026-01-02T13:00:00Z "Quoting:${nl}Review of $sha [$run]: critical=0 important=0 minor=0"
+expect 'the newest run header on any comment page is printed, other comments are not' 0 \
+  "40${t}40${t}main${t}f${t}2026-01-02T12:00:00Z Fix: pushed=none fixed=0 rebutted=0 unclear=0${t}fix" \
+  "$script" example/app
+
+fresh empty
+expect 'no open PR prints nothing' 0 '' "$script" example/app
+
+n=0
+for call in 'example/app ' pulls comments; do
+  n=$((n + 1))
+  fresh "offline-$n"
+  pulls 1 50 main g 'fix'
+  printf '%s' "$call" >"$FAKE/fail"
+  expect "a failed gh call for '$call' is an error" 2 '' "$script" example/app
+done
+
+expect 'no argument is a usage error' 2 '' "$script"
+expect 'a repository without an owner is a usage error' 2 '' "$script" app
+# A real gh also fails on a path with a third part, so only the usage line shows the check.
+status=0
+out=$("$script" example/app/x 2>"$root/stderr") || status=$?
+if [ "$status" = 2 ] && [ -z "$out" ] && grep -q '^Usage: ' "$root/stderr"; then
+  echo 'ok   a repository with a third part is a usage error'
+else
+  echo "FAIL a repository with a third part is a usage error: exit $status, stdout '$out'"
+  sed 's/^/     /' "$root/stderr"
+  failed=1
+fi
+
+exit "$failed"
