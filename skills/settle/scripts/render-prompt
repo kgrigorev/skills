@@ -1,0 +1,98 @@
+#!/bin/sh
+# Prints the prompt of a settle subagent: the named blocks of the skill's PROMPTS.md (each fenced
+# block whose info string is its name) in the order given, then its shared-rules block, then the
+# text of <rules file> word for word, with a blank line between parts. In the blocks it fills each
+# <name> from a <name>=<value> argument, <run id> with a new run id, and <heads> from
+# heads=<pr number>:<sha>... with one line "<pr number>: <sha>: <run id>" per PR, each with a new
+# run id. Each {name} stays for the subagent. Before it prints, it writes "<sha> <run id>" to
+# <run file>, one line per run id, for read-header: <sha> is the sha= value, or a PR's sha in heads.
+# Usage: render-prompt <run file> <rules file> <block>... <name>=<value>...
+# Example: render-prompt run.txt rules.txt checkout-harness reviewer lone-pr 'PR URL=<url>' n=61 \
+#   sha=<sha> base=main default=main 'comment URLs=none'
+# Exit status: 0 printed; 2 a usage error (an unknown block, a placeholder with no value or an
+# empty one, a name given twice, a value that no placeholder uses) or a failed call.
+set -euf
+usage() {
+  [ "$#" -eq 0 ] || echo "render-prompt: $*" >&2
+  echo 'Usage: render-prompt <run file> <rules file> <block>... <name>=<value>...' >&2
+  exit 2
+}
+fail() { echo "render-prompt: $*" >&2; exit 2; }
+[ "$#" -ge 3 ] || usage
+run_file=$1 rules_file=$2
+shift 2
+prompts=$(dirname "$0")/../PROMPTS.md
+nl='
+'
+
+# block <name>: prints the fenced block of PROMPTS.md named <name>.
+block() {
+  awk -v name="$1" '$0 == "```" name { f = 1; found = 1; next } f && $0 == "```" { f = 0 } f
+    END { exit !found }' "$prompts" || usage "PROMPTS.md has no block $1"
+}
+text=''
+while [ "$#" -gt 0 ]; do
+  case $1 in *=*) break ;; esac
+  part=$(block "$1") || exit 2
+  text=$text${text:+$nl$nl}$part
+  shift
+done
+part=$(block shared-rules) || exit 2
+text=$text$nl$nl$part
+rules=$(cat "$rules_file") || fail "could not read $rules_file"
+
+# lookup <name> <argument>...: sets value to the value of the one <name>= argument.
+used=''
+lookup() {
+  key=$1 value='' found=0
+  shift
+  for arg do
+    case $arg in "$key="*) value=${arg#*=} found=$((found + 1)) ;; esac
+  done
+  [ "$found" -ne 0 ] || usage "no value for <$key>"
+  [ "$found" -eq 1 ] || usage "two values for <$key>"
+  [ -n "$value" ] || usage "an empty value for <$key>"
+  used=$used$key$nl
+}
+new_id() { python3 -c 'import uuid; print(uuid.uuid4())' || fail 'python3 could not make a run id'; }
+
+out='' rest=$text id='' runs=''
+while :; do
+  case $rest in *'<'*) ;; *) break ;; esac
+  out=$out${rest%%"<"*}
+  rest=${rest#*"<"}
+  name=${rest%%">"*}
+  rest=${rest#*">"}
+  case $name in
+    'run id')
+      [ -n "$id" ] || id=$(new_id) || exit 2
+      out=$out$id ;;
+    heads)
+      lookup heads "$@"
+      lines=''
+      for pair in $value; do
+        pr=${pair%%:*} head=${pair#*:}
+        case $pair in ?*:?*) ;; *) usage "heads needs <pr number>:<sha> pairs, not $pair" ;; esac
+        case $pr in *[!0-9]*) usage "heads needs <pr number>:<sha> pairs, not $pair" ;; esac
+        rid=$(new_id) || exit 2
+        lines=$lines${lines:+$nl}"$pr: $head: $rid"
+        runs=$runs"$head $rid$nl"
+      done
+      out=$out$lines ;;
+    *)
+      lookup "$name" "$@"
+      out=$out$value ;;
+  esac
+done
+out=$out$rest
+if [ -n "$id" ]; then
+  lookup sha "$@"
+  runs="$value $id$nl$runs"
+fi
+for arg do
+  case $nl$used in *"$nl${arg%%=*}$nl"*) ;; *) usage "no placeholder uses ${arg%%=*}" ;; esac
+done
+
+printf '%s' "$runs" >"$run_file" || fail "could not write $run_file"
+printf '%s\n' "$out"
+[ -z "$rules" ] || printf '\n%s\n' "$rules"
