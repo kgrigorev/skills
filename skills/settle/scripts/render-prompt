@@ -10,7 +10,8 @@
 # Example: render-prompt run.txt rules.txt checkout-harness reviewer lone-pr 'PR URL=<url>' n=61 \
 #   sha=<sha> base=main default=main 'comment URLs=none'
 # Exit status: 0 printed; 2 a usage error (an unknown block, a placeholder with no value or an
-# empty one, a name given twice, a value that no placeholder uses) or a failed call.
+# empty one, a name given twice, a value that no placeholder uses, a sha that is not 40 hex
+# characters) or a failed call.
 set -euf
 usage() {
   [ "$#" -eq 0 ] || echo "render-prompt: $*" >&2
@@ -24,6 +25,19 @@ shift 2
 prompts=$(dirname "$0")/../PROMPTS.md
 nl='
 '
+# sha <text>: exits 0 when <text> is 40 hex characters.
+sha() { case $1 in *[!0-9a-f]*) return 1 ;; esac; [ "${#1}" -eq 40 ]; }
+# pair <text>: exits 0 when <text> is <pr number>:<sha>.
+pair() { case ${1%%:*} in '' | *[!0-9]*) return 1 ;; esac; sha "${1#*:}"; }
+for arg do
+  case $arg in
+    sha=*) sha "${arg#sha=}" || usage "sha= needs 40 hex characters, not ${arg#sha=}" ;;
+    heads=*)
+      for pair in ${arg#heads=}; do
+        pair "$pair" || usage "heads needs <pr number>:<sha> pairs, not $pair"
+      done ;;
+  esac
+done
 
 # block <name>: prints the fenced block of PROMPTS.md named <name>.
 block() {
@@ -72,8 +86,6 @@ while :; do
       lines=''
       for pair in $value; do
         pr=${pair%%:*} head=${pair#*:}
-        case $pair in ?*:?*) ;; *) usage "heads needs <pr number>:<sha> pairs, not $pair" ;; esac
-        case $pr in *[!0-9]*) usage "heads needs <pr number>:<sha> pairs, not $pair" ;; esac
         rid=$(new_id) || exit 2
         lines=$lines${lines:+$nl}"$pr: $head: $rid"
         runs=$runs"$head $rid$nl"
@@ -94,5 +106,5 @@ for arg do
 done
 
 printf '%s' "$runs" >"$run_file" || fail "could not write $run_file"
-printf '%s\n' "$out"
-[ -z "$rules" ] || printf '\n%s\n' "$rules"
+printf '%s\n' "$out" || fail 'could not print the prompt'
+[ -z "$rules" ] || printf '\n%s\n' "$rules" || fail 'could not print the prompt'

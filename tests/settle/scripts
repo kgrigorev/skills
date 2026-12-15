@@ -661,31 +661,55 @@ expect 'render-prompt: a stack review prompt gives each PR its own run id' 0 '' 
   "Range: \`git diff origin/main...$other\`; leave vendored files out with \`':!{path}'\`."
 [ "$id" != "$id2" ] || { echo 'FAIL render-prompt: the two PRs of a stack share one run id'; failed=1; }
 
+# Values come out word for word: no character in them is special, and a <name> in them stays.
+odd="a<sha>&\\1${nl}b"
+render odd checkout-added "path=$odd" "sha=$sha" 'comment URLs=none'
+expect 'render-prompt: a value with <, >, &, \ and a line break comes out word for word' 0 \
+  "Your checkout: $odd, a git worktree detached at $sha. Work there; run \`gh\` from it." head -n 2 "$root/odd.out"
+expect 'render-prompt: a blank line parts the blocks' 0 \
+  "${nl}/receiving-code-review evaluate the feedback at $url#issuecomment-1 and address it." \
+  sed -n 2,3p "$root/fixer.out"
+
+# refused <name> <message> <argument>...: render-prompt with <argument>... exits 2, prints nothing
+# and says <message> on a line of its own.
 no_run="$root/usage.run"
-expect 'render-prompt: a placeholder with no value is a usage error' 2 '' \
-  "$bin/render-prompt" "$no_run" "$root/rules" checkout-added fixer n=61 "sha=$sha" branch=feature \
-  'protected paths=scripts/' 'check command=none' "comment URL=$url" 'comment URLs=none' path=/tmp/fixer
-expect 'render-prompt: a value that no placeholder uses is a usage error' 2 '' \
-  "$bin/render-prompt" "$no_run" "$root/rules" checkout-added merger "PR URL=$url" n=62 "sha=$sha" \
-  branch=upper 'lower branch=feature' 'protected paths=scripts/' 'comment URLs=none' path=/tmp/m \
-  'check command=none'
-expect 'render-prompt: an empty value is a usage error' 2 '' \
-  "$bin/render-prompt" "$no_run" "$root/rules" checkout-added path= "sha=$sha" 'comment URLs=none'
-expect 'render-prompt: a name given twice is a usage error' 2 '' \
-  "$bin/render-prompt" "$no_run" "$root/rules" checkout-added path=/tmp/m "sha=$sha" "sha=$other" \
-  'comment URLs=none'
-expect 'render-prompt: an unknown block is a usage error' 2 '' \
-  "$bin/render-prompt" "$no_run" "$root/rules" checkout-added no-such-block path=/tmp/m "sha=$sha" \
-  'comment URLs=none'
-for pair in "$sha" 61 "x61:$sha"; do
-  expect "render-prompt: heads=$pair is a usage error" 2 '' \
-    "$bin/render-prompt" "$no_run" "$root/rules" checkout-harness stack-reviewer "top PR URL=$url" \
-    "heads=61:$sha $pair" default=main "sha=$sha" "top sha=$sha" 'comment URLs=none'
+refused() {
+  said_name=$1 said_message=$2
+  shift 2
+  expect "$said_name" 2 '' "$bin/render-prompt" "$no_run" "$@"
+  grep -qxF -- "render-prompt: $said_message" "$root/stderr" || {
+    echo "FAIL $said_name: says '$(cat "$root/stderr")', wanted 'render-prompt: $said_message'"
+    failed=1
+  }
+}
+refused 'render-prompt: a placeholder with no value is a usage error' 'no value for <PR URL>' \
+  "$root/rules" checkout-added fixer n=61 "sha=$sha" branch=feature 'protected paths=scripts/' \
+  'check command=none' "comment URL=$url" 'comment URLs=none' path=/tmp/fixer
+refused 'render-prompt: a value that no placeholder uses is a usage error' \
+  'no placeholder uses check command' "$root/rules" checkout-added merger "PR URL=$url" n=62 \
+  "sha=$sha" branch=upper 'lower branch=feature' 'protected paths=scripts/' 'comment URLs=none' \
+  path=/tmp/m 'check command=none'
+refused 'render-prompt: an empty value is a usage error' 'an empty value for <path>' \
+  "$root/rules" checkout-added path= "sha=$sha" 'comment URLs=none'
+refused 'render-prompt: a name given twice is a usage error' 'two values for <sha>' \
+  "$root/rules" checkout-added path=/tmp/m "sha=$sha" "sha=$other" 'comment URLs=none'
+refused 'render-prompt: an unknown block is a usage error' 'PROMPTS.md has no block no-such-block' \
+  "$root/rules" checkout-added no-such-block path=/tmp/m "sha=$sha" 'comment URLs=none'
+refused 'render-prompt: a short sha is a usage error' "sha= needs 40 hex characters, not ${sha%?}" \
+  "$root/rules" checkout-added path=/tmp/m "sha=${sha%?}" 'comment URLs=none'
+for pair in "$sha" 61 "x61:$sha" "61:${sha%?}"; do
+  refused "render-prompt: heads=$pair is a usage error" \
+    "heads needs <pr number>:<sha> pairs, not $pair" "$root/rules" checkout-harness stack-reviewer \
+    "top PR URL=$url" "heads=61:$sha $pair" default=main "sha=$sha" "top sha=$sha" 'comment URLs=none'
 done
-expect 'render-prompt: a missing rules file is an error' 2 '' \
-  "$bin/render-prompt" "$no_run" "$root/no-such-rules" checkout-added path=/tmp/m "sha=$sha" \
-  'comment URLs=none'
+refused 'render-prompt: a missing rules file is an error' "could not read $root/no-such-rules" \
+  "$root/no-such-rules" checkout-added path=/tmp/m "sha=$sha" 'comment URLs=none'
 [ ! -e "$no_run" ] || { echo 'FAIL render-prompt: a refused call wrote the run file'; failed=1; }
+closed_stdout() { "$@" >&-; }
+expect 'render-prompt: a prompt it cannot print is an error' 2 '' closed_stdout "$bin/render-prompt" \
+  "$root/closed.run" "$root/rules" checkout-added path=/tmp/m "sha=$sha" 'comment URLs=none'
+grep -qx 'render-prompt: could not print the prompt' "$root/stderr" ||
+  { echo 'FAIL render-prompt: a failed print does not say so'; failed=1; }
 
 [ "$failed" -eq 0 ] || { printf '\nSome settle script tests failed.\n'; exit 1; }
 printf '\nAll settle script tests passed.\n'

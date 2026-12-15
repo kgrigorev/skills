@@ -14,7 +14,8 @@
 - Branch cleanup: `skills/pull-request/scripts/prune-merged` removes merged local branches and
   worktrees. `tests/pull-request/prune-merged` tests it, and `scripts/check` runs that test.
 - Settle: `skills/settle/scripts` holds the prompt renderer and the header, pin, protected-path,
-  catch-up and tip checks of the `settle` skill. `tests/settle/scripts` tests them, and `scripts/check` runs that test.
+  catch-up and tip checks of the `settle` skill. `tests/settle/scripts` tests them, and
+  `scripts/check` runs that test.
 - PR backlog: `skills/pr-backlog/scripts/open-prs` lists a repo's open PRs by stack.
   `tests/pr-backlog/open-prs` tests it, and `scripts/check` runs that test.
 - STE checker: `tests/ste100/check_ste` tests the report of

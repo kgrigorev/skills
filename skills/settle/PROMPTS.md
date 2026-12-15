@@ -266,7 +266,8 @@ Then each problem: id, severity, file:line, evidence, fix.
 
 Run this skill's [`scripts/read-header`](scripts/read-header)
 `<pr number> <Review|Stack review|Fix> <sha> <run id>`, by its full path, in a checkout of the repo,
-with the sha and run id you gave the launch. Exit status 0 comes with the launch's result, one row
+with the sha and run id you gave the launch. Give each launch its own run file, and take that sha
+and run id from it. Exit status 0 comes with the launch's result, one row
 of comment URL and header. Status 1 is a missing header: no row, or more than one. Status 2 is a
 failed call: stop for the owner. Take comment URLs from this output.
 
