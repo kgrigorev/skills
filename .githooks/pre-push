@@ -1,6 +1,7 @@
 #!/bin/sh
 # Runs this branch's attribution check (else main's, when core.hooksPath is absolute), then runs
-# this branch's scripts/check against the working tree when pushing branch commits.
+# this branch's scripts/check against the working tree when pushing branch commits. A green check
+# prints only its last line, so a push adds little to an agent's context; a red one prints all.
 set -eu
 top=$(git rev-parse --show-toplevel)
 script=$top/scripts/no-ai-attribution
@@ -11,5 +12,15 @@ refs=$(cat)
 printf '%s\n' "$refs" | "$script" pre-push "$@"
 if [ -x "$top/scripts/check" ] &&
   printf '%s\n' "$refs" | awk 'NF >= 3 && $2 !~ /^0+$/ && $3 ~ /^refs\/heads\// { found = 1 } END { exit !found }'; then
-  exec "$top/scripts/check"
+  log=$(mktemp "${TMPDIR:-/tmp}/pre-push.XXXXXX")
+  echo 'pre-push: running scripts/check' >&2
+  if "$top/scripts/check" >"$log" 2>&1; then
+    tail -n 1 "$log" >&2
+    rm -f "$log"
+  else
+    status=$?
+    cat "$log" >&2
+    rm -f "$log"
+    exit "$status"
+  fi
 fi
