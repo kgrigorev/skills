@@ -127,6 +127,20 @@ expect 'two PRs on one base print in number order' 0 \
 70${t}72${t}a${t}c${t}-${t}second on a" \
   "$script" example/app
 
+fresh release
+pulls 1 90 release main 'main into release' 91 main feat 'on main'
+expect 'a PR whose head is the default branch holds no stack' 0 \
+  "90${t}90${t}release${t}main${t}-${t}main into release
+91${t}91${t}main${t}feat${t}-${t}on main" \
+  "$script" example/app
+
+fresh loop
+pulls 1 95 x y 'y on x' 96 y x 'x on y'
+expect 'two PRs that each sit on the head of the other end the walk' 0 \
+  "95${t}96${t}y${t}x${t}-${t}x on y
+96${t}95${t}x${t}y${t}-${t}y on x" \
+  "$script" example/app
+
 fresh garbled
 pulls 1 80 main h 'fix'
 echo 'not json' >"$FAKE/pulls2.json"
@@ -156,5 +170,15 @@ done
 
 expect 'no argument is a usage error' 2 '' "$script"
 expect 'a repository without an owner is a usage error' 2 '' "$script" app
+# A real gh also fails on a path with a third part, so only the usage line shows the check.
+status=0
+out=$("$script" example/app/x 2>"$root/stderr") || status=$?
+if [ "$status" = 2 ] && [ -z "$out" ] && grep -q '^Usage: ' "$root/stderr"; then
+  echo 'ok   a repository with a third part is a usage error'
+else
+  echo "FAIL a repository with a third part is a usage error: exit $status, stdout '$out'"
+  sed 's/^/     /' "$root/stderr"
+  failed=1
+fi
 
 exit "$failed"
