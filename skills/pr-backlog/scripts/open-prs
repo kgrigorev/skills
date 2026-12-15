@@ -33,6 +33,7 @@ pages() {
 
 repo_json=$(gh api "repos/$repo") || fail "repository $repo"
 default=$(printf '%s\n' "$repo_json" | jq -r .default_branch)
+full=$(printf '%s\n' "$repo_json" | jq -r .full_name)
 prs=$(pages "repos/$repo/pulls?state=open&") || fail "the open PRs of $repo"
 rows='[]'
 for pr in $(printf '%s\n' "$prs" | jq '.[].number'); do
@@ -45,7 +46,7 @@ for pr in $(printf '%s\n' "$prs" | jq '.[].number'); do
   rows=$(printf '%s\n' "$prs" | jq --argjson rows "$rows" --argjson pr "$pr" --arg newest "$newest" \
     '$rows + [.[] | select(.number == $pr) | {number, base: .base.ref, head: .head.ref, from: .head.repo.full_name, title, newest: $newest}]')
 done
-printf '%s\n' "$rows" | jq -r --arg default "$default" --arg repo "$repo" '
+printf '%s\n' "$rows" | jq -r --arg default "$default" --arg repo "$full" '
   . as $all
   # walk: [bottom number, depth], following each base down to the PR that holds it as its head.
   | def walk($p; $depth):

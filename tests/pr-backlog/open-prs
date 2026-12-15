@@ -10,7 +10,8 @@ root=$(mktemp -d "${TMPDIR:-/tmp}/test-open-prs.XXXXXX")
 trap '[ -n "${KEEP:-}" ] || rm -rf "$root"' EXIT
 trap 'exit 130' HUP INT TERM
 
-# The stand-in gh. `api repos/<repo>` prints {default_branch} from $FAKE/default. A list call
+# The stand-in gh reads a path in any case, as GitHub does. `api repos/<repo>` prints
+# {default_branch, full_name}, with the branch from $FAKE/default. A list call
 # with `page=<n>` prints $FAKE/pulls<n>.json, and a comments call for PR <pr> prints
 # $FAKE/comments-<pr>-<n>.json; a missing file is an empty page, as GitHub returns past the end.
 mkdir "$root/bin"
@@ -22,12 +23,13 @@ if [ -f "$FAKE/fail" ]; then
   case " $* " in *"$(cat "$FAKE/fail")"*) echo 'fake gh: error connecting' >&2; exit 1 ;; esac
 fi
 [ "$1" = api ] || { echo "fake gh: unexpected call: $*" >&2; exit 64; }
+path=$(printf '%s\n' "$2" | tr '[:upper:]' '[:lower:]')
 page=$(printf '%s\n' "$2" | sed -n 's/.*[?&]page=\([0-9]*\).*/\1/p')
-case $2 in
-  repos/example/app) jq -n --arg b "$(cat "$FAKE/default")" '{default_branch: $b}' ;;
+case $path in
+  repos/example/app) jq -n --arg b "$(cat "$FAKE/default")" '{default_branch: $b, full_name: "example/app"}' ;;
   'repos/example/app/pulls?'*) cat "$FAKE/pulls$page.json" 2>/dev/null || echo '[]' ;;
   repos/example/app/issues/*/comments*)
-    pr=$(printf '%s\n' "$2" | sed 's|^repos/example/app/issues/\([0-9]*\)/.*|\1|')
+    pr=$(printf '%s\n' "$path" | sed 's|^repos/example/app/issues/\([0-9]*\)/.*|\1|')
     cat "$FAKE/comments-$pr-$page.json" 2>/dev/null || echo '[]' ;;
   *) echo "fake gh: unexpected call: $*" >&2; exit 64 ;;
 esac
@@ -140,6 +142,13 @@ expect 'two PRs that each sit on the head of the other end the walk' 0 \
   "95${t}96${t}y${t}x${t}-${t}x on y
 96${t}95${t}x${t}y${t}-${t}y on x" \
   "$script" example/app
+
+fresh case
+pulls 1 10 main a 'bottom' 11 a b 'top'
+expect 'a repository name in another case finds the same stack' 0 \
+  "10${t}10${t}main${t}a${t}-${t}bottom
+10${t}11${t}a${t}b${t}-${t}top" \
+  "$script" Example/App
 
 fresh garbled
 pulls 1 80 main h 'fix'
