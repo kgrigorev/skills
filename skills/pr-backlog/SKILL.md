@@ -127,7 +127,8 @@ For each pick, call `create_session` with:
 - `model`: the model the owner names; else `sonnet` when the stack changes only Markdown, and the
   session model otherwise;
 - `source_url`: the repo URL;
-- `prompt`: the brief of [`BRIEF.md`](BRIEF.md), with every slot filled.
+- `prompt`: the brief of [`BRIEF.md`](BRIEF.md), with every slot filled. Its session id slot gets
+  the id of this session from step 2.
 
 Then send the parent session of each holder (`parent_session_id`) and each other coordinator of
 step 2 one message with `mcp__claude-code-remote__send_message` and priority `later`: the stacks
