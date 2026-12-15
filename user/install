@@ -149,7 +149,7 @@ while read -r source names; do
   flags=$agent_flags
   for name in $names; do flags="$flags -s $name"; done
   # shellcheck disable=SC2086 # $flags holds simple words
-  DO_NOT_TRACK=1 DISABLE_TELEMETRY=1 npx --yes skills@1.9.1 add "$source" -g $flags -y
+  DO_NOT_TRACK=1 DISABLE_TELEMETRY=1 npx --yes skills@1.9.1 add "$source" -g $flags -y </dev/null
 done <<EOF
 $pins
 EOF
