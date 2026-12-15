@@ -21,7 +21,8 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
    that branch; skip frontier's Find, Base and Claim steps, and run its Build, Review and Ship
    steps>. For frontier's Base step, make the new branch in your own worktree. Do not add a
    worktree with `git worktree add`. Make `<check command>` green, plus
-   `<area checks>`. Your PRs have agent review: size them as `pull-request` "Open a PR" says.
+   `<area checks>`. When the loop runs without a usage reading, push each green commit that holds
+   no reserved edits to the draft PR branch (and land later review fixes as normal commits). Your PRs have agent review: size them as `pull-request` "Open a PR" says.
    For a reserved change, commit the rest, do not push, remove the reserved diff from your working
    tree, and return `gate-edit` with your branch, the tip sha and the exact diff. If the check
    stays red after two fix attempts, return `red`.
@@ -36,8 +37,8 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
    `git worktree add`.
 4. UX review, only when the diff changes what users see: a reader drives the built app
    (<how to run it>) and reviews it; its fixer fixes every finding, Minor included.
-5. Merge as `settle` says. Immediately before it, run the tree check as the git rule in "Rules"
-   says. Give the full head sha to the merge. If the merge needs a merge without CI or another
+5. Merge as `settle` says. Immediately before it, run the tree check as the command rule in
+   "Rules" says. Give the full head sha to the merge. If the merge needs a merge without CI or another
    reserved item, remove your subagents' clean, pushed worktrees and return `settled` with the head
    sha. The coordinator merges and does step 6.
 6. After the merge: confirm the ticket is closed, run `prune-merged --apply` for each branch and
@@ -63,10 +64,12 @@ tells you to continue from the sha that it pushed: fast-forward your branch to t
 ## Rules
 - One check run at a time on the machine.
 - Write files with your file tool in a `mktemp -d` folder.
-- Run each git command as the only command of one Bash call, from your worktree, with literal
-  arguments. Do not put `cd`, `git -C`, `git -c`, `$(...)`, shell variables, loops or heredocs in
-  that call. Write each message file with your file tool. Give this rule word for word to each
-  subagent that you start.
+- Run each `git`, `gh`, `glab`, check or cleanup command as the only command of one shell call,
+  from your worktree, with literal arguments and message or body files written by your file tool.
+  When the harness cannot set a subagent's working directory to its worktree, use standalone
+  `git -C <worktree>` (or the tool's own directory flag) instead of `cd <dir> && ...`. Keep `cd`,
+  `$(...)`, shell variables, loops, `&&` chains and heredocs out of the call. Give this rule word
+  for word to each subagent that you start.
 - If the harness tells you to split a refused call, split it and run the parts. After a different
   refusal, return `parked` with the command and the cause.
 - Keep `settle`'s pass limits; never wait for the owner.

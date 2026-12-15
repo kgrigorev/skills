@@ -106,7 +106,8 @@ Run one cycle at each wake.
 
 ## One ticket
 
-Give the ticket to one writer agent, with a worktree of its own, and the brief from
+Give the ticket to one writer agent, with a worktree of its own (a harness-isolated worktree
+whose working directory is that worktree when available), and the brief from
 [BRIEF.md](BRIEF.md), filled from the repo profile and the kickoff. The writer runs every step
 below, starts its own reviewers and fixers, and reports in 8 lines or less. You keep the log, the
 Needs you queue and the order of merges.
@@ -197,7 +198,12 @@ from "Start" step 3. With the kickoff's limits `start` and `park`:
 
 - Start no ticket when the percent is at `start` or more, or the percent plus 1.5 × the ticket's
   cost is more than `start`.
-- At `park` or more, park each ticket in progress at its step.
+- At `park` or more, or when the owner asks to pause for quota, stop active writers and cancel
+  pending wake timers. Push each clean branch that holds no reserved edits through the normal
+  pre-push check (if a check rejects a branch, leave it local and record the output; skip no
+  hook). Leave uncommitted or reserved edits local in the worktree, remove clean detached
+  review worktrees, write each branch sha, PR URL, worktree path and step into the log, and set
+  the log status to stopped.
 - A ticket that the owner names as small may start beside this rule, as the owner says. When the
   rule stops the loop, name the next ticket and its ticket cost in the stop message, so the
   owner can allow a small one.
@@ -226,7 +232,7 @@ counts into the loop data's retro lines.
 | Missing | Fallback |
 |---|---|
 | A way to wake later | Run the cycles in one session, and wait on each writer's result |
-| A usage reading | Count tickets: stop after the number the kickoff gives |
+| A usage reading | Count tickets (stop after the kickoff limit), run one writer at a time unless the kickoff says more, and tell each writer to push each green non-reserved commit as it goes |
 | Subagents | Run each ticket yourself in one worktree; still read only what decides the next step |
 | A worktree for each subagent | Run one writer at a time, in one worktree; reviewers read only |
 | Notifications | The log status is the only report |
@@ -238,8 +244,9 @@ counts into the loop data's retro lines.
   average over 20), wait 5 minutes before the next one.
 - Read only what decides the next step: `--jq`, `| tail`, `settle`'s header reader. Ask each agent
   for 10 lines or less.
-- Agents write files with their file tool, in a `mktemp -d` folder. They run git in their own
-  worktree, as the git rule of `BRIEF.md` "Rules" says.
+- Agents write files with their file tool, in a `mktemp -d` folder. They run git, host CLI,
+  check and cleanup commands as standalone single commands, as the command rule of
+  `BRIEF.md` "Rules" says.
 - If the harness tells an agent to split a refused call, the agent splits it and runs the parts.
   After a different refusal, park the ticket with the command and the cause. Run the command no
   other way.
