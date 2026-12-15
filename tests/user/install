@@ -25,9 +25,8 @@ mkdir -p "$main/user/claude-rules" "$main/skills/commit" "$main/skills/scaffold/
 cp "$src/user/install" "$src/user/session-start" "$src/user/AGENTS.md" "$main/user/"
 # A fixed pin file: the real one changes with each upgrade of a third-party skill.
 pin=1111111111111111111111111111111111111111
-pin2=2222222222222222222222222222222222222222
-printf '# pins\nhttps://github.com/obra/superpowers/tree/%s/skills requesting-code-review receiving-code-review\nhttps://github.com/example/more-skills/tree/%s/skills code-review\n' \
-  "$pin" "$pin2" >"$main/user/global-skills"
+printf '# pins\nhttps://github.com/obra/superpowers/tree/%s/skills requesting-code-review receiving-code-review\nhttps://github.com/mattpocock/skills/tree/%s/skills tdd\n' \
+  "$pin" "$pin" >"$main/user/global-skills"
 echo rule one >"$main/user/claude-rules/one.md"
 echo rule two >"$main/user/claude-rules/two.md"
 echo rule three >"$main/user/claude-rules/three.md"
@@ -41,7 +40,7 @@ git -C "$main" worktree add -q --detach "$root/wt"
 # The worktree's own copy pins another commit; the script must read the main checkout's.
 sed "s/$pin/0000000000000000000000000000000000000000/" "$main/user/global-skills" >"$root/wt/user/global-skills"
 
-# The stand-in npx logs its arguments.
+# The stand-in npx drains stdin (as real npx/skills does) and logs its arguments.
 mkdir "$root/bin"
 cat >"$root/bin/npx" <<'NPX'
 #!/bin/sh
@@ -105,11 +104,11 @@ check 'the hook of the other path is gone' '! grep -q /old/skills "$home/.claude
 check 'the hook of the user stays' 'session_hooks "$home/.claude/settings.json" | grep -qx "startup  echo mine"'
 check 'the pins come from the main checkout' 'grep -q "/tree/$pin/" "$NPX_LOG" && ! grep -q /tree/0000 "$NPX_LOG"'
 check 'npx installs the pinned skills for every agent' 'grep -q -- "-g -a claude-code -a codex -a junie -s requesting-code-review -s receiving-code-review -y" "$NPX_LOG"'
-check 'npx installs a second pinned source when the first drains stdin' 'grep -q "/tree/$pin2/" "$NPX_LOG"'
+check 'npx installs every line of global-skills' 'grep -q -- "mattpocock/skills/tree/$pin/skills -g -a claude-code -a codex -a junie -s tdd -y" "$NPX_LOG"'
 
 # A second run with the pinned skills recorded in the lock changes nothing.
 mkdir -p "$home/.agents"
-printf '{"skills":{"requesting-code-review":{"commit":"%s"},"receiving-code-review":{"commit":"%s"},"code-review":{"commit":"%s"}}}\n' "$pin" "$pin" "$pin2" >"$home/.agents/.skill-lock.json"
+printf '{"skills":{"requesting-code-review":{"commit":"%s"},"receiving-code-review":{"commit":"%s"},"tdd":{"commit":"%s"}}}\n' "$pin" "$pin" "$pin" >"$home/.agents/.skill-lock.json"
 : >"$NPX_LOG"
 cp "$home/.claude/settings.json" "$root/settings.before"
 check 'second run exits 0' 'run "$home"'
@@ -192,7 +191,7 @@ mkdir -p "$home/dotfiles" "$root/cwd" "$root/claude-config" "$root/state/skills"
 echo '{}' >"$home/dotfiles/settings.json"
 chmod 600 "$home/dotfiles/settings.json"
 ln -s "$home/dotfiles/settings.json" "$root/claude-config/settings.json"
-printf '{"skills":{"requesting-code-review":{"commit":"%s"},"receiving-code-review":{"commit":"%s"},"code-review":{"commit":"%s"}}}\n' "$pin" "$pin" "$pin2" >"$root/state/skills/.skill-lock.json"
+printf '{"skills":{"requesting-code-review":{"commit":"%s"},"receiving-code-review":{"commit":"%s"},"tdd":{"commit":"%s"}}}\n' "$pin" "$pin" "$pin" >"$root/state/skills/.skill-lock.json"
 : >"$NPX_LOG"
 check 'a run with a space in HOME exits 0' '(cd "$root/cwd" && CLAUDE_CONFIG_DIR="$root/claude-config" XDG_STATE_HOME="$root/state" CODEX_HOME="$root/codex-home" run "$home")'
 check 'CODEX_HOME gets a link to the shared file' '[ "$(readlink "$root/codex-home/AGENTS.md")" = "$home/.agents/AGENTS.md" ]'
