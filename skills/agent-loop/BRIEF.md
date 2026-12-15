@@ -10,7 +10,10 @@ keeps the log; you do the work and report in 8 lines or less.
 
 ## Start point
 <Fresh default branch. Or: the approved branch <branch> at <sha>; bring it onto the fresh default
-branch; its approved edits stay as committed, and no other gate edit is approved.>
+branch; its approved edits stay as committed, and no other gate edit is approved. Or: resume in
+the logged worktree <path> (or a new worktree on <branch> at <sha> if gone) at logged step <step>,
+skipping completed earlier steps; keep local uncommitted or reserved edits in place (only the
+"Approved items" section approves a gate edit).>
 Run `<setup command>` first in each new worktree. Read all the ticket's comments first.
 
 ## Steps
@@ -19,7 +22,9 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
    blocked-by only when the ticket names an open ticket that must land first.
 1. Implement: <a new ticket: run the `frontier` skill on this ticket> <an approved branch: work on
    that branch; skip frontier's Find, Base and Claim steps, and run its Build, Review and Ship
-   steps>. For frontier's Base step, make the new branch in your own worktree. Do not add a
+   steps> <a quota-stopped resume: continue on <branch> from its logged step with local
+   uncommitted or reserved edits in place, skipping completed `frontier` steps>. For frontier's Base
+   step, make the new branch in your own worktree. Do not add a
    worktree with `git worktree add`. Make `<check command>` green, plus
    `<area checks>`. <With a usage reading: omit. Without a usage reading: push each green commit
    that holds no reserved edits to your work branch (the draft PR branch if Claim opened one, else
@@ -76,11 +81,12 @@ tells you to continue from the sha that it pushed: fast-forward your branch to t
   `git`, use literal arguments with no `git -c`, `$(...)` or shell variables, and keep `cd` out.
   When the harness cannot set a subagent's working directory to its worktree: use standalone
   `git -C <worktree>` for `git`; pass `-R <owner>/<repo>` (or literal `<owner>/<repo>` in `gh api`,
-  or a URL-encoded project path in `glab api`) to `gh` and `glab` when outside a checkout of
-  `<repo>`; and for a check or cleanup tool (such as `prune-merged` or `settle/scripts/*`) without
-  a directory flag, pass the harness's directory option if it has one or run
-  `cd <worktree> && <command>` without `git` in the chain. Give this rule word for word to each
-  subagent that you start.
+  `-F owner=<owner> -F name=<repo>` in `gh api graphql`, positional `<owner>/<repo>` in
+  `glab repo view`, or a URL-encoded project path in `glab api`) to `gh` and `glab` when outside a
+  checkout of `<repo>`; and for `gh stack` or a check or cleanup tool (such as `prune-merged` or
+  `settle/scripts/*`) without a directory flag, pass the harness's directory option if it has one
+  or run `cd <worktree> && <command>` without `git` in the chain. Give this rule word for word to
+  each subagent that you start.
 - If the harness tells you to split a refused call, split it and run the parts. After a different
   refusal, return `parked` with the command and the cause.
 - Keep `settle`'s pass limits; never wait for the owner.

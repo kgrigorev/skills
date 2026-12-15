@@ -93,9 +93,10 @@ Run one cycle at each wake.
 4. **Limits.** Apply "Quota" and "Stop" below.
 5. **Resume quota-stopped tickets.** If "Limits" did not stop the loop, resume each ticket
    stopped by "Quota" before fetching a new ticket: check its logged PR state (if merged, verify
-   and do "One ticket" step 7; otherwise continue it from its logged worktree path, or a new
-   worktree at its logged branch sha if the path is gone, and its logged step, keeping any local
-   uncommitted or reserved edits in place).
+   and do "One ticket" step 7; if closed without merging, park the ticket in Needs you with the PR
+   URL instead of resuming or pushing; otherwise reuse its logged worktree path when it still
+   exists, or start a new worktree at its logged branch sha if gone, and continue from its logged
+   step with local uncommitted or reserved edits in place).
 6. **Next ticket.** When no ticket is in progress, fetch the next one in the kickoff's scope as
    the tracker doc says, skipping tickets this loop parked, failed or skipped. The loop ships
    only this ticket. When the Goal names tickets and the fetched ticket is not one of them, start
@@ -111,8 +112,9 @@ Run one cycle at each wake.
 
 ## One ticket
 
-Give the ticket to one writer agent, with a worktree of its own (a harness-isolated worktree
-whose working directory is that worktree when available), and the brief from
+Give the ticket to one writer agent, with a worktree of its own (reuse the logged worktree path
+when resuming a quota-stopped ticket whose worktree still exists; otherwise a harness-isolated
+worktree whose working directory is that worktree when available), and the brief from
 [BRIEF.md](BRIEF.md), filled from the repo profile and the kickoff. The writer runs every step
 below, starts its own reviewers and fixers, and reports in 8 lines or less. You keep the log, the
 Needs you queue and the order of merges.
