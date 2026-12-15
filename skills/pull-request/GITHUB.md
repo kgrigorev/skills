@@ -180,11 +180,7 @@ branch before it merges closes the PR.
 ## Build a stack
 
 Build with `gh stack` whenever `gh extension list` shows it (GitHub then shows the PRs as one
-stack and merges them in one step). Start the stack with `gh stack init <first branch>`, which
-bases it on the default branch, and commit the first layer. For each further layer,
-`gh stack add <branch>` creates the branch on top and checks it out; commit that layer there.
-Then run `gh stack submit --open`. To adopt branches you already have, list them bottom to top:
-`gh stack init <b1> <b2> <b3>`. After a lower layer changes, merge it into each branch above as
+stack and merges them in one step). Start the stack with `printf 'n\n' | gh stack init <first branch>`, which bases it on the default branch, and commit the first layer (`gh stack init` prompts on `rerere.enabled` when unset; piping `n` keeps it non-interactive and leaves git config alone). For each further layer, `gh stack add <branch>` creates the branch on top and checks it out; commit that layer there. Then run `gh stack submit --open`. To adopt branches you already have, list them bottom to top: `printf 'n\n' | gh stack init <b1> <b2> <b3>`. After a lower layer changes, merge it into each branch above as
 in STACKS.md "Build a stack": GitHub keeps the stack linked. When the owner wants a linear history,
 update the stack with `gh stack rebase`, then `gh stack submit` instead. Both rewrite pushed
 branches, so ask the owner first.
@@ -214,13 +210,13 @@ cannot change a base inside a linked stack (it warns "cannot update while stacke
    with the old layers, bottom to top, to restore the old stack. Then report to the owner, naming
    the new layer's PR if `link` opened one, and the branches above that now hold the new layer's
    commits.
-5. Restore local tracking: `gh stack init <b1> <b2> ...`, bottom to top, with the same `--base`.
+5. Restore local tracking: `printf 'n\n' | gh stack init <b1> <b2> ...`, bottom to top, with the same `--base`.
    It checks out the top branch, so start with a clean tree. When it says a branch already exists
    in a stack, check out a branch of that stack, run `gh stack unstack --local`, then `init` again.
 
 Done when the stack query prints the same number for every layer's PR, each PR's
 `baseRefName` is the branch below it, the new PR is ready with its title, body and assignee, and
-`gh stack view` lists every layer in order.
+`gh stack view --short` (or `--json`; bare `gh stack view` opens an interactive view and hangs without a terminal) lists every layer in order.
 
 Without `gh stack`: cut each branch from the one below and open its PR with
 `base=<branch below>`. After changing a lower layer, merge it into each branch above as in
