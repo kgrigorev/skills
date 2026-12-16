@@ -35,7 +35,8 @@ After a restart or a context loss, read the log and continue from it.
 
 1. **Tools.** Find what this harness gives: a way to wake later (`ScheduleWakeup`, `/loop`, a
    cron), a usage reading, push notifications, subagents with their own git worktree. For each
-   tool that is missing, use the fallback in "Harness fallbacks".
+   tool that is missing, use the fallback in "Harness fallbacks". Check that each skill of input 3
+   is installed. Without one, stop and tell the owner.
 2. **Repo profile.** Read the repo's `AGENTS.md` or `CLAUDE.md`, its contributing guide, its check
    scripts and its CI workflows. Record:
    - the **setup** command that a new worktree needs before its first check (dependency install)
