@@ -167,8 +167,9 @@ The usage percent in the **Kickoff** at which the **Agent loop** parks each **Ti
 progress.
 
 **Retro**:
-A step of the **Agent loop** in which a **Reader** examines the transcripts of the run. The
-**Reader** finds the usage that problems spent, such as tool errors and repeated reads.
+A review of session transcripts that finds the usage that problems spent, such as tool errors and
+repeated reads, and proposes at most 2 fixes to the agent setup. `retro-lean` runs one for a
+session, and the **Agent loop** runs one after 4 and after 8 merged tickets.
 
 **Retro ticket**:
 A **Ticket** that a **Retro** makes to remove such a problem. The scope line of the **Kickoff**
