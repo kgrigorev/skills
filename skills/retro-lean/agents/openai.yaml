@@ -1,0 +1,5 @@
+interface:
+  display_name: "Retro lean"
+  short_description: "Propose at most 2 setup fixes from a session, or none"
+policy:
+  allow_implicit_invocation: false
