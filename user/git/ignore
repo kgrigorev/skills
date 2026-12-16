@@ -1,0 +1,5 @@
+# Ignore rules for every repo. user/install links this file to ${XDG_CONFIG_HOME:-~/.config}/git/ignore,
+# which git reads while core.excludesFile is not set.
+# Worktrees of agent sessions and of isolated Claude Code subagents.
+.worktrees/
+.claude/worktrees/

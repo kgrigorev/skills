@@ -13,7 +13,7 @@ export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com
 export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 # The script reads these; the caller's values must not lead it to real config folders.
-unset CLAUDE_CONFIG_DIR CODEX_HOME XDG_STATE_HOME
+unset CLAUDE_CONFIG_DIR CODEX_HOME XDG_STATE_HOME XDG_CONFIG_HOME
 fails=0
 ok() { echo "ok   $1"; }
 fail() { echo "FAIL $1" >&2; fails=$((fails + 1)); }
@@ -21,8 +21,9 @@ check() { if eval "$2"; then ok "$1"; else fail "$1"; fi; }
 
 # A repo with two skills and the user files, and a worktree of it to run the script from.
 main="$root/main repo"
-mkdir -p "$main/user/claude-rules" "$main/skills/commit" "$main/skills/scaffold/scaffold-go" "$main/skills/commit/references"
+mkdir -p "$main/user/git" "$main/user/claude-rules" "$main/skills/commit" "$main/skills/scaffold/scaffold-go" "$main/skills/commit/references"
 cp "$src/user/install" "$src/user/session-start" "$src/user/AGENTS.md" "$main/user/"
+cp "$src/user/git/ignore" "$main/user/git/"
 # A fixed pin file: the real one changes with each upgrade of a third-party skill.
 pin=1111111111111111111111111111111111111111
 printf '# pins\nhttps://github.com/obra/superpowers/tree/%s/skills requesting-code-review receiving-code-review\nhttps://github.com/mattpocock/skills/tree/%s/skills tdd\n' \
@@ -96,6 +97,7 @@ for rule in one two; do
   check "rules/$rule.md links to the main checkout" '[ "$(readlink "$home/.claude/rules/'$rule'.md")" = "$main/user/claude-rules/'$rule'.md" ]'
 done
 check 'CLAUDE.md imports the shared file' '[ "$(cat "$home/.claude/CLAUDE.md")" = "@~/.agents/AGENTS.md" ]'
+check 'git/ignore links to the main checkout' '[ "$(readlink "$home/.config/git/ignore")" = "$main/user/git/ignore" ]'
 check 'settings keep their other keys' 'grep -q "\"theme\" : \"dark\"" "$home/.claude/settings.json"'
 check 'settings keep non-ASCII text' 'perl -MJSON::PP -e "local \$/; my \$s = decode_json(<>); exit !(\$s->{name} eq qq(caf\x{e9}) && \$s->{han} eq qq(\x{4e2d}))" "$home/.claude/settings.json"'
 check 'settings turn off attribution' 'perl -MJSON::PP -e "local \$/; my \$a = decode_json(<>)->{attribution}; exit !(\$a->{commit} eq q() && \$a->{pr} eq q() && JSON::PP::is_bool(\$a->{sessionUrl}) && !\$a->{sessionUrl})" "$home/.claude/settings.json"'
@@ -152,14 +154,17 @@ echo mine >"$home/.claude/rules/one.md"
 ln -s "$root/elsewhere/two.md" "$home/.claude/rules/two.md"
 echo mine >"$home/.agents/AGENTS.md"
 echo mine >"$home/.claude/CLAUDE.md"
+mkdir -p "$home/.config/git"
+echo mine >"$home/.config/git/ignore"
 check 'a run with conflicts exits 1' '! run "$home"'
-check 'it names each path it left' '[ "$(grep -c "^left as is: " "$root/out")" -eq 5 ]'
+check 'it names each path it left' '[ "$(grep -c "^left as is: " "$root/out")" -eq 6 ]'
 check 'a skill folder of the user stays' '[ -d "$home/.claude/skills/commit" ] && [ ! -L "$home/.claude/skills/commit" ]'
 check 'a different AGENTS.md stays' '[ "$(cat "$home/.agents/AGENTS.md")" = mine ]'
 check 'a different rule file stays' '[ "$(cat "$home/.claude/rules/one.md")" = mine ] && [ ! -L "$home/.claude/rules/one.md" ]'
 check 'a foreign rule link stays' '[ "$(readlink "$home/.claude/rules/two.md")" = "$root/elsewhere/two.md" ]'
 check 'the other rule is linked' '[ -L "$home/.claude/rules/three.md" ]'
 check 'a different CLAUDE.md stays' '[ "$(cat "$home/.claude/CLAUDE.md")" = mine ]'
+check 'a git ignore file of the user stays' '[ "$(cat "$home/.config/git/ignore")" = mine ]'
 check 'the other skills are linked' '[ -L "$home/.claude/skills/scaffold-go" ] && [ -L "$home/.agents/skills/commit" ]'
 check 'no Junie or Codex folder is made' '[ ! -e "$home/.junie" ] && [ ! -e "$home/.codex" ]'
 
@@ -193,7 +198,7 @@ chmod 600 "$home/dotfiles/settings.json"
 ln -s "$home/dotfiles/settings.json" "$root/claude-config/settings.json"
 printf '{"skills":{"requesting-code-review":{"commit":"%s"},"receiving-code-review":{"commit":"%s"},"tdd":{"commit":"%s"}}}\n' "$pin" "$pin" "$pin" >"$root/state/skills/.skill-lock.json"
 : >"$NPX_LOG"
-check 'a run with a space in HOME exits 0' '(cd "$root/cwd" && CLAUDE_CONFIG_DIR="$root/claude-config" XDG_STATE_HOME="$root/state" CODEX_HOME="$root/codex-home" run "$home")'
+check 'a run with a space in HOME exits 0' '(cd "$root/cwd" && CLAUDE_CONFIG_DIR="$root/claude-config" XDG_STATE_HOME="$root/state" XDG_CONFIG_HOME="$root/config" CODEX_HOME="$root/codex-home" run "$home")'
 check 'CODEX_HOME gets a link to the shared file' '[ "$(readlink "$root/codex-home/AGENTS.md")" = "$home/.agents/AGENTS.md" ]'
 check 'links land in the home with a space' '[ -L "$home/.agents/skills/commit" ]'
 check 'nothing lands next to the home or in the current folder' '[ ! -e "$root/my" ] && [ -z "$(ls "$root/cwd")" ]'
@@ -202,6 +207,7 @@ check 'a symlinked settings file stays a symlink' '[ -L "$root/claude-config/set
 check 'its target gets the attribution' 'grep -q sessionUrl "$home/dotfiles/settings.json"'
 check 'the settings file keeps mode 600' '[ "$(mode "$home/dotfiles/settings.json")" = 600 ]'
 check 'the lock under XDG_STATE_HOME counts' '[ ! -s "$NPX_LOG" ]'
+check 'the git ignore link goes to XDG_CONFIG_HOME' '[ -L "$root/config/git/ignore" ] && [ ! -e "$home/.config" ]'
 
 # A skill the repo drops loses its links on the next run; pins with only comments are fine.
 git -C "$main" rm -q -r skills/scaffold
