@@ -20,8 +20,10 @@ CI and tools, in the repo or at user scope (the owner's `skills` repo).
 1. **Read.** `$ARGUMENTS` can name a session id or a transcript file; with none, use the current
    session. Claude Code keeps transcripts in `~/.claude/projects/<folder>/<session id>.jsonl`,
    and those of its subagents in `<session id>/subagents/agent-*.jsonl` in the same folder;
-   select the user messages and each tool call, with its input and its result, with `jq`. Done
-   when you have read each user message and each tool call of the session and its subagents.
+   select with `jq` the user messages, each failed or refused tool call with its result, and the
+   name and input of each tool call, grouped by name and input with a count. Done when you have
+   read each user message, each failed or refused tool call and each group of tool calls of the
+   session and its subagents.
 2. **Costs.** List each cost that the session paid, with a quote, a command or a count as
    evidence:
    - the owner corrected the agent, repeated an instruction or undid its work
