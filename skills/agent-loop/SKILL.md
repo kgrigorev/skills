@@ -233,9 +233,9 @@ failed tickets in a row. On stop: set the log status to stopped with the reason 
 
 ## Retro
 
-After 4 and after 8 merged tickets, a reader examines the session's transcripts with `jq` since
-the last retro. The reader follows steps 2 and 3 of the installed `SKILL.md` of `retro-lean` to
-list the costs and keep at most 2 fixes. Each fix becomes a ready ticket, or a Needs you line when
+After 4 and after 8 merged tickets, a reader follows steps 1 to 3 of the installed `SKILL.md` of
+`retro-lean` on the transcripts of this session and its subagents since the last retro, to list
+the costs and keep at most 2 fixes. Each fix becomes a ready ticket, or a Needs you line when
 it needs a reserved change. Write the counts into the loop data's retro lines.
 
 ## Harness fallbacks
