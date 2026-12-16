@@ -24,8 +24,9 @@ The loop needs three inputs:
    state is not given.
 2. **Repo profile:** the facts of this repo, which you collect in step 2 of "Start".
 3. **Skills:** `frontier` to claim, build and open the PRs of one ticket; `settle` for review, fix
-   and merge; `pull-request` for PRs, stacks, merges and `prune-merged`. Load each before its first
-   use. Without them, stop and tell the owner.
+   and merge; `pull-request` for PRs, stacks, merges and `prune-merged`; `retro-lean` for "Retro".
+   Load each before its first use. `retro-lean` sets `disable-model-invocation`, so the Skill tool
+   cannot load it: read its installed `SKILL.md` instead. Without them, stop and tell the owner.
 
 GitHub holds the state, or the tracker that [TRACKERS.md](TRACKERS.md) names, not your context.
 After a restart or a context loss, read the log and continue from it.
@@ -34,7 +35,8 @@ After a restart or a context loss, read the log and continue from it.
 
 1. **Tools.** Find what this harness gives: a way to wake later (`ScheduleWakeup`, `/loop`, a
    cron), a usage reading, push notifications, subagents with their own git worktree. For each
-   tool that is missing, use the fallback in "Harness fallbacks".
+   tool that is missing, use the fallback in "Harness fallbacks". Check that each skill of input 3
+   is installed. Without one, stop and tell the owner.
 2. **Repo profile.** Read the repo's `AGENTS.md` or `CLAUDE.md`, its contributing guide, its check
    scripts and its CI workflows. Record:
    - the **setup** command that a new worktree needs before its first check (dependency install)
@@ -231,11 +233,10 @@ failed tickets in a row. On stop: set the log status to stopped with the reason 
 
 ## Retro
 
-After 4 and after 8 merged tickets, a reader examines the session's transcripts with `jq` (tool
-errors, refused commands, repeated reads, fix passes) since the last retro. It keeps at most 2
-fixes that remove a cost seen in this run, change about 100 lines or less and add no status text to
-a doc. Each becomes a ready ticket, or a Needs you line when it needs a reserved change. Write the
-counts into the loop data's retro lines.
+After 4 and after 8 merged tickets, a reader examines the session's transcripts with `jq` since
+the last retro. The reader follows steps 2 and 3 of the installed `SKILL.md` of `retro-lean` to
+list the costs and keep at most 2 fixes. Each fix becomes a ready ticket, or a Needs you line when
+it needs a reserved change. Write the counts into the loop data's retro lines.
 
 ## Harness fallbacks
 
