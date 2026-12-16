@@ -231,11 +231,11 @@ failed tickets in a row. On stop: set the log status to stopped with the reason 
 
 ## Retro
 
-After 4 and after 8 merged tickets, a reader examines the session's transcripts with `jq` (tool
-errors, refused commands, repeated reads, fix passes) since the last retro. It keeps at most 2
-fixes that remove a cost seen in this run, change about 100 lines or less and add no status text to
-a doc. Each becomes a ready ticket, or a Needs you line when it needs a reserved change. Write the
-counts into the loop data's retro lines.
+After 4 and after 8 merged tickets, a reader examines the session's transcripts with `jq` since
+the last retro. `retro-lean` sets `disable-model-invocation`, so the reader follows steps 2 and 3
+of its installed `SKILL.md` to list the costs and keep at most 2 fixes. Each fix becomes a ready
+ticket, or a Needs you line when it needs a reserved change. Write the counts into the loop data's
+retro lines.
 
 ## Harness fallbacks
 
