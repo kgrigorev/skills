@@ -24,8 +24,9 @@ The loop needs three inputs:
    state is not given.
 2. **Repo profile:** the facts of this repo, which you collect in step 2 of "Start".
 3. **Skills:** `frontier` to claim, build and open the PRs of one ticket; `settle` for review, fix
-   and merge; `pull-request` for PRs, stacks, merges and `prune-merged`. Load each before its first
-   use. Without them, stop and tell the owner.
+   and merge; `pull-request` for PRs, stacks, merges and `prune-merged`; `retro-lean` for "Retro".
+   Load each before its first use. `retro-lean` sets `disable-model-invocation`, so the Skill tool
+   cannot load it: read its installed `SKILL.md` instead. Without them, stop and tell the owner.
 
 GitHub holds the state, or the tracker that [TRACKERS.md](TRACKERS.md) names, not your context.
 After a restart or a context loss, read the log and continue from it.
@@ -232,10 +233,9 @@ failed tickets in a row. On stop: set the log status to stopped with the reason 
 ## Retro
 
 After 4 and after 8 merged tickets, a reader examines the session's transcripts with `jq` since
-the last retro. `retro-lean` sets `disable-model-invocation`, so the reader follows steps 2 and 3
-of its installed `SKILL.md` to list the costs and keep at most 2 fixes. Each fix becomes a ready
-ticket, or a Needs you line when it needs a reserved change. Write the counts into the loop data's
-retro lines.
+the last retro. The reader follows steps 2 and 3 of the installed `SKILL.md` of `retro-lean` to
+list the costs and keep at most 2 fixes. Each fix becomes a ready ticket, or a Needs you line when
+it needs a reserved change. Write the counts into the loop data's retro lines.
 
 ## Harness fallbacks
 
