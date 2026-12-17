@@ -182,7 +182,8 @@ steps for each fix comment with such a block:
 5. Push with `git push origin HEAD:<branch>`. If the push is not satisfactory, keep the worktree
    and stop the run for the owner. Then pin again, and remove the worktree and the temp folder.
 6. Post a fix comment. Its header is the header of `PROMPTS.md` "Fixer", with the head of step 3
-   and a new run id. In it, `fixed=` is the number of patches, with `rebutted=0` and `unclear=0`.
+   and a new run id (`python3 -c 'import uuid; print(uuid.uuid4())'`). In it, `fixed=` is the
+   number of patches, with `rebutted=0` and `unclear=0`.
    Below the header, give the URL of the fix comment of the Fixer. `scripts/read-header` must
    return your comment.
 7. Add the `Owner decision:` line of an owner patch (`PROMPTS.md` "Shared rules") to each later
