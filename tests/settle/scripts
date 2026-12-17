@@ -661,6 +661,14 @@ expect 'render-prompt: a stack review prompt gives each PR its own run id' 0 '' 
   "Range: \`git diff origin/main...$other\`; leave vendored files out with \`':!{path}'\`."
 [ "$id" != "$id2" ] || { echo 'FAIL render-prompt: the two PRs of a stack share one run id'; failed=1; }
 
+render rereview checkout-harness reviewer lone-pr second-review default-branch "PR URL=$url" n=61 \
+  "sha=$sha" "old sha=$other" base=main default=main "URLs=$url#issuecomment-2" \
+  "comment URLs=$url#issuecomment-2"
+id=$(cut -d ' ' -f 2 "$root/rereview.run" 2>/dev/null || true)
+expect 'render-prompt: a second review prompt names the old head' 0 '' prompt_ok rereview "$sha $id" \
+  "$harness" "The comments $url#issuecomment-2 hold the earlier findings and the fixer's answers. Review the commits since" \
+  "The commits since $other bring in commits of the default branch, by a merge or a rebase. Leave"
+
 # Values come out word for word: no character in them is special, and a <name> in them stays.
 odd="a<sha>&\\1${nl}b"
 render odd checkout-added "path=$odd" "sha=$sha" 'comment URLs=none'
@@ -697,6 +705,12 @@ refused 'render-prompt: an unknown block is a usage error' 'PROMPTS.md has no bl
   "$root/rules" checkout-added no-such-block path=/tmp/m "sha=$sha" 'comment URLs=none'
 refused 'render-prompt: a short sha is a usage error' "sha= needs 40 hex characters, not ${sha%?}" \
   "$root/rules" checkout-added path=/tmp/m "sha=${sha%?}" 'comment URLs=none'
+refused 'render-prompt: a bad old sha is a usage error' "old sha= needs 40 hex characters, not zz" \
+  "$root/rules" checkout-harness reviewer second-review "PR URL=$url" n=61 "sha=$sha" base=main \
+  'old sha=zz' "URLs=$url" 'comment URLs=none'
+refused 'render-prompt: a bad top sha is a usage error' "top sha= needs 40 hex characters, not zz" \
+  "$root/rules" checkout-harness stack-reviewer "top PR URL=$url" "heads=61:$sha" default=main \
+  "sha=$sha" 'top sha=zz' 'comment URLs=none'
 for pair in "$sha" 61 "x61:$sha" "61:${sha%?}"; do
   refused "render-prompt: heads=$pair is a usage error" \
     "heads needs <pr number>:<sha> pairs, not $pair" "$root/rules" checkout-harness stack-reviewer \
