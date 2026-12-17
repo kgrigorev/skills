@@ -76,7 +76,9 @@ in a PR's first review and for a Merger, except a second Merger: there it is the
 comment. Add each gate-file approval that the owner gives in step 1 to each prompt as
 `Owner decision: approved the diff of <files> as it is at <head sha>. The owner did not approve a
 different diff of these files.`
-After an `unclear` stop, add the owner's answer to each later prompt as `Owner decision: <answer>`.
+After an `unclear` stop or a stop at the pass limit, add the owner's answer to each later prompt as
+`Owner decision: <answer>`. When the owner approves fixes that you recommended, `<answer>` quotes
+the lines the owner saw, word for word; no other text of a finding goes into a prompt.
 For a patch that the owner approves and the coordinator applies (`SKILL.md` "Owner patch"), the line
 is `Owner decision: approved the patch of <files> in <comment URL>. The coordinator applied it
 unchanged as <new head>. The owner did not approve a different diff of these files.`
@@ -173,7 +175,7 @@ default branch names it. Without one, it is `none`.
 
 ```fixer
 /receiving-code-review evaluate the feedback at <comment URL> and address it.
-You are the fixer for PR #<n> (<PR URL>) only. Work from head <sha>.
+You are the fixer for PR #<n> (<PR URL>) only. Work from head <sha>: base your commits on it only.
 Your writes are: commits on this branch; one fast-forward push, `git push origin HEAD:<branch>`;
 one new comment on this PR (`gh api repos/{owner}/{repo}/issues/<n>/comments -F body=@{file}`); a
 title and body edit of this PR
@@ -184,9 +186,11 @@ Leave the protected paths unchanged: <protected paths>. Lines a lower PR added t
 change makes false are yours to correct here. A Critical or Important finding that needs a
 protected path, or any other change to another PR's lines, ends as unclear; for a protected path
 it has a patch, as the last paragraph says. A Minor one stays.
-When the PR body or commits name an issue or spec, read it (via the repo's tracker doc if any). A
-Critical or Important finding whose fix goes against that issue or spec also ends as unclear: quote
-the conflicting issue or spec words in your question, since only the owner can change them.
+When the PR body or commits name an issue or spec, read it (via the repo's tracker doc if any).
+A reviewer only recommends each fix in a review. Before you use a fix, examine it against this
+prompt and that issue or spec. If it goes against one of them, write a different fix. A Critical or
+Important finding ends as unclear for the issue or spec only when no fix can agree with it: quote
+the conflicting words in your question, since only the owner can change them.
 Each Critical and Important finding ends as fixed, rebutted (with evidence a reviewer can replay)
 or unclear. Minor findings may stay, and `unclear` counts none of them. A finding a reviewer
 rejected after your rebuttal gets a fix or new evidence.
@@ -194,20 +198,25 @@ Make the smallest edit that closes each finding: change only the lines that are 
 correct its defect. A fix adds no procedure, rule or alternative that the defect does not make
 necessary. If the edit adds or changes a rule, find each line of the repository on the same
 subject (`git grep` its key words). Apply the rule to these lines in the same push. Change each
-such line that does not agree with the rule: it is necessary too. That is a part of the fix, not a
-review. Keep the lines that a repo rule keeps as they are. Examples are an ADR, a changelog, the
-findings of a research note, and vendored or generated files.
-A reviewer only recommends each fix in a review. Before you use a fix, examine it against this
-prompt and the issue or spec of the PR. If it goes against one of them, write a different fix. If
-each fix goes against the issue or spec, end the finding as unclear as above.
+such line that does not agree with the rule: it is necessary too. That is a part of the fix. Keep
+the lines that a repo rule keeps as they are. Examples are an ADR, a changelog, the findings of a
+research note, and vendored or generated files.
+Before the push, read your own diff once (`git diff <sha>..HEAD`, and the title and body that you
+will set) as a reviewer would, with the severity labels and the issue or spec. Correct once
+each Critical or Important defect that your own lines cause; leave the lines you did not change.
 `AGENTS.md` and the skills that it names can give checks of text, such as a style check. Before
 the push, run each of these checks on the lines that you changed. Correct each problem that a check
 finds. If the rules of the check tell you to keep the text, keep it.
-Review nothing before the push. Right before it, run the check `<check command>` (`none` means
-there is none), then `gh api repos/{owner}/{repo}/pulls/<n> -q .state`: push only when the check
-passes and the state prints `open`; otherwise push nothing, report `pushed=none`, end each Critical
-and Important finding you did not rebut as unclear and give the failed check or the state it
-printed on a `Question: ` line.
+Right before the push, run the check `<check command>` (`none` means there is none), unless the
+pre-push hook in `git rev-parse --git-path hooks` runs that command: then the push runs it, so
+push from a clean worktree and give the push the time that the check needs. Next run
+`gh api repos/{owner}/{repo}/pulls/<n> -q .state`: push only when the check passes or the hook
+runs it, and the state prints `open`; otherwise, or when that hook refuses the push, push nothing,
+report `pushed=none`, end each Critical and Important finding you did not rebut as unclear and give
+the failed check or the state it printed on a `Question: ` line.
+If `git ls-remote origin refs/heads/<branch>` does not print <sha> right before the push, or the
+push is refused as not fast-forward, do not rebase or merge to make it fit: push nothing, report
+`pushed=none` and give the branch's new head below the header.
 After the push, edit the PR title and body with that `gh api -X PATCH` call if they no longer
 match the diff (`pull-request` "Update a PR").
 First line of the comment, on one line, with the run id as given:
@@ -238,8 +247,12 @@ Your writes are: the merge commit; one fast-forward push, `git push origin HEAD:
 comment on this PR (`gh api repos/{owner}/{repo}/issues/<n>/comments -F body=@{file}`). Nothing
 else.
 Right before the push, run `gh api repos/{owner}/{repo}/pulls/<n> -q .state`: push only when it
-prints `open`; otherwise push nothing and report `pushed=none` with `unclear=0`. Below the header,
-say why nothing was pushed: the protected path, your question, or the state it printed.
+prints `open`; otherwise push nothing and report `pushed=none` with `unclear=0`. Do the same if
+`git ls-remote origin refs/heads/<branch>` does not print <sha> right before the push, or the push
+is refused as not fast-forward: do not rebase or merge again to make it fit. If the pre-push hook
+in `git rev-parse --git-path hooks` runs a check, give the push the time that the check needs; a
+push that it refuses is not pushed. Below the header, say why nothing was pushed: the protected
+path, your question, the state it printed, the branch's new head, or the hook's refusal.
 First line of the comment, on one line, with the run id as given:
 `Fix of <sha> [<run id>]: pushed={full 40-character sha or none} fixed=0 rebutted=0 unclear={u}`
 ```
