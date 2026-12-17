@@ -224,6 +224,22 @@ check 'the link of a dropped rule is removed' '[ ! -e "$home/.claude/rules/two.m
 check 'a broken rules link to another place stays' '[ -L "$home/.claude/rules/foreign.md" ]'
 check 'the link of a kept rule stays' '[ -L "$home/.claude/rules/one.md" ]'
 
+# Git's global ignore file in other places: a new home, XDG_CONFIG_HOME, and a core.excludesFile
+# that an included config file sets.
+home=$root/home6
+check 'a run with no git config folder exits 0' 'run "$home"'
+check 'it makes the git ignore file' '[ "$(cat "$home/.config/git/ignore")" = .claude/worktrees/ ]'
+home=$root/home7
+check 'a run with XDG_CONFIG_HOME exits 0' '(XDG_CONFIG_HOME="$root/xdg" run "$home")'
+check 'the ignore line goes under XDG_CONFIG_HOME' '[ "$(cat "$root/xdg/git/ignore")" = .claude/worktrees/ ] && [ ! -e "$home/.config" ]'
+home=$root/home8
+mkdir -p "$home"
+printf '[include]\n\tpath = %s/dot.gitconfig\n' "$home" >"$home/.gitconfig"
+printf '[core]\n\texcludesFile = %s/my-ignore\n' "$home" >"$home/dot.gitconfig"
+check 'a run with an included core.excludesFile exits 0' '(GIT_CONFIG_GLOBAL="$home/.gitconfig" run "$home")'
+check 'the ignore line goes to that file' '[ "$(cat "$home/my-ignore")" = .claude/worktrees/ ] && [ ! -e "$home/.config/git/ignore" ]'
+check 'git ignores .claude/worktrees/ through that file' 'GIT_CONFIG_GLOBAL="$home/.gitconfig" git -C "$main" check-ignore -q .claude/worktrees/agent'
+
 # A copy outside git stops before it changes anything.
 mkdir -p "$root/nogit" "$root/home4"
 cp -R "$main/user" "$root/nogit/user"
