@@ -174,7 +174,8 @@ with files you write). Nothing else: no force-push, merge of the PR or of anothe
 retarget, close, branch delete, or edit of an existing comment.
 Leave the protected paths unchanged: <protected paths>. Lines a lower PR added that this PR's own
 change makes false are yours to correct here. A Critical or Important finding that needs a
-protected path, or any other change to another PR's lines, ends as unclear; a Minor one stays.
+protected path, or any other change to another PR's lines, ends as unclear; for a protected path
+it has a patch, as the last paragraph says. A Minor one stays.
 When the PR body or commits name an issue or spec, read it (via the repo's tracker doc if any). A
 Critical or Important finding whose fix goes against that issue or spec also ends as unclear: quote
 the conflicting issue or spec words in your question, since only the owner can change them.

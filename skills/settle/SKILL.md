@@ -172,17 +172,22 @@ a block:
    ```
 
    If the exit status is not 0, stop the run for the owner.
-2. Show the file to the owner unchanged and ask in this session. Name each protected path
-   (`PROMPTS.md` "Protected paths") that a patch changes. Apply the file only after a yes to each
-   patch in it. A no to one patch applies nothing and keeps the run stopped.
-3. After a yes, pin the PR and add a worktree at that head (`PROMPTS.md` "Worktrees"). There, run
-   `git apply --index <patch file>` and commit as the `commit` skill says.
-4. Run the repo's check command, and read the PR's `state`. If `git apply` or the check is not
-   satisfactory, or the `state` is not `open`, push nothing, keep the worktree and stop the run
-   for the owner.
-5. Push with `git push origin HEAD:<branch>`. If the push is not satisfactory, keep the worktree
-   and stop the run for the owner. Then pin again, and remove the worktree and the temp folder.
-6. Post a fix comment. Its header is the header of `PROMPTS.md` "Fixer", with the head of step 3
+2. Pin the PR and add a worktree at that head (`PROMPTS.md` "Worktrees"). There, run
+   `git apply --index <patch file>`, commit as the `commit` skill says, run this skill's
+   [`scripts/protected-paths`](scripts/protected-paths) `<pinned head> <your commit>` by its full
+   path, then the repo's check command. Stop the run for the owner, and show the owner nothing for
+   approval, if `git apply` or the check is not satisfactory, if the script exits with 2, or if it
+   lists a lockfile (`*.lock`, `*-lock.json`, `go.sum`). A patch that changes a lockfile thus stops
+   the run also after a yes. Other protected paths do not stop it.
+3. Show the file to the owner unchanged, with the output of the script, and ask in this session.
+   Apply the file only after a yes to each patch in it. A no to one patch applies nothing, keeps
+   the run stopped and removes the worktree.
+4. After a yes, run `git fetch origin`, pin again and read the PR's `state`. If the head moved or
+   the `state` is not `open`, push nothing, keep the worktree and stop the run for the owner.
+5. Push the commit of step 2 with `git push origin HEAD:<branch>`. If the push is not
+   satisfactory, keep the worktree and stop the run for the owner. Then pin again, and remove the
+   worktree and the temp folder.
+6. Post a fix comment. Its header is the header of `PROMPTS.md` "Fixer", with the head pinned in step 2
    and a new run id. In it, `fixed=` is the number of patches, with `rebutted=0` and `unclear=0`.
    Below the header, give the URL of the fix comment of the Fixer. `scripts/read-header` must
    return your comment.
