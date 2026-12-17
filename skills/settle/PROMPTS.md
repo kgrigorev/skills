@@ -174,7 +174,8 @@ with files you write). Nothing else: no force-push, merge of the PR or of anothe
 retarget, close, branch delete, or edit of an existing comment.
 Leave the protected paths unchanged: <protected paths>. Lines a lower PR added that this PR's own
 change makes false are yours to correct here. A Critical or Important finding that needs a
-protected path, or any other change to another PR's lines, ends as unclear; a Minor one stays.
+protected path, or any other change to another PR's lines, ends as unclear; for a protected path
+it has a patch, as the last paragraph says. A Minor one stays.
 When the PR body or commits name an issue or spec, read it (via the repo's tracker doc if any). A
 Critical or Important finding whose fix goes against that issue or spec also ends as unclear: quote
 the conflicting issue or spec words in your question, since only the owner can change them.
@@ -206,12 +207,12 @@ First line of the comment, on one line, with the run id as given:
 Then each finding: id and outcome. Put each unclear question here, on one line of its own that
 starts with `Question: `.
 A repo rule can accept the owner's yes for an edit, such as a gate-file edit, only from the agent
-that makes the edit. A Critical or Important finding can have a fix with such an edit outside the
-protected paths. For such a finding, make no edit. End the finding as unclear. Write the patch of
-the edit to a temp file outside your checkout. Make sure that `git apply --check <file>` passes in
-your checkout. Put the patch block on the line after its `Question: ` line. Start the block with a
-line of three backticks and `diff`. End it with a line of three backticks. `git apply` must apply
-the patch to the head that you push, or to <sha> if you push nothing.
+that makes the edit. A Critical or Important finding can have a fix with such an edit, or with an
+edit of a protected path. For such a finding, make no edit. End the finding as unclear. Write the
+patch of the edit to a temp file outside your checkout. Make sure that `git apply --check <file>`
+passes in your checkout. Put the patch block on the line after its `Question: ` line. Start the
+block with a line of three backticks and `diff`. End it with a line of three backticks.
+`git apply` must apply the patch to the head that you push, or to <sha> if you push nothing.
 ```
 
 ## Merger
