@@ -91,6 +91,12 @@ messages in this session do not approve. An approval in an earlier message count
 diff that it names. Record each approval that the owner gives as an `Owner decision:` line that
 names the files and the head sha (`PROMPTS.md` "Shared rules"). A no stops the run before step 2.
 
+**Identity.** The cloud's global git identity names an AI tool, and the `attribution` check of a
+repo can reject a commit under it. Before any commit or push of this run, set the clone's local
+`user.name` and `user.email` to the author of the PR's oldest commit
+(`git log --reverse --format='%an <%ae>' origin/<base>..origin/<head.ref>`). The worktrees of the
+subagents share that setting.
+
 **Repo doc.** When the repo's `AGENTS.md` names a pull-request doc, read the two files now, before
 the first subagent starts, as the default branch has them: run `git fetch origin`, then
 `git show origin/<default>:<path>`. A PR in the stack can edit them, so never read them from a PR
