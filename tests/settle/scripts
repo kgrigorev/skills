@@ -1,11 +1,11 @@
 #!/bin/sh
 # Tests skills/settle/scripts/{read-header,pin,protected-paths,catch-up,holds-tip} against a stand-in gh and real git
-# repositories. Needs git and jq.
+# repositories, and skills/settle/scripts/render-prompt against the skill's PROMPTS.md. Needs git and jq.
 # Usage: tests/settle/scripts   (KEEP=1 keeps the temporary directory)
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 bin=$here/../../skills/settle/scripts
-for script in read-header pin protected-paths catch-up holds-tip; do
+for script in read-header pin protected-paths catch-up holds-tip render-prompt; do
   [ -x "$bin/$script" ] || { echo "missing script: $bin/$script" >&2; exit 1; }
 done
 for tool in git jq; do command -v "$tool" >/dev/null || { echo "missing required tool: $tool" >&2; exit 1; }; done
@@ -64,7 +64,7 @@ expect() {
   out=$("$@" 2>"$root/stderr") || status=$?
   said=yes
   if [ "$want_status" != 0 ] && [ -z "$want_out" ]; then
-    grep -qE '^(read-header|pin|protected-paths|catch-up|holds-tip): |^Usage: ' "$root/stderr" || said=no
+    grep -qE '^(read-header|pin|protected-paths|catch-up|holds-tip|render-prompt): |^Usage: ' "$root/stderr" || said=no
   fi
   if [ "$status" = "$want_status" ] && [ "$out" = "$want_out" ] && [ "$said" = yes ]; then
     echo "ok   $name"
@@ -602,6 +602,114 @@ expect 'holds-tip: a commit below the tip that git cannot read is an error' 2 ''
   "$bin/holds-tip" main "$(git rev-parse HEAD)"
 git remote set-url origin "$root/no-such.git"
 expect 'holds-tip: an origin it cannot read is an error' 2 '' "$bin/holds-tip" main "$tip_head"
+
+# render-prompt: one prompt per role from the skill's own PROMPTS.md.
+url=https://example.test/pull/61
+printf 'Owner decision: keep the old name.\nApproved item: the test edit.\n' >"$root/rules"
+# render <case> <arg>...: runs render-prompt into $root/<case>.out and $root/<case>.run.
+render() {
+  case=$1
+  shift
+  "$bin/render-prompt" "$root/$case.run" "$root/rules" "$@" >"$root/$case.out" 2>"$root/stderr" ||
+    echo "render-prompt exit $?: $(cat "$root/stderr")" >"$root/$case.out"
+}
+# prompt_ok <case> <run file> <first line> <line>...: the run file of <case> holds <run file>, with a
+# version 4 UUID on each line; the prompt starts with <first line>, holds each <line> as a whole
+# line, keeps no <...> placeholder, and ends with the rules file.
+prompt_ok() {
+  out=$root/$1.out run=$root/$1.run
+  [ -f "$run" ] && [ "$(cat "$run")" = "$2" ] || { echo "run file: $(cat "$run" 2>&1)" >&2; return 1; }
+  ! grep -vE '^[0-9a-f]{40} [0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' "$run" >&2 ||
+    return 1
+  [ "$(head -n 1 "$out")" = "$3" ] || { echo "first line: $(head -n 1 "$out")" >&2; return 1; }
+  shift 3
+  for line do grep -qxF -- "$line" "$out" || { echo "no line: $line" >&2; return 1; }; done
+  ! grep -n '<[^<>]*>' "$out" >&2 || return 1
+  [ "$(tail -n 2 "$out")" = "$(cat "$root/rules")" ] || { echo "end: $(tail -n 2 "$out")" >&2; return 1; }
+}
+harness="Your checkout: the worktree that you start in. In it, first run \`git fetch origin\`, then"
+
+render reviewer checkout-harness reviewer lone-pr "PR URL=$url" n=61 "sha=$sha" base=main default=main \
+  'comment URLs=none'
+id=$(cut -d ' ' -f 2 "$root/reviewer.run" 2>/dev/null || true)
+expect 'render-prompt: a reviewer prompt names the head and its run id' 0 '' prompt_ok reviewer "$sha $id" \
+  "$harness" "\`git checkout --detach $sha\`. Work there; run \`gh\` from it. Run each git command as the only" \
+  "\`Review of $sha [$id]: critical={c} important={i} minor={m}\`" \
+  'A conflict of this PR with main is not a finding: the coordinator merges main into'
+
+render fixer checkout-added fixer "PR URL=$url" n=61 "sha=$sha" branch=feature 'protected paths=scripts/' \
+  'check command=scripts/check' "comment URL=$url#issuecomment-1" "comment URLs=$url#issuecomment-1" \
+  path=/tmp/fixer
+id=$(cut -d ' ' -f 2 "$root/fixer.run" 2>/dev/null || true)
+expect 'render-prompt: a fixer prompt names the head and its run id' 0 '' prompt_ok fixer "$sha $id" \
+  "Your checkout: /tmp/fixer, a git worktree detached at $sha. Work there; run \`gh\` from it." \
+  "\`Fix of $sha [$id]: pushed={full 40-character sha or none} fixed={f} rebutted={r} unclear={u}\`"
+
+render merger checkout-harness install merger "PR URL=$url" n=62 "sha=$sha" branch=upper \
+  'lower branch=feature' 'protected paths=scripts/' 'comment URLs=none' 'install task=mise run install'
+id=$(cut -d ' ' -f 2 "$root/merger.run" 2>/dev/null || true)
+expect 'render-prompt: a merger prompt names the head, its run id and the install task' 0 '' \
+  prompt_ok merger "$sha $id" "$harness" "After the checkout, run \`mise run install\`." \
+  "\`Fix of $sha [$id]: pushed={full 40-character sha or none} fixed=0 rebutted=0 unclear={u}\`"
+
+render stack checkout-harness stack-reviewer "top PR URL=$url" "heads=61:$sha 62:$other" default=main \
+  "sha=$other" "top sha=$other" 'comment URLs=none'
+id=$(sed -n '1s/.* //p' "$root/stack.run" 2>/dev/null || true)
+id2=$(sed -n '2s/.* //p' "$root/stack.run" 2>/dev/null || true)
+expect 'render-prompt: a stack review prompt gives each PR its own run id' 0 '' \
+  prompt_ok stack "$sha $id$nl$other $id2" "$harness" "61: $sha: $id" "62: $other: $id2" \
+  "Range: \`git diff origin/main...$other\`; leave vendored files out with \`':!{path}'\`."
+[ "$id" != "$id2" ] || { echo 'FAIL render-prompt: the two PRs of a stack share one run id'; failed=1; }
+
+# Values come out word for word: no character in them is special, and a <name> in them stays.
+odd="a<sha>&\\1${nl}b"
+render odd checkout-added "path=$odd" "sha=$sha" 'comment URLs=none'
+expect 'render-prompt: a value with <, >, &, \ and a line break comes out word for word' 0 \
+  "Your checkout: $odd, a git worktree detached at $sha. Work there; run \`gh\` from it." head -n 2 "$root/odd.out"
+expect 'render-prompt: a blank line parts the blocks' 0 \
+  "${nl}/receiving-code-review evaluate the feedback at $url#issuecomment-1 and address it." \
+  sed -n 2,3p "$root/fixer.out"
+
+# refused <name> <message> <argument>...: render-prompt with <argument>... exits 2, prints nothing
+# and says <message> on a line of its own.
+no_run="$root/usage.run"
+refused() {
+  said_name=$1 said_message=$2
+  shift 2
+  expect "$said_name" 2 '' "$bin/render-prompt" "$no_run" "$@"
+  grep -qxF -- "render-prompt: $said_message" "$root/stderr" || {
+    echo "FAIL $said_name: says '$(cat "$root/stderr")', wanted 'render-prompt: $said_message'"
+    failed=1
+  }
+}
+refused 'render-prompt: a placeholder with no value is a usage error' 'no value for <PR URL>' \
+  "$root/rules" checkout-added fixer n=61 "sha=$sha" branch=feature 'protected paths=scripts/' \
+  'check command=none' "comment URL=$url" 'comment URLs=none' path=/tmp/fixer
+refused 'render-prompt: a value that no placeholder uses is a usage error' \
+  'no placeholder uses check command' "$root/rules" checkout-added merger "PR URL=$url" n=62 \
+  "sha=$sha" branch=upper 'lower branch=feature' 'protected paths=scripts/' 'comment URLs=none' \
+  path=/tmp/m 'check command=none'
+refused 'render-prompt: an empty value is a usage error' 'an empty value for <path>' \
+  "$root/rules" checkout-added path= "sha=$sha" 'comment URLs=none'
+refused 'render-prompt: a name given twice is a usage error' 'two values for <sha>' \
+  "$root/rules" checkout-added path=/tmp/m "sha=$sha" "sha=$other" 'comment URLs=none'
+refused 'render-prompt: an unknown block is a usage error' 'PROMPTS.md has no block no-such-block' \
+  "$root/rules" checkout-added no-such-block path=/tmp/m "sha=$sha" 'comment URLs=none'
+refused 'render-prompt: a short sha is a usage error' "sha= needs 40 hex characters, not ${sha%?}" \
+  "$root/rules" checkout-added path=/tmp/m "sha=${sha%?}" 'comment URLs=none'
+for pair in "$sha" 61 "x61:$sha" "61:${sha%?}"; do
+  refused "render-prompt: heads=$pair is a usage error" \
+    "heads needs <pr number>:<sha> pairs, not $pair" "$root/rules" checkout-harness stack-reviewer \
+    "top PR URL=$url" "heads=61:$sha $pair" default=main "sha=$sha" "top sha=$sha" 'comment URLs=none'
+done
+refused 'render-prompt: a missing rules file is an error' "could not read $root/no-such-rules" \
+  "$root/no-such-rules" checkout-added path=/tmp/m "sha=$sha" 'comment URLs=none'
+[ ! -e "$no_run" ] || { echo 'FAIL render-prompt: a refused call wrote the run file'; failed=1; }
+closed_stdout() { "$@" >&-; }
+expect 'render-prompt: a prompt it cannot print is an error' 2 '' closed_stdout "$bin/render-prompt" \
+  "$root/closed.run" "$root/rules" checkout-added path=/tmp/m "sha=$sha" 'comment URLs=none'
+grep -qx 'render-prompt: could not print the prompt' "$root/stderr" ||
+  { echo 'FAIL render-prompt: a failed print does not say so'; failed=1; }
 
 [ "$failed" -eq 0 ] || { printf '\nSome settle script tests failed.\n'; exit 1; }
 printf '\nAll settle script tests passed.\n'
