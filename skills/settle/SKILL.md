@@ -152,10 +152,11 @@ each comment URL with its question lines (`PROMPTS.md` "Read a header"). When th
 add the answer to each later prompt as an `Owner decision:` line (`PROMPTS.md` "Shared rules") and
 go on with the next step.
 
-**Owner patch.** A repo rule can accept the owner's yes for an edit only from the agent that makes
-the edit. A Fixer cannot ask the owner. Thus it ends such a finding as unclear, with the exact patch
-in a fenced `diff` block below its `Question: ` line (`PROMPTS.md` "Fixer"). At the stop, do these
-steps for each fix comment with such a block:
+**Owner patch.** A Fixer leaves the protected paths unchanged. Some repo rules accept the owner's
+yes for an edit only from the agent that makes the edit. A Fixer cannot ask the owner. Thus it ends
+a finding with such an edit as unclear, with the exact patch in a fenced `diff` block below its
+`Question: ` line (`PROMPTS.md` "Fixer"). At the stop, do these steps for each fix comment with such
+a block:
 
 1. Make a new temp folder outside each worktree. Write the question lines that have a patch, each
    with its patch, to a file there with this one call. `<id>` is the number after `#issuecomment-`
@@ -171,19 +172,23 @@ steps for each fix comment with such a block:
    ```
 
    If the exit status is not 0, stop the run for the owner.
-2. Show the file to the owner unchanged and ask in this session. Apply the file only after a yes to
-   each patch in it. A no to one patch applies nothing and keeps the run stopped.
-3. After a yes, pin the PR and add a worktree at that head (`PROMPTS.md` "Worktrees"). There, run
-   `git apply --index <patch file>` and commit as the `commit` skill says.
-4. Run the check of `PROMPTS.md` "Protected paths" on that head and your commit, then the repo's
-   check command. Read the PR's `state`. If `git apply` or a check is not satisfactory, or the
-   `state` is not `open`, push nothing, keep the worktree and stop the run for the owner. A patch
-   that changes a protected path thus stops the run also after a yes.
-5. Push with `git push origin HEAD:<branch>`. If the push is not satisfactory, keep the worktree
-   and stop the run for the owner. Then pin again, and remove the worktree and the temp folder.
-6. Post a fix comment. Its header is the header of `PROMPTS.md` "Fixer", with the head of step 3
-   and a new run id (`python3 -c 'import uuid; print(uuid.uuid4())'`). In it, `fixed=` is the
-   number of patches, with `rebutted=0` and `unclear=0`.
+2. Pin the PR and add a worktree at that head (`PROMPTS.md` "Worktrees"). There, run
+   `git apply --index <patch file>`, commit as the `commit` skill says, run this skill's
+   [`scripts/protected-paths`](scripts/protected-paths) `<pinned head> <your commit>` by its full
+   path, then the repo's check command. Stop the run for the owner, and show the owner nothing for
+   approval, if `git apply` or the check is not satisfactory, if the script exits with 2, or if it
+   lists a lockfile (`*.lock`, `*-lock.json`, `go.sum`). A patch that changes a lockfile thus stops
+   the run also after a yes. Other protected paths do not stop it.
+3. Show the file to the owner unchanged, with the output of the script, and ask in this session.
+   Apply the file only after a yes to each patch in it. A no to one patch applies nothing, keeps
+   the run stopped and removes the worktree.
+4. After a yes, run `git fetch origin`, pin again and read the PR's `state`. If the head moved or
+   the `state` is not `open`, push nothing, keep the worktree and stop the run for the owner.
+5. Push the commit of step 2 with `git push origin HEAD:<branch>`. If the push is not
+   satisfactory, keep the worktree and stop the run for the owner. Then pin again, and remove the
+   worktree and the temp folder.
+6. Post a fix comment. Its header is the header of `PROMPTS.md` "Fixer", with the head pinned in step 2
+   and a new run id (`python3 -c 'import uuid; print(uuid.uuid4())'`). In it, `fixed=` is the number of patches, with `rebutted=0` and `unclear=0`.
    Below the header, give the URL of the fix comment of the Fixer. `scripts/read-header` must
    return your comment.
 7. Add the `Owner decision:` line of an owner patch (`PROMPTS.md` "Shared rules") to each later
