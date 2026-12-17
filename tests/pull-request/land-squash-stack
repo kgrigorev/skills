@@ -29,7 +29,7 @@ strip_shims() {
   IFS=: out=
   for entry in $PATH; do
     case $entry in
-      */mise/shims | */mise/shims/) ;;
+      */mise/shims | */mise/shims/ | */pyenv/shims | */pyenv/shims/ | */.pyenv/shims | */.pyenv/shims/) ;;
       *) out=${out:+$out:}$entry ;;
     esac
   done
@@ -40,6 +40,7 @@ real_bin() {
   p=$(command -v "$1") || { echo "missing required tool: $1" >&2; exit 1; }
   case $p in
     */mise/shims/*) mise which "$1" 2>/dev/null || PATH=$no_shims command -v "$1" || printf '%s\n' "$p" ;;
+    */pyenv/shims/* | */.pyenv/shims/*) pyenv which "$1" 2>/dev/null || PATH=$no_shims command -v "$1" || printf '%s\n' "$p" ;;
     *) printf '%s\n' "$p" ;;
   esac
 }
