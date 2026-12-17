@@ -10,8 +10,9 @@
 # Example: render-prompt run.txt rules.txt checkout-harness reviewer lone-pr 'PR URL=<url>' n=61 \
 #   sha=<sha> base=main default=main 'comment URLs=none'
 # Exit status: 0 printed; 2 a usage error (an unknown block, a placeholder with no value or an
-# empty one, a name given twice, a value that no placeholder uses, a sha that is not 40 hex
-# characters) or a failed call.
+# empty one, a name given twice, a value that no placeholder uses, a value of sha= or of a
+# name that ends in " sha" that is not 40 hex characters) or a failed call.
+# Needs python3 for the run ids.
 set -euf
 usage() {
   [ "$#" -eq 0 ] || echo "render-prompt: $*" >&2
@@ -30,9 +31,9 @@ sha() { case $1 in *[!0-9a-f]*) return 1 ;; esac; [ "${#1}" -eq 40 ]; }
 # pair <text>: exits 0 when <text> is <pr number>:<sha>.
 pair() { case ${1%%:*} in '' | *[!0-9]*) return 1 ;; esac; sha "${1#*:}"; }
 for arg do
-  case $arg in
-    sha=*) sha "${arg#sha=}" || usage "sha= needs 40 hex characters, not ${arg#sha=}" ;;
-    heads=*)
+  case ${arg%%=*} in
+    sha | *" sha") sha "${arg#*=}" || usage "${arg%%=*}= needs 40 hex characters, not ${arg#*=}" ;;
+    heads)
       for pair in ${arg#heads=}; do
         pair "$pair" || usage "heads needs <pr number>:<sha> pairs, not $pair"
       done ;;
