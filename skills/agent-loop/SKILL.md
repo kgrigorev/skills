@@ -15,7 +15,8 @@ repo's tracker doc defines it. With no argument, ask for it. The owner runs `/lo
 <ticket set>` for an unattended loop, or `/agent-loop <ticket set>` to stay in one session.
 
 At each start, find the open log of this ticket set ([LOG.md](LOG.md)). With a log, read the agreed
-kickoff from its loop data and continue at "Cycle". Without one, run "Start".
+kickoff from its loop data, add the transcript file of this session to the loop data when it is
+not there yet, and continue at "Cycle". Without one, run "Start".
 
 The loop needs three inputs:
 
@@ -78,8 +79,8 @@ After a restart or a context loss, read the log and continue from it.
    start state) and each value you could not find in step 2. Change it as the owner answers. Done
    when the owner says yes to the whole text; start no ticket before that.
 4. **Log.** Create the log as [LOG.md](LOG.md) says. Keep your own files in one folder from
-   `mktemp -d`, never in a shared scratch folder. Write the folder path, the repo profile and the
-   agreed kickoff, word for word, into the loop data.
+   `mktemp -d`, never in a shared scratch folder. Write the folder path, the transcript file of
+   this session, the repo profile and the agreed kickoff, word for word, into the loop data.
 5. **Approved items first.** Take the tickets that the kickoff's start state names, in its order.
 
 ## Cycle
@@ -233,10 +234,12 @@ failed tickets in a row. On stop: set the log status to stopped with the reason 
 
 ## Retro
 
-After 4 and after 8 merged tickets, a reader examines the session's transcripts with `jq` since
-the last retro. The reader follows steps 2 and 3 of the installed `SKILL.md` of `retro-lean` to
-list the costs and keep at most 2 fixes. Each fix becomes a ready ticket, or a Needs you line when
-it needs a reserved change. Write the counts into the loop data's retro lines.
+After 4 and after 8 merged tickets, a reader follows steps 1 to 3 of the installed `SKILL.md` of
+`retro-lean` to list the costs and keep at most 2 fixes. As the argument of step 1, give the reader
+the transcript file of each coordinator session from the loop data and the time of the last retro,
+or of the loop start; the reader reads only the entries after that time, in these files and in
+those of their subagents. Each fix becomes a ready ticket, or a Needs you line when it needs a
+reserved change. Write the time of the retro and the counts into the loop data's retro lines.
 
 ## Harness fallbacks
 
