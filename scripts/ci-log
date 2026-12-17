@@ -46,7 +46,10 @@ gh api "repos/{owner}/{repo}/actions/jobs/$id" --jq '.status, (.steps[]
   | "\(if .conclusion == "skipped" then "skipped" else "ran" end) \(.number) \(.name)")' >"$tmp.steps"
 status=$(sed -n 1p "$tmp.steps")
 [ "$status" = completed ] || { printf 'Job %s has not finished (%s). Its log is ready when it has.\n' "$id" "$status" >&2; exit 1; }
-gh api --allow-escape-sequences "repos/{owner}/{repo}/actions/jobs/$id/logs" >"$tmp"
+# Newer gh versions refuse escape sequences in output unless asked; older ones lack the flag.
+esc=
+gh api --help 2>&1 | grep -q -e --allow-escape-sequences && esc=--allow-escape-sequences
+gh api $esc "repos/{owner}/{repo}/actions/jobs/$id/logs" >"$tmp"
 sed -e 's/^\xef\xbb\xbf//' -e 's/\x1b\[[0-9;]*[A-Za-z]//g' -e 's/^[0-9T:.-]*Z //' "$tmp" >"$tmp.clean"
 mv "$tmp.clean" "$tmp"
 [ -n "$CI_LOG_STEP" ] || { cat "$tmp"; exit 0; }
