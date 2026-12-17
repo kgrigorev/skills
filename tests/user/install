@@ -13,7 +13,7 @@ export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com
 export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 # The script reads these; the caller's values must not lead it to real config folders.
-unset CLAUDE_CONFIG_DIR CODEX_HOME XDG_STATE_HOME
+unset CLAUDE_CONFIG_DIR CODEX_HOME XDG_STATE_HOME XDG_CONFIG_HOME
 fails=0
 ok() { echo "ok   $1"; }
 fail() { echo "FAIL $1" >&2; fails=$((fails + 1)); }
@@ -83,7 +83,11 @@ push_skill() {
 home=$root/home1
 mkdir -p "$home/.codex" "$home/.junie" "$home/.claude"
 printf '{ "theme": "dark", "name": "caf\303\251", "han": "\\u4e2d", "hooks": { "SessionStart": [ { "matcher": "startup", "hooks": [ { "type": "command", "command": "echo mine" }, { "type": "command", "command": "git -C \047/old/skills\047 pull -q --ff-only && \047/old/skills/user/install\047 >/dev/null" }, { "type": "command", "command": "\047/old/skills/user/session-start\047" } ] } ] } }\n' >"$home/.claude/settings.json"
+mkdir -p "$home/.config/git"
+printf '*.swp' >"$home/.config/git/ignore"
 check 'first run exits 0' 'run "$home"'
+check 'git ignore keeps its lines and gets .claude/worktrees/' '[ "$(cat "$home/.config/git/ignore")" = "$(printf "*.swp\n.claude/worktrees/")" ]'
+check 'git ignores .claude/worktrees/ in a repo' 'HOME="$home" git -C "$main" check-ignore -q .claude/worktrees/agent'
 for dest in .claude/skills .agents/skills .junie/skills; do
   check "$dest/commit links to the main checkout" '[ "$(readlink "$home/$dest/commit")" = "$main/skills/commit" ]'
   check "$dest/scaffold-go links to the main checkout" '[ "$(readlink "$home/$dest/scaffold-go")" = "$main/skills/scaffold/scaffold-go" ]'
@@ -114,6 +118,7 @@ cp "$home/.claude/settings.json" "$root/settings.before"
 check 'second run exits 0' 'run "$home"'
 check 'second run reports nothing but Done.' '[ "$(cat "$root/out")" = Done. ]'
 check 'second run leaves settings as they are' 'cmp -s "$root/settings.before" "$home/.claude/settings.json"'
+check 'second run adds no second ignore line' '[ "$(grep -c worktrees "$home/.config/git/ignore")" -eq 1 ]'
 check 'second run calls no npx' '[ ! -s "$NPX_LOG" ]'
 
 # The SessionStart hook pulls the main checkout and links a skill that the pull brings.
@@ -218,6 +223,22 @@ check 'the other links stay' '[ -L "$home/.claude/skills/commit" ]'
 check 'the link of a dropped rule is removed' '[ ! -e "$home/.claude/rules/two.md" ] && [ ! -L "$home/.claude/rules/two.md" ]'
 check 'a broken rules link to another place stays' '[ -L "$home/.claude/rules/foreign.md" ]'
 check 'the link of a kept rule stays' '[ -L "$home/.claude/rules/one.md" ]'
+
+# Git's global ignore file in other places: a new home, XDG_CONFIG_HOME, and a core.excludesFile
+# that an included config file sets.
+home=$root/home6
+check 'a run with no git config folder exits 0' 'run "$home"'
+check 'it makes the git ignore file' '[ "$(cat "$home/.config/git/ignore")" = .claude/worktrees/ ]'
+home=$root/home7
+check 'a run with XDG_CONFIG_HOME exits 0' '(XDG_CONFIG_HOME="$root/xdg" run "$home")'
+check 'the ignore line goes under XDG_CONFIG_HOME' '[ "$(cat "$root/xdg/git/ignore")" = .claude/worktrees/ ] && [ ! -e "$home/.config" ]'
+home=$root/home8
+mkdir -p "$home"
+printf '[include]\n\tpath = %s/dot.gitconfig\n' "$home" >"$home/.gitconfig"
+printf '[core]\n\texcludesFile = %s/my-ignore\n' "$home" >"$home/dot.gitconfig"
+check 'a run with an included core.excludesFile exits 0' '(GIT_CONFIG_GLOBAL="$home/.gitconfig" run "$home")'
+check 'the ignore line goes to that file' '[ "$(cat "$home/my-ignore")" = .claude/worktrees/ ] && [ ! -e "$home/.config/git/ignore" ]'
+check 'git ignores .claude/worktrees/ through that file' 'GIT_CONFIG_GLOBAL="$home/.gitconfig" git -C "$main" check-ignore -q .claude/worktrees/agent'
 
 # A copy outside git stops before it changes anything.
 mkdir -p "$root/nogit" "$root/home4"
