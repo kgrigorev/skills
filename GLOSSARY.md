@@ -166,6 +166,11 @@ The usage percent in the **Kickoff** at which the **Agent loop** starts no more 
 The usage percent in the **Kickoff** at which the **Agent loop** parks each **Ticket** in
 progress.
 
+**Rush**:
+A throwaway build of the ready **Tickets** of one **Ticket set** by a cheap **Child session**, on a
+branch that never merges. Its product is a log of each decision and each gap in the tickets and
+the spec. `rush-build` runs one.
+
 **Retro**:
 A review of session transcripts that finds the usage that problems spent, such as tool errors and
 repeated reads, and proposes at most 2 fixes to the agent setup. `retro-lean` runs one for a

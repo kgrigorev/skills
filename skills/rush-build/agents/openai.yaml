@@ -1,0 +1,5 @@
+interface:
+  display_name: "Rush build"
+  short_description: "Build a ticket set fast as throwaway code and correct the plan"
+policy:
+  allow_implicit_invocation: false
