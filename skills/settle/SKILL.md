@@ -235,6 +235,9 @@ each finding" rule in `STACKS.md` "Review a stack": the next review reads every 
 findings go in the comment.
 
 Run at most three address passes, each followed by a review. A trivial PR gets two address passes.
+When two reviews in a row each report a Critical finding that no earlier review of the run
+reported, the fixes do not converge: stop after the second, merge nothing, and tell the owner that
+the change needs a new design, with each of these findings' comment URLs.
 Done when the stack is settled. A PR still above 0 after the review that follows the last pass
 stops the run: merge nothing, and give the owner each PR's counts and comment URL. Read the open
 Critical and Important findings of each of these comments. Use
