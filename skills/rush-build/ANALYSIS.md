@@ -7,10 +7,10 @@ Fill each `<...>` slot and send the text between the lines to a fresh session wi
 # Analysis of the <ticket set> rush
 
 A cheap session built the ticket set `<ticket set>` as throwaway code on `<rush branch>` (base
-`<sha>`). Its log is `<set folder>/rush/log.md` on that branch. The coordinator verified the
-run; its results: `<check result, test-edit list, commit table, acceptance counts>`. Hands-on
-findings arrive as `H<n>` messages while you work. Your task: decide what the rush shows about the
-plan, and correct the tickets and the spec.
+`<sha>`). Its log is `<set folder>/rush/log.md` on that branch. The coordinator verified the run;
+its results: `<check result, test-edit list, commit table, acceptance counts, built rating per
+ticket>`. Hands-on findings arrive as `H<n>` messages while you work. Your task: decide what the
+rush shows about the plan, and correct the tickets and the spec.
 
 ## Steps
 
@@ -20,8 +20,8 @@ plan, and correct the tickets and the spec.
    (`list_sessions` in the desktop app), ticket assignees and open PRs. Done when each held
    ticket is named.
 2. **Causes.** Work against the current default branch, not the rush base. For each blocker, wrong
-   ticket text and `H<n>` finding, decide the cause from the sources yourself; the rush's guess is
-   a hint only:
+   ticket text, `F` note, item of the Summary's "Work that no ticket covers" and `H<n>` finding,
+   decide the cause from the sources yourself; the rush's guess is a hint only:
 
    | Cause | Meaning | Changes the plan |
    |---|---|---|
@@ -45,14 +45,16 @@ plan, and correct the tickets and the spec.
 5. **Owner decisions.** List each question only the owner can answer, with its options, the cost
    and risk of each, and your pick. Write none of the answers into the spec or the tickets
    before the owner answers. Done when the list is sent to the coordinator, for the owner.
-6. **Corrections.** Write `<set folder>/rush/analysis.md`: the cause counts, the table of plan
-   gaps with their sources, the test-edit verdicts, the method lessons and the decisions. Copy the
-   rush log next to it. Then correct the spec and the tickets that are not held, as small PRs, one
-   concern each, through the repo's PR rules. Have an independent agent fact-check each PR's
-   claims against the code before you open it. Where the tickets are tracker issues, a
-   correction is one issue edit per concern, and `analysis.md` goes to the project's docs or
-   research folder. Done when each plan gap has a PR or an owner decision, and each PR passed
-   the fact-check.
+6. **Corrections.** Write `<set folder>/rush/analysis.md`: the coordinator's verified results, the
+   cause counts, one row per plan gap with its ID (the log's or the `H` ID, or one you give) and its
+   source, the test-edit verdicts, the method lessons and the decisions. Copy the rush log and the
+   rush brief next to it. Then correct the spec and the tickets that are not held, as small PRs, one
+   concern each, through the repo's PR rules. Have an independent agent fact-check each PR's claims
+   against the code before you open it. Where the tickets are tracker issues, a correction is one
+   issue edit per concern, and `analysis.md` goes to the project's docs or research folder. Then
+   write into each row of `analysis.md` the PR, issue edit or owner decision that corrects it. Done
+   when each plan gap has a PR or an owner decision named in its row, and each PR passed the
+   fact-check.
 
 ## Done
 

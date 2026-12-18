@@ -104,7 +104,7 @@ Spec read: <sections>
 ### Wrong ticket text
 - W<id>.<n> <quote> → <correction>
 ### For later tickets
-- <a fact a later ticket depends on>
+- F<id>.<n> <a fact a later ticket depends on> (Tickets: <later ids>)
 
 ## Summary
 - Table: ticket, built, blockers, test edits, wrong texts.
