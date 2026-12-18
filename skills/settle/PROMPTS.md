@@ -207,8 +207,9 @@ Before your push or your title or body edit, whichever comes first, read your ow
 severity labels and the issue or spec. Correct once each Critical or Important defect that your own
 lines cause; leave the lines you did not change.
 `AGENTS.md` and the skills that it names can give checks of text, such as a style check. Before
-the push, run each of these checks on the lines that you changed. Correct each problem that a check
-finds. If the rules of the check tell you to keep the text, keep it.
+your push or your title or body edit, whichever comes first, run each of these checks on the lines
+that you changed. Correct each problem that a check finds. If the rules of the check tell you to
+keep the text, keep it.
 Right before the push, run the check `<check command>` (`none` means there is none), unless the
 pre-push hook in `git rev-parse --git-path hooks` runs that command: then the push runs it, so
 push from a clean worktree and give the push the time that the check needs. Next run
