@@ -82,8 +82,10 @@ git clone https://github.com/kgrigorev/skills /root/src/skills
 ```
 
 `user/cloud-setup` runs `user/install`, installs mise, and installs the tools and packages of each
-of your repos that the session has. The environment settings do not live in git, so the script body
-lives here and the environment holds only these two lines and your git identity.
+of your repos that the session has. When the session has kesk and the VM's git is older than 2.45,
+it also adds the git-core PPA as an apt source and installs git from it for the whole VM. The
+environment settings do not live in git, so the script body lives here and the environment holds
+only these two lines and your git identity.
 
 The platform writes `/root/.gitconfig` with its own identity, thus commits get an AI author. Set
 `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL` in the
