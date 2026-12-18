@@ -58,7 +58,7 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
    ticket would meet. The reader searches the open tickets and the repo's record of rejected
    requests (such as `.out-of-scope/`). It comments on the open ticket that covers a finding, drops
    a finding that the record rejects, and files the remaining findings of this ticket together in
-   one new ticket.
+   one new ticket with the `needs-triage` role, so that the owner decides if it is worth a build.
 
 ## Grants
 <The kickoff's grants, word for word.>
