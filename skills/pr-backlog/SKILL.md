@@ -150,11 +150,24 @@ output, and the stack is no merge.
 In one message to the owner, give one table: per stack its holders or possible holders, child
 session or verdict, and what each item needs from the owner. Above the table, name each other
 coordinator of step 2, and when no check started on any PR for one reason, such as an account
-billing block, say it once. In the same message, ask about each free stack with the verdict merge,
-close or rework, or with two verdicts, with their reasons, also while CI does not start. Where the
-harness refuses GraphQL and `pull-request` `GITHUB.md` "Merge without GraphQL" stops before a
-merge in a repo, ask no merge question for that repo. Give the owner the checked head sha and the
-merge command that "Merge without GraphQL" says to give at the stop.
+billing block, say it once. Below the table, in the same message, ask each owner decision as its
+own numbered question that names its stack and its choices in plain words, also while CI does not
+start:
+
+- one question for each free stack with the verdict merge, close or rework, or with two verdicts,
+  with their reasons. Its options are the verdicts that apply, and for rework each steer that the
+  stack can take;
+- one yes-or-no question for each stack whose question has a settle or rework option: whether to
+  start a settle session for it with the owner's decision.
+
+Each option label carries its question number, such as `1a`, `1b`, `2 yes` and `2 no`, so that an
+answer names its question. Where the harness refuses GraphQL and `pull-request` `GITHUB.md` "Merge
+without GraphQL" stops before a merge in a repo, offer no merge option for that repo. Give the
+owner the checked head sha and the merge command that "Merge without GraphQL" says to give at the
+stop.
+
+Act only on a decision that an answer names. When an answer is free text or covers more than one
+question, act on the decision that it names, and ask again each other question that it covers.
 
 A stack with a holder or a child session stays with that session, and its row says that only that
 session merges or closes it. When the owner gives a decision here on such a stack, give the exact
@@ -164,7 +177,7 @@ stack.
 
 On the owner's word, merge each named PR as `pull-request` says, with the checked head sha
 (`GITHUB.md` "Merge a PR"). Close each named PR with a comment that gives the reason. Start a
-settle session as step 6 says for each stack that the owner names for settle or rework, with the
+settle session as step 6 says only for a stack whose settle question has the answer yes, with the
 owner's decision in its brief. Such a stack counts as a pick.
 
 Done when every stack of step 1 has a row with a holder, a possible holder, a child session, a
