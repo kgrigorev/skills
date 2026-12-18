@@ -41,6 +41,17 @@ if [ -d aeon/labs/gaux ]; then
   { apt-get update -qq && apt-get install -y -qq openssh-client; } ||
     echo "cloud-setup: cannot install the ssh client" >&2
 fi
-# kesk's own task installs its packages and turns on its pre-push hook.
-if [ -d kesk ]; then (cd kesk && mise run setup); fi
+# kesk's own task installs its packages and turns on its pre-push hook. reel's capture needs Git
+# 2.45 or later, and the VM's Ubuntu has an older one, so the git-core PPA gives a newer one.
+# `mise run reel:e2e` runs Chromium, Firefox and WebKit; reel's pinned Playwright installs them with
+# their system libraries.
+if [ -d kesk ]; then
+  (cd kesk && mise run setup)
+  if ! git version | awk '{ split($3, v, "."); exit !(v[1] > 2 || (v[1] == 2 && v[2] >= 45)) }'; then
+    { add-apt-repository -y ppa:git-core/ppa && apt-get install -y -qq git; } ||
+      echo "cloud-setup: cannot install Git 2.45 or later" >&2
+  fi
+  (cd kesk && mise exec -- pnpm --filter reel exec playwright install --with-deps chromium firefox webkit) ||
+    echo "cloud-setup: cannot install the browsers of reel" >&2
+fi
 if [ -d trmn ]; then (cd trmn && mise exec -- pnpm install --frozen-lockfile); fi
