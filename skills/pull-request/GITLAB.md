@@ -50,6 +50,13 @@ OK. Any other value (`ci_must_pass`, `not_approved`, `draft_status`, ...) names 
 
 ## Merge an MR
 
+The state read prints the MR's state. When `state` is `merged`, its merge commit is
+`merge_commit_sha`, or `squash_commit_sha` when `merge_commit_sha` is empty:
+
+```sh
+glab mr view <iid> -F json --jq '{state, merge_commit_sha, squash_commit_sha}'
+```
+
 GitLab's own squash message is the title only, so pass the title and body yourself, along with
 `--sha` so concurrent pushes cannot merge unreviewed commits (and groups that require a SHA on
 the merge API accept the call). A PR that was never stacked squashes when `squash_option` is not
@@ -80,7 +87,7 @@ has a pipeline, `glab mr merge` arms auto-merge, or adds or schedules it on the 
 `-F squash=true` when squashing; the train endpoint takes no message or `--remove-source-branch`,
 so set branch removal on the MR first).
 
-Poll `glab mr view <iid> -F json --jq .state` until it says `merged`. When it stays `opened` and
+Poll the state read until `state` says `merged`. When it stays `opened` and
 `.merge_when_pipeline_succeeds` is `false`, auto-merge was cancelled: stop and report
 `detailed_merge_status` to the owner. Deleting an MR's source branch before it merges closes the
 MR.

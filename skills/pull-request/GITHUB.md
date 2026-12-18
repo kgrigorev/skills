@@ -116,6 +116,13 @@ required approvals.
 
 ## Merge a PR
 
+The state read prints whether the PR is merged and, once it is, its merge commit. For an open PR,
+`merge_commit_sha` names GitHub's test merge, not a landed commit:
+
+```sh
+gh api 'repos/{owner}/{repo}/pulls/<number>' --jq '{merged, merge_commit_sha}'
+```
+
 Pass the method that "Merge settings" chooses as `merge_method`. For a squash merge, pass the PR's
 title as the subject and its body as the message. GitHub takes
 `commit_title` verbatim, so add the PR number yourself. The Claude Code cloud adds a footer to each
@@ -136,8 +143,7 @@ For a merge commit, use `merge_method=merge` with `commit_message` only, so GitH
 `Merge pull request #<number>...` title; add `commit_title` as above only when
 `merge_commit_title` is `PR_TITLE`. When the message is left to GitHub (`BLANK`), and for a rebase
 merge, which takes no message, pass neither `commit_title` nor `commit_message`. On a branch with a
-merge queue, follow "Merge queue". Done when
-`gh api 'repos/{owner}/{repo}/pulls/<number>' -q .merged` prints `true`.
+merge queue, follow "Merge queue". Done when the state read prints `merged` as `true`.
 
 ## Merge queue
 
