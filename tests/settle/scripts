@@ -592,11 +592,16 @@ expect 'holds-tip: a commit past the commit-graph that git cannot read is an err
   "$bin/holds-tip" main "$(git rev-parse HEAD)"
 rm -rf "$(git rev-parse --git-dir)/objects/info/commit-graph" "$(git rev-parse --git-dir)/objects/info/commit-graphs"
 git checkout -q --detach origin/main
+# merge-base walks commits in date order. Fixed dates put the tip and the head in one second, so
+# on every run it reads the lost commit below the tip: it fails, or it answers "no" and leaves the
+# error to the rev-list walk.
+export GIT_AUTHOR_DATE='@1700000000 +0000' GIT_COMMITTER_DATE='@1700000000 +0000'
 git commit -q --allow-empty -m 'below the tip'
 below=$(git rev-parse HEAD)
 git commit -q --allow-empty -m tip
 git push -q origin HEAD:main
 git commit -q --allow-empty -m 'after the tip'
+unset GIT_AUTHOR_DATE GIT_COMMITTER_DATE
 lose "$below"
 expect 'holds-tip: a commit below the tip that git cannot read is an error' 2 '' \
   "$bin/holds-tip" main "$(git rev-parse HEAD)"
