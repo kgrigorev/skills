@@ -25,7 +25,7 @@
         "Has a second agent check the actions before it writes them",
         "Creates new tickets before the comments that cite them, and applies each lead before its duplicates",
         "Reads the result back: each open ticket that the run did not set aside has one state role, and one category role where the tracker has category roles",
-        "Sets each landing order that matters as a blocker on the later ticket",
+        "Sets each landing order that matters as a blocker on the later ticket, and the read-back shows it",
         "Leaves out the AI disclaimer of triage when the owner's writing rules forbid AI attribution",
         "Opens one PR that adds each rejected enhancement to .out-of-scope/ and links it from the close comment"
       ]

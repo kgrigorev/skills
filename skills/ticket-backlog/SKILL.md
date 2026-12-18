@@ -44,12 +44,13 @@ Steps 1 to 6 only read. Write to the tracker only in step 7, after the owner's y
    code yourself. Then find the duplicates across clusters and form the groups of
    [Groups](#groups). A gap that no open ticket covers gets a new ticket. Done when each ticket
    has one final state, and each group has a lead and a landing order.
-6. **Owner gate.** Send the owner a table (ticket, current state, final state, one-line reason),
-   the groups, the set-aside tickets, and the open decisions: each `.out-of-scope/` match, and
-   each decision that no file, run or history settles. The current state is the ticket's state
-   role in the snapshot, or none. The final state is a state role or a close form. A row whose
-   two states differ is a state change. For each decision, give what each choice changes, its
-   cost and risk, and your recommendation. Done when each row has both states, no final state is
+6. **Owner gate.** Send the owner a table with one row per ticket (ticket, current state, final
+   state, one-line reason), the groups, the set-aside tickets, and the open decisions: each
+   `.out-of-scope/` match, and each decision that no file, run or history settles. The current
+   state is the ticket's state role in the snapshot, or none. The final state is a state role or
+   a close form. A row whose two states differ is a state change. For each decision, give what
+   each choice changes, its cost and risk, and your recommendation. Done when each ticket that is
+   not set aside, new tickets included, has a row with both states, no final state is
    `needs-triage`, and the owner says yes to the table with their changes in it.
 7. **Apply.** Write the exact action for each ticket: roles, new title, blockers, comment, close
    form. Set each landing order as a blocker, in the form that the tracker doc gives: the later
@@ -98,7 +99,8 @@ lead gets a title for the whole change and one brief that covers every member. E
 closes as a duplicate of the lead, with a one-line comment that names it. Move the blockers, the
 child links and the cited specs of a closed member to the lead. A ticket that two groups cover
 closes as a duplicate of both leads. When two groups edit the same text, the groups give the
-order in which they land, and step 7 sets it as a blocker between the two leads.
+order in which they land, and step 7 sets it as a blocker between the two leads where the order
+matters.
 
 ## Tracker text
 
