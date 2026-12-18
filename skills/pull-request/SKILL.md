@@ -79,7 +79,7 @@ every `gh` and `glab` command.
 
 ## Update a PR
 
-Push to a PR only while it is open: read its state first, as the platform file's merge step
+Push to a PR only while it is open: read its state first, as the first step of "Merge a PR"
 does. A merged PR's branch may already be deleted, and a push then recreates it outside any PR.
 
 Before you push commits that fix review findings, review the commits since the last reviewed one
@@ -91,6 +91,10 @@ After new commits, check that the title and body still match the diff. Fix them 
 platform file's edit command, under the same rules.
 
 ## Merge a PR
+
+First read the PR's state with the state read of the platform file's merge section. If the
+platform reports the PR as merged, report its merge commit and stop: the work is done, so run no
+check, review or merge command for it. Otherwise continue below.
 
 On GitHub, follow [`GITHUB.md`](GITHUB.md) "Checks and reviews" to verify required checks and
 reviews before merging.
