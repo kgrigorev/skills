@@ -202,9 +202,10 @@ subject (`git grep` its key words). Apply the rule to these lines in the same pu
 such line that does not agree with the rule: it is necessary too. That is a part of the fix. Keep
 the lines that a repo rule keeps as they are. Examples are an ADR, a changelog, the findings of a
 research note, and vendored or generated files.
-Before the push, read your own diff once (`git diff <sha>..HEAD`, and the title and body that you
-will set) as a reviewer would, with the severity labels and the issue or spec. Correct once
-each Critical or Important defect that your own lines cause; leave the lines you did not change.
+Before your push or your title or body edit, whichever comes first, read your own diff once
+(`git diff <sha>..HEAD`, and the title and body that you will set) as a reviewer would, with the
+severity labels and the issue or spec. Correct once each Critical or Important defect that your own
+lines cause; leave the lines you did not change.
 `AGENTS.md` and the skills that it names can give checks of text, such as a style check. Before
 the push, run each of these checks on the lines that you changed. Correct each problem that a check
 finds. If the rules of the check tell you to keep the text, keep it.
@@ -251,9 +252,10 @@ Right before the push, run `gh api repos/{owner}/{repo}/pulls/<n> -q .state`: pu
 prints `open`; otherwise push nothing and report `pushed=none` with `unclear=0`. Do the same if
 `git ls-remote origin refs/heads/<branch>` does not print <sha> right before the push, or the push
 is refused as not fast-forward: do not rebase or merge again to make it fit. If the pre-push hook
-in `git rev-parse --git-path hooks` runs a check, give the push the time that the check needs; a
-push that it refuses is not pushed. Below the header, say why nothing was pushed: the protected
-path, your question, the state it printed, the branch's new head, or the hook's refusal.
+in `git rev-parse --git-path hooks` runs a check, give the push the time that the check needs; if
+it refuses the push, report `pushed=none` with `unclear=1` and the failed check on a `Question: `
+line. Below the header, say why nothing was pushed: the protected path, your question, the state
+it printed, the branch's new head, or the failed check.
 First line of the comment, on one line, with the run id as given:
 `Fix of <sha> [<run id>]: pushed={full 40-character sha or none} fixed=0 rebutted=0 unclear={u}`
 ```
