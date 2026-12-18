@@ -14,7 +14,8 @@ not the code: it shows where the tickets and the spec are wrong before the caref
 You are the **coordinator**. You write the briefs, watch, verify, use the built software and
 bring the findings to the owner. Two child sessions do the rest: the rush ([BRIEF.md](BRIEF.md))
 and the analysis ([ANALYSIS.md](ANALYSIS.md)). Each brief is self-contained; the children do not
-load this skill.
+load this skill. After the careful build, a session the owner starts runs the payoff check
+from a ticket ([PAYOFF.md](PAYOFF.md)).
 
 `$ARGUMENTS` names the ticket set, as the repo's tracker doc defines it. With no argument, step 1
 picks one.
@@ -39,14 +40,15 @@ picks one.
    busy. Between 10 and 25 ready tickets fits one rush. For a larger set, cut a part that holds
    every blocker of each of its tickets, prefer the tickets whose stories step 6 can reach for
    free, and leave out follow-ups that only fix shipped code. Name the tickets left out, and the
-   strongest other set with the reason it loses. Done when the owner agreed the set and its cut,
-   and each candidate has a value for each item above.
+   strongest other set with the reason it loses. Done when the owner agreed the set, its cut and
+   that step 9 deletes the rush branch, and each candidate has a value for each item above.
 2. **Preflight.** Check each fact the brief will state, in the repo, now:
    - the check command, and that it is green on the default branch
    - the hooks (`git config core.hooksPath`, `.git/hooks`) and what each one enforces, the
      commit-message format and its length limit included
    - the agent harness guards: settings hooks, worktree shell rules, required review agents
-   - the usage left in each window (`get_usage` in the desktop app). Both measured rushes cost
+   - the usage left in each window (`get_usage` in the desktop app); read it again after steps 4,
+     6 and 7, for the payoff check's costs. Both measured rushes cost
      about 1 % of a weekly window: 16 tickets in 29 minutes and 21 tickets in 27 minutes, with
      Sonnet
    - for each user story of the spec, whether the repo's fakes or fixtures reach it, or only a
@@ -76,17 +78,22 @@ picks one.
    Done when you have the check result, the full test-edit list, the commit table and the counts.
 6. **Use it.** Run the built software as its user would. Read [HANDSON.md](HANDSON.md) first.
    Ask the owner before any turn that costs money or quota, and report its cost. Done when each
-   user story of the spec has a row in the story table, and each finding has an `H<n>` id.
+   user story of the spec has a row in the story table, each finding has an `H<n>` id, and each
+   ticket has a built rating: all, part or none.
 7. **Analysis.** Start a fresh child session with a strong model from
    [ANALYSIS.md](ANALYSIS.md). Send it each `H<n>` finding as you have it. Done when it opened its
    PRs and sent its owner-decision list.
-8. **Owner.** Bring the owner one message in the shape of the "Report" section below. Each
-   decision gets its options, the cost and risk of each, and a pick. Done when the owner answered
-   each decision.
+8. **Owner.** Bring the owner one message in the shape of the "Report" section below. Each decision
+   gets its options, the cost and risk of each, and a pick. Done when the owner answered each
+   decision, and each answer is in its row of `analysis.md`.
 9. **Close.** The analysis PRs copy the log and the analysis to the default branch. After they
-   merge, delete the rush branch and its worktree, and delete any progress timer you set. A
-   hands-on bug that the shipped code also has becomes a ticket or a fix PR. Done when the branch
-   is gone, and each such bug has a ticket or PR number.
+   merge, delete the rush branch and its worktree, and delete any progress timer you set. A hands-on
+   bug that the shipped code also has becomes a ticket or a fix PR. File the **payoff check** in the
+   ticket set: its body is [PAYOFF.md](PAYOFF.md) filled, its costs come from the usage readings of
+   step 2 and the paid turns, and it is `ready-for-human` with no blocker links, because a ticket
+   dropped later would block it. The owner starts it when the other tickets of the set are closed.
+   Done when the branch is gone, each such bug has a ticket or PR number, and the payoff check is
+   filed, merged on the default branch where tickets are files.
 
 ## Report
 
@@ -110,3 +117,6 @@ that wrote an empty file. Rate a ticket "built" only after step 6 used it.
 
 About 40 % of the blockers of a rush are real plan gaps (ticket, spec or order); the rest are
 environment, rush mistakes or no gap at all. The rush guesses the cause; the analysis decides it.
+
+A correction is still a guess until the careful build uses it: the payoff check measures which
+corrections held, which hurt and what the rush missed.
