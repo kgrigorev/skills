@@ -14,6 +14,7 @@ harnesses.
 | `settle` | Settles a GitHub PR or a stack of PRs with independent agent reviews and fixes (and a whole-stack review for a stack), then merges it when asked. |
 | `pr-backlog` | Works down the open-PR backlog of several repos: judges whether each free stack is worth keeping, starts one `settle` session per stack worth settling, leaves stacks that other sessions hold, and merges or closes PRs when asked. |
 | `agent-loop` | Runs an unattended loop that merges a repo's tickets one at a time with writer agents, inside the limits and grants of the owner's kickoff. |
+| `rush-build` | Builds a ticket set fast as throwaway code with a cheap model, uses the result, and corrects the tickets and spec from what the build found. |
 | `mise` | Configures pinned tools, environment variables and mise tasks, and chooses between mise and ecosystem runners. |
 | `type-design` | Makes illegal states unrepresentable and validates external input at boundaries. |
 | `functional-core` | Separates decisions into pure functions from I/O in an imperative shell. |
