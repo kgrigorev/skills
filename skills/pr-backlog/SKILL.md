@@ -154,13 +154,14 @@ billing block, say it once. Below the table, in the same message, ask each owner
 own numbered question that names its stack and its choices in plain words:
 
 - one question for each free stack with the verdict merge, close or rework, or with two verdicts,
-  with their reasons, also while CI does not start. Its options are the verdicts that apply. Where
-  the harness refuses GraphQL and `pull-request` `GITHUB.md` "Merge without GraphQL" stops before
-  a merge in a repo, offer no merge option for that repo. Give the owner the checked head sha and
+  with their reasons, also while CI does not start. Its options are the verdicts that apply; a
+  single verdict is asked as a yes-or-no question on that verdict. Where the harness refuses
+  GraphQL and `pull-request` `GITHUB.md` "Merge without GraphQL" stops before a merge in a repo,
+  offer no merge option for that repo, and ask no question on a stack there whose only verdict is
+  merge. For each stack of that repo with a merge verdict, give the owner the checked head sha and
   the merge command that "Merge without GraphQL" says to give at the stop;
-- one yes-or-no question for each stack whose question has the option settle or rework, the two
-  verdicts that a settle session carries out: whether to start a settle session for that stack
-  when the owner picks one of them.
+- one yes-or-no question for each stack whose question offers settle or rework. A settle session
+  carries out both verdicts. The question asks whether to start one for that stack.
 
 Each option label carries its question number, such as `1a`, `1b`, `2 yes` and `2 no`, so that an
 answer names its question.
@@ -175,14 +176,13 @@ Act on the decision that an answer names. When an answer is free text, covers mo
 question, or names no question, ask again each question that it does not name clearly. Merge each
 named PR as `pull-request` says, with the checked head sha (`GITHUB.md` "Merge a PR"). Close each
 named PR with a comment that gives the reason. Start a settle session as step 6 says for a stack
-only when its settle question has the answer yes, with the owner's decision in its brief; picking
-settle or rework alone starts no session. Such a stack counts as a pick.
+only when its answer picks settle or rework and its settle question has the answer yes, with the
+owner's decision in its brief. Such a stack counts as a pick. Any other combination starts no
+session: rework with the settle answer no leaves the stack open for the owner's steer (step 4).
 
 Done when every stack of step 1 has a row with a holder, a possible holder, a child session, a
-merge, a merge command for the owner, a close, or the reason it stays open, and the message holds
-one numbered question for each free stack with the verdict merge, close or rework, or with two
-verdicts, and one yes-or-no settle question for each stack whose question has the option settle or
-rework, each option label carrying its question number.
+merge, a merge command for the owner, a close, or the reason it stays open, and the message held
+the numbered questions of the two bullets above.
 
 ## 8. Reports
 
