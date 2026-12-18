@@ -665,6 +665,10 @@ expect 'render-prompt: a stack review prompt gives each PR its own run id' 0 '' 
   prompt_ok stack "$sha $id$nl$other $id2" "$harness" "61: $sha: $id" "62: $other: $id2" \
   "Range: \`git diff origin/main...$other\`; leave vendored files out with \`':!{path}'\`."
 [ "$id" != "$id2" ] || { echo 'FAIL render-prompt: the two PRs of a stack share one run id'; failed=1; }
+render parts checkout-harness stack-reviewer "top PR URL=$url" "heads=61:$sha 6:$other 1:$other" \
+  default=main "sha=$other" "top sha=$other" 'comment URLs=none'
+expect 'render-prompt: heads may name PR numbers that are part of one another' 0 3 \
+  grep -cE '^(61|6|1): [0-9a-f]{40}: ' "$root/parts.out"
 
 render rereview checkout-harness reviewer lone-pr second-review default-branch "PR URL=$url" n=61 \
   "sha=$sha" "old sha=$other" base=main default=main "URLs=$url#issuecomment-2" \
@@ -721,6 +725,12 @@ for pair in "$sha" 61 "x61:$sha" "61:${sha%?}"; do
     "heads needs <pr number>:<sha> pairs, not $pair" "$root/rules" checkout-harness stack-reviewer \
     "top PR URL=$url" "heads=61:$sha $pair" default=main "sha=$sha" "top sha=$sha" 'comment URLs=none'
 done
+refused 'render-prompt: a heads= with no pair is a usage error' \
+  'heads needs at least one <pr number>:<sha> pair' "$root/rules" checkout-harness stack-reviewer \
+  "top PR URL=$url" 'heads= ' default=main "sha=$sha" "top sha=$sha" 'comment URLs=none'
+refused 'render-prompt: a heads= that names one PR twice is a usage error' 'heads names PR 61 twice' \
+  "$root/rules" checkout-harness stack-reviewer "top PR URL=$url" "heads=61:$sha 62:$other 61:$other" \
+  default=main "sha=$sha" "top sha=$sha" 'comment URLs=none'
 refused 'render-prompt: a missing rules file is an error' "could not read $root/no-such-rules" \
   "$root/no-such-rules" checkout-added path=/tmp/m "sha=$sha" 'comment URLs=none'
 [ ! -e "$no_run" ] || { echo 'FAIL render-prompt: a refused call wrote the run file'; failed=1; }

@@ -11,7 +11,8 @@
 #   sha=<sha> base=main default=main 'comment URLs=none'
 # Exit status: 0 printed; 2 a usage error (an unknown block, a placeholder with no value or an
 # empty one, a name given twice, a value that no placeholder uses, a value of sha= or of a
-# name that ends in " sha" that is not 40 hex characters) or a failed call.
+# name that ends in " sha" that is not 40 hex characters, a heads= with no pair or with one PR
+# number twice) or a failed call.
 # Needs python3 for the run ids.
 set -euf
 usage() {
@@ -34,9 +35,13 @@ for arg do
   case ${arg%%=*} in
     sha | *" sha") sha "${arg#*=}" || usage "${arg%%=*}= needs 40 hex characters, not ${arg#*=}" ;;
     heads)
+      seen=' '
       for pair in ${arg#heads=}; do
         pair "$pair" || usage "heads needs <pr number>:<sha> pairs, not $pair"
-      done ;;
+        case $seen in *" ${pair%%:*} "*) usage "heads names PR ${pair%%:*} twice" ;; esac
+        seen="$seen${pair%%:*} "
+      done
+      [ "$seen" != ' ' ] || usage 'heads needs at least one <pr number>:<sha> pair' ;;
   esac
 done
 
