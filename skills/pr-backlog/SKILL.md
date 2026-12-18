@@ -161,7 +161,7 @@ own numbered question that names its stack and its choices in plain words:
   merge. For each stack of that repo with a merge verdict, give the owner the checked head sha and
   the merge command that "Merge without GraphQL" says to give at the stop;
 - one yes-or-no question for each stack whose question offers settle or rework. A settle session
-  carries out both verdicts. The question asks whether to start one for that stack.
+  serves a settle or a rework answer. The question asks whether to start one for that stack.
 
 Each option label carries its question number, such as `1a`, `1b`, `2 yes` and `2 no`, so that an
 answer names its question.
@@ -172,13 +172,14 @@ message for the owner to send in that session: an approval holds only in the ses
 A stack that the owner frees from each of its possible holders goes through steps 3 to 7 as a free
 stack.
 
-Act on the decision that an answer names. When an answer is free text, covers more than one
-question, or names no question, ask again each question that it does not name clearly. Merge each
-named PR as `pull-request` says, with the checked head sha (`GITHUB.md` "Merge a PR"). Close each
-named PR with a comment that gives the reason. Start a settle session as step 6 says for a stack
-only when its answer picks settle or rework and its settle question has the answer yes, with the
-owner's decision in its brief. Such a stack counts as a pick. Any other combination starts no
-session: rework with the settle answer no leaves the stack open for the owner's steer (step 4).
+Act on the decision that an answer names. Ask again each question that no answer names clearly,
+also when an answer is free text or covers more than one question. Merge each named PR as
+`pull-request` says, with the checked head sha (`GITHUB.md` "Merge a PR"). Close each named PR
+with a comment that gives the reason. Start a settle session as step 6 says for a stack only when
+its answer picks settle or rework and its settle question has the answer yes. Its brief gives each
+answer for that stack word for word, with the words of its question and of the option it names.
+Such a stack counts as a pick. Any other combination starts no session: rework with the settle
+answer no leaves the stack open for the owner's steer (step 4).
 
 Done when every stack of step 1 has a row with a holder, a possible holder, a child session, a
 merge, a merge command for the owner, a close, or the reason it stays open, and the message held
