@@ -61,17 +61,19 @@ about the merge: say in one line of the rights message, or of your first message
 nothing, that the run stops before the merge, and why. Such a run ends with the checks and the
 report of step 4.
 
-**CI state.** When the owner gives the merge right or you ask for it, and the run does not stop
-before the merge, also read the check runs on each PR's head, with the commands of `GITHUB.md`
-"Checks and reviews". While a run is `queued`, or a head has no run yet, read again about every 10
-seconds, for up to about 60 seconds: a job that cannot start fails in a few seconds, and a run that
-is `in_progress` has started. Then read the annotations of each run that failed. When every
-failing run has an annotation that starts `The job was not started`, ask in the same message as
-the rights whether to merge without CI, with the repo's check of step 3, which runs later, as the
-evidence. For a lone PR, ask only when the bypass read below finds a bypass. A yes is the owner's
-word to merge past checks that did not start, on each head of this run. "Repo doc" and step 4 ask
-for that word. It does not cover a check that failed for another reason. When no run failed, or a
-failing run has no such annotation, ask nothing more.
+**CI state.** When the owner gives the merge right or you ask for it, and no other cause stops the
+run before the merge, also read the check runs on each PR's head, with the commands of `GITHUB.md`
+"Checks and reviews". For a lone PR, this read and the bypass read below come before you write the
+rights message, because their result decides whether that message asks about the merge. While a run
+is `queued`, or a head has no run yet, read again about every 10 seconds, for up to about 60
+seconds: a job that cannot start fails in a few seconds, and a run that is `in_progress` has
+started. Then read the annotations of each run that failed. When every failing run has an annotation
+that starts `The job was not started`, ask in the same message as the rights whether to merge
+without CI, with the repo's check of step 3, which runs later, as the evidence. For a lone PR, ask
+only when the token can bypass every rule that requires such a check. A yes is the owner's word to
+merge past checks that did not start, on each head of this run. "Repo doc" and step 4 ask for that
+word. It does not cover a check that failed for another reason. When no run failed, or a failing run
+has no such annotation, ask nothing more.
 
 A lone PR merges by `GITHUB.md` "Merge a PR". That merge sends no bypass option: GitHub refuses it
 with HTTP 405 while a required check has not passed, unless the token's rights bypass each rule
@@ -82,11 +84,12 @@ base branch that requires a check whose run did not start (the run's name is the
   `gh api 'repos/{owner}/{repo}/rules/branches/<base>'`, read its ruleset by id:
   `gh api 'repos/{owner}/{repo}/rulesets/<ruleset_id>' --jq .current_user_can_bypass`. The list of
   rulesets prints `null` for this field, so do not use it. `always`, `pull_requests_only` and
-  `exempt` are a bypass; `never` is none.
+  `exempt` are a bypass; `never` and any other value, `null` included, are none.
 - **Classic protection:** when its `required_status_checks` lists the context ("Checks and
   reviews"), there is a bypass when `gh api 'repos/{owner}/{repo}' --jq .permissions.admin` prints
   `true` and `gh api 'repos/{owner}/{repo}/branches/<base>/protection' --jq .enforce_admins.enabled`
-  prints `false`.
+  prints `false`. A `404` that says `Branch not protected` means no classic rule applies. Here,
+  another `404` or a `403` counts as no bypass.
 
 A read that fails counts as no bypass. When the token can bypass each such rule, ask the question.
 Otherwise ask nothing about the merge: the run stops before the merge, as when the harness refuses
@@ -136,7 +139,8 @@ merge. This skill wins on the loop, the headers, the rights and the limits.
 
 Done when you hold the PRs bottom to top, the bottom one based on the default branch and each other
 one on the PR below, and the owner's word on each right that the run uses, on each gate-file diff
-and on each merge-without-CI question that you asked.
+and on each merge-without-CI question that you asked, and know, for a lone PR with a required check
+that did not start, whether the token can bypass every rule that requires it.
 
 ## 2. Loop
 
