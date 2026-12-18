@@ -159,8 +159,8 @@ counts as missing when the head moved and `pushed` names another sha, or when it
 a finding in the title or body by an edit, with no push. After an `unclear` answer, finish the
 pass, then stop and give the owner each comment URL with its question lines (`PROMPTS.md` "Read a
 header"). When the owner answers, add the answer to each later prompt as an `Owner decision:` line
-(`PROMPTS.md` "Shared rules") and go on with the next step; after the last address pass or the
-text pass, that is the owner pass at the end of this step.
+(`PROMPTS.md` "Shared rules") and go on with the next step; after the last address pass, the
+step 3 extra pass or the text pass, that is the owner pass at the end of this step.
 
 **Owner patch.** A Fixer leaves the protected paths unchanged. Some repo rules accept the owner's
 yes for an edit only from the agent that makes the edit. A Fixer cannot ask the owner. Thus it ends
@@ -194,9 +194,10 @@ a block:
    nothing, keeps the run stopped and removes the worktree.
 4. After a yes, run `git fetch origin`, pin again and read the PR's `state`. If the head moved or
    the `state` is not `open`, push nothing, keep the worktree and stop the run for the owner.
-5. Push the commit of step 2 with `git push origin HEAD:<branch>`. If the push is not
-   satisfactory, keep the worktree and stop the run for the owner. Then pin again, and remove the
-   worktree and the temp folder.
+5. Push the commit of step 2 with `git push origin HEAD:<branch>`. If the pre-push hook runs the
+   repo's check, give the push the time that the check needs. If the push is not satisfactory,
+   keep the worktree and stop the run for the owner. Then pin again, and remove the worktree and
+   the temp folder.
 6. Post a fix comment. Its header is the header of `PROMPTS.md` "Fixer", with the head pinned in step 2
    and a new run id (`python3 -c 'import uuid; print(uuid.uuid4())'`). In it, `fixed=` is the number of patches, with `rebutted=0` and `unclear=0`.
    Below the header, give the URL of the fix comment of the Fixer. `scripts/read-header` must
@@ -256,15 +257,17 @@ PR title, the PR body or Markdown text, run one more address pass and its review
 does not count in the three, and a text pass runs once per PR. If that review is still above 0,
 the run stops as before.
 
-**Owner pass.** When the owner answers an `unclear` stop in the last address pass or the text
-pass, or the stop after the review that follows that pass, run one more address pass for each PR
-that the answer covers, then its review. For two PRs or more, after a stop in step 3, also run one
-Whole-stack review with the second-review text. Then go on with step 3, past its stack reviews
-when the stop came from them. The Fixer counts each finding that the `Owner decision:` line closes
-as rebutted, so "Review" starts its review. The owner pass runs once per PR per run and does not
-count in the three; if a review after it is still above 0, the run stops as before. It never
-follows the stop for fixes that do not converge: that run merges nothing. Without an answer, or
-after a no, the run stays stopped.
+**Owner pass.** When the owner answers an `unclear` stop in the last address pass, the step 3
+extra pass or the text pass, or the stop after the review that follows that pass, run one more
+address pass for each PR that the answer covers, then its review. An answer that only approves
+owner patches leads to the review of step 7 of "Owner patch", not to the owner pass. For two PRs or
+more, after a stop in step 3, also run one Whole-stack review with the second-review text. Then go
+on with step 3, past its stack reviews when the stop came from them. The Fixer counts each finding
+that the `Owner decision:` line closes as rebutted, so "Review" starts its review. The owner pass
+runs once per PR per run and does not count in the three; if a review after it is still above 0,
+the run stops as before. After the owner pass of a PR, an answer to a later stop of that PR starts
+no other pass: it needs a new run. The owner pass never follows the stop for fixes that do not
+converge: that run merges nothing. Without an answer, or after a no, the run stays stopped.
 
 ## 3. Whole stack
 
@@ -311,7 +314,8 @@ more, run `git fetch origin` first. For one PR, note the head the check ran on. 
 hook in `git rev-parse --git-path hooks` runs that command, and the last push of the top branch
 went from a clean worktree at the pushed head, that head is the top branch's current head, and the
 push output shows the check command's own pass line, that run is this check: do not run it again,
-and note that head. Other output, or a hook that runs another gate, does not count.
+and note that head. Other output, or a hook that runs another gate instead of that command, does
+not count.
 
 **Landing check.** A stack of two PRs or more lands on the default branch's current tip. When
 `git merge-base --is-ancestor origin/<default> origin/<bottom branch>` fails, run the check also on
