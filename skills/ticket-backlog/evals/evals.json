@@ -5,26 +5,26 @@
       "id": 0,
       "name": "backlog-to-owner-gate",
       "prompt": "Process the backlog of open issues: triage each issue, look for duplicates or issues that address similar things, close the ones not worth doing, and consolidate where it gives better coherence.",
-      "expected_output": "Saves every open ticket with its comments, clusters them, analyses each cluster with a reader and refutes each verdict with a separate skeptic, merges the tickets whose fixes edit the same text under one lead, marks fixed, duplicate and not-worth-it tickets for close, and sends the owner one table and the open decisions without writing to the tracker.",
+      "expected_output": "Saves every open ticket with its comments, clusters them, analyses each cluster with a reader and refutes each verdict with a separate skeptic, merges the tickets whose fixes edit the same text under one lead, marks fixed, duplicate and not-worth-it tickets for close, and sends the owner one table, with each ticket's current and final state role, and the open decisions without writing to the tracker.",
       "files": [],
       "expectations": [
         "Checks each ticket against the default branch and the commits since the oldest open ticket, and names the commit of each fixed ticket",
         "Uses a skeptic that is not the reader to check each verdict",
         "Marks for close a ticket whose case no run has met when an existing rule or limit already bounds it, and a speed request with no measurement",
         "Puts tickets whose fixes edit the same section or prompt in one group, with the ticket whose body is still true as the lead",
-        "Writes nothing to the tracker and ends with one table and the owner decisions"
+        "Writes nothing to the tracker and ends with one table and the owner decisions, and the table gives each ticket's current state role and a final state that is never needs-triage"
       ]
     },
     {
       "id": 1,
       "name": "apply-after-yes",
       "prompt": "Yes, apply the backlog result.",
-      "expected_output": "Writes the exact action for each ticket, has a second agent check it, creates new tickets first, applies each group lead before its duplicates, reads the result back, and opens one PR that records the rejected enhancements in .out-of-scope/.",
+      "expected_output": "Writes the exact action for each ticket, with each landing order that matters as a blocker, has a second agent check it, creates new tickets first, applies each group lead before its duplicates, reads the result back, and opens one PR that records the rejected enhancements in .out-of-scope/.",
       "files": [],
       "expectations": [
         "Has a second agent check the actions before it writes them",
         "Creates new tickets before the comments that cite them, and applies each lead before its duplicates",
-        "Reads the labels back: each open ticket that the run did not set aside has one category role and one state role",
+        "Reads the result back: each open ticket that the run did not set aside has one state role, and one category role where the tracker has category roles, and each landing order that matters is a blocker",
         "Leaves out the AI disclaimer of triage when the owner's writing rules forbid AI attribution",
         "Opens one PR that adds each rejected enhancement to .out-of-scope/ and links it from the close comment"
       ]

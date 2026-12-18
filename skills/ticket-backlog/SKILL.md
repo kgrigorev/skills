@@ -44,19 +44,25 @@ Steps 1 to 6 only read. Write to the tracker only in step 7, after the owner's y
    code yourself. Then find the duplicates across clusters and form the groups of
    [Groups](#groups). A gap that no open ticket covers gets a new ticket. Done when each ticket
    has one final state, and each group has a lead and a landing order.
-6. **Owner gate.** Send the owner a table (ticket, final state, one-line reason), the groups, the
-   set-aside tickets, and the open decisions: each `.out-of-scope/` match, and each decision that
-   no file, run or history settles. For each decision, give what each choice changes, its cost
-   and risk, and your recommendation. Done when the owner says yes to the table with their
-   changes in it.
-7. **Apply.** Write the exact action for each ticket: roles, new title, comment, close form. Have a
+6. **Owner gate.** Send the owner a table (ticket, current state, final state, one-line reason),
+   the groups, the set-aside tickets, and the open decisions: each `.out-of-scope/` match, and
+   each decision that no file, run or history settles. The current state is the ticket's state
+   role in the snapshot, or none. The final state is a state role or a close form. A row whose
+   two states differ is a state change. For each decision, give what each choice changes, its
+   cost and risk, and your recommendation. Done when each row has both states, no final state is
+   `needs-triage`, and the owner says yes to the table with their changes in it.
+7. **Apply.** Write the exact action for each ticket: roles, new title, blockers, comment, close
+   form. Set each landing order as a blocker, in the form that the tracker doc gives: the later
+   ticket is blocked by the earlier one. Set a blocker only where the order matters. When either
+   ticket can land first and the second only adjusts a line, the brief text is enough. Have a
    second agent check the actions against the final states and the files, and correct them.
    Open one PR that adds each rejected enhancement to `.out-of-scope/` as `OUT-OF-SCOPE.md` says,
    so that the close comments can link its files. Then apply the actions in this order: new
    tickets, so that comments can cite their ids; each group lead; the other tickets. Where the
    tickets are files, the actions are commits, landed as the tracker doc says. Read the result
-   back. Done when each open ticket that the run did not set aside has one category role and one
-   state role, and the read-back matches the actions.
+   back. Done when the read-back matches the actions and shows three things: each open ticket
+   that the run did not set aside has one state role, it also has one category role where the
+   tracker has category roles, and each landing order that matters is a blocker.
 
 ## Verdicts
 
