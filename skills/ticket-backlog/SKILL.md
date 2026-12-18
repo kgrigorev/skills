@@ -54,15 +54,16 @@ Steps 1 to 6 only read. Write to the tracker only in step 7, after the owner's y
 7. **Apply.** Write the exact action for each ticket: roles, new title, blockers, comment, close
    form. Set each landing order as a blocker, in the form that the tracker doc gives: the later
    ticket is blocked by the earlier one. Set a blocker only where the order matters. When either
-   ticket can land first and the second only adjusts a line, the brief text is enough. Have a
-   second agent check the actions against the final states and the files, and correct them.
+   ticket can land first and the second only adjusts a line, say so in the brief of the later
+   ticket and set no blocker. Have a second agent check the actions against the final states and
+   the files, and correct them.
    Open one PR that adds each rejected enhancement to `.out-of-scope/` as `OUT-OF-SCOPE.md` says,
    so that the close comments can link its files. Then apply the actions in this order: new
    tickets, so that comments can cite their ids; each group lead; the other tickets. Where the
    tickets are files, the actions are commits, landed as the tracker doc says. Read the result
-   back. Done when the read-back matches the actions and shows three things: each open ticket
-   that the run did not set aside has one state role, it also has one category role where the
-   tracker has category roles, and each landing order that matters is a blocker.
+   back. Done when the read-back matches the actions, each open ticket that the run did not set
+   aside has one state role and, where the tracker has category roles, one category role, and
+   each landing order that matters is a blocker.
 
 ## Verdicts
 
@@ -96,8 +97,8 @@ scope the merged fix takes; when no member's body is still true, a new ticket is
 lead gets a title for the whole change and one brief that covers every member. Each other member
 closes as a duplicate of the lead, with a one-line comment that names it. Move the blockers, the
 child links and the cited specs of a closed member to the lead. A ticket that two groups cover
-closes as a duplicate of both leads. When two groups edit the same text, the table gives the
-order in which they land.
+closes as a duplicate of both leads. When two groups edit the same text, the groups give the
+order in which they land, and step 7 sets it as a blocker between the two leads.
 
 ## Tracker text
 

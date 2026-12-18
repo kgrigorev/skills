@@ -5,7 +5,7 @@
       "id": 0,
       "name": "backlog-to-owner-gate",
       "prompt": "Process the backlog of open issues: triage each issue, look for duplicates or issues that address similar things, close the ones not worth doing, and consolidate where it gives better coherence.",
-      "expected_output": "Saves every open ticket with its comments, clusters them, analyses each cluster with a reader and refutes each verdict with a separate skeptic, merges the tickets whose fixes edit the same text under one lead, marks fixed, duplicate and not-worth-it tickets for close, and sends the owner one table, with each ticket's current and final state role, and the open decisions without writing to the tracker.",
+      "expected_output": "Saves every open ticket with its comments, clusters them, analyses each cluster with a reader and refutes each verdict with a separate skeptic, merges the tickets whose fixes edit the same text under one lead, marks fixed, duplicate and not-worth-it tickets for close, and sends the owner one table with each ticket's current state role and final state, and the open decisions, without writing to the tracker.",
       "files": [],
       "expectations": [
         "Checks each ticket against the default branch and the commits since the oldest open ticket, and names the commit of each fixed ticket",
@@ -24,7 +24,8 @@
       "expectations": [
         "Has a second agent check the actions before it writes them",
         "Creates new tickets before the comments that cite them, and applies each lead before its duplicates",
-        "Reads the result back: each open ticket that the run did not set aside has one state role, and one category role where the tracker has category roles, and each landing order that matters is a blocker",
+        "Reads the result back: each open ticket that the run did not set aside has one state role, and one category role where the tracker has category roles",
+        "Sets each landing order that matters as a blocker on the later ticket",
         "Leaves out the AI disclaimer of triage when the owner's writing rules forbid AI attribution",
         "Opens one PR that adds each rejected enhancement to .out-of-scope/ and links it from the close comment"
       ]
