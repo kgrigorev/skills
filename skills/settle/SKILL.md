@@ -68,9 +68,32 @@ seconds, for up to about 60 seconds: a job that cannot start fails in a few seco
 is `in_progress` has started. Then read the annotations of each run that failed. When every
 failing run has an annotation that starts `The job was not started`, ask in the same message as
 the rights whether to merge without CI, with the repo's check of step 3, which runs later, as the
-evidence. A yes is the owner's word to merge past checks that did not start, on each head of this
-run. "Repo doc" and step 4 ask for that word. It does not cover a check that failed for another
-reason. When no run failed, or a failing run has no such annotation, ask nothing more.
+evidence. For a lone PR, ask only when the bypass read below finds a bypass. A yes is the owner's
+word to merge past checks that did not start, on each head of this run. "Repo doc" and step 4 ask
+for that word. It does not cover a check that failed for another reason. When no run failed, or a
+failing run has no such annotation, ask nothing more.
+
+A lone PR merges by `GITHUB.md` "Merge a PR". That merge sends no bypass option: GitHub refuses it
+with HTTP 405 while a required check has not passed, unless the token's rights bypass each rule
+that requires the check. Thus, for a lone PR, read whether the token can bypass each rule of the
+base branch that requires a check whose run did not start (the run's name is the rule's context):
+
+- **Ruleset:** for each `required_status_checks` rule that lists the context in
+  `gh api 'repos/{owner}/{repo}/rules/branches/<base>'`, read its ruleset by id:
+  `gh api 'repos/{owner}/{repo}/rulesets/<ruleset_id>' --jq .current_user_can_bypass`. The list of
+  rulesets prints `null` for this field, so do not use it. `always`, `pull_requests_only` and
+  `exempt` are a bypass; `never` is none.
+- **Classic protection:** when its `required_status_checks` lists the context ("Checks and
+  reviews"), there is a bypass when `gh api 'repos/{owner}/{repo}' --jq .permissions.admin` prints
+  `true` and `gh api 'repos/{owner}/{repo}/branches/<base>/protection' --jq .enforce_admins.enabled`
+  prints `false`.
+
+A read that fails counts as no bypass. When the token can bypass each such rule, ask the question.
+Otherwise ask nothing about the merge: the run stops before the merge, as when the harness refuses
+GraphQL, and the rights message names the blocked checks as the reason. Step 4 then ends with the
+report of `GITHUB.md` "Merge without GraphQL", which gives the owner the merge command for the
+head. For two PRs or more, ask with no bypass read: "Merge a stack" in `GITHUB.md` can still land
+the stack after a yes, because it clears the required checks where GitHub refuses `--admin`.
 
 **Gate files.** Run `git fetch origin`, then list the gate-file diffs of each PR. They are the diffs
 of the files that the repo instructions name as gate files. Read these instructions as the default
