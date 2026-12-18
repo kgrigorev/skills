@@ -61,7 +61,8 @@ that you keep, harness worktrees too, and each process that still runs from one.
 ## Protected paths
 
 `.github/`, `.githooks/`, `.husky/`, any `scripts/` directory, and `Makefile`, `mise*.toml`,
-`.tool-versions`, `package.json` and lockfiles (`*.lock`, `*-lock.json`, `go.sum`). A fixer leaves
+`.tool-versions`, `package.json` and lockfiles (`*.lock`, `*-lock.json`, `*-lock.yaml`,
+`*-lock.yml`, `go.sum`). A fixer leaves
 them unchanged; tests may change. To check a push, run this skill's
 [`scripts/protected-paths`](scripts/protected-paths) `<old head> <new head>`, by its full path, in
 a checkout that holds both commits. Exit status 0 means the push changed none. It lists each one the

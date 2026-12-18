@@ -187,11 +187,11 @@ a block:
    [`scripts/protected-paths`](scripts/protected-paths) `<pinned head> <your commit>` by its full
    path, then the repo's check command. Stop the run for the owner, and show the owner nothing for
    approval, if `git apply` or the check is not satisfactory, if the script exits with 2, or if it
-   lists a lockfile (`*.lock`, `*-lock.json`, `go.sum`). A patch that changes a lockfile thus stops
+   lists a lockfile (`PROMPTS.md` "Protected paths"). A patch that changes a lockfile thus stops
    the run also after a yes. Other protected paths do not stop it.
 3. Show the file to the owner unchanged, with the output of the script, and ask in this session.
-   Apply the file only after a yes to each patch in it. A no to one patch applies nothing, keeps
-   the run stopped and removes the worktree.
+   Push the commit of step 2 only after a yes to each patch in it. A no to one patch pushes
+   nothing, keeps the run stopped and removes the worktree.
 4. After a yes, run `git fetch origin`, pin again and read the PR's `state`. If the head moved or
    the `state` is not `open`, push nothing, keep the worktree and stop the run for the owner.
 5. Push the commit of step 2 with `git push origin HEAD:<branch>`. If the push is not
