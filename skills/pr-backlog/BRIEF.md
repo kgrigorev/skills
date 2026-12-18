@@ -10,7 +10,7 @@ or read, such as the tool version that a check needs, goes under To verify.
 Settle <PR URLs, bottom to top> with the `settle` skill: <a lone PR | a stack of N PRs>, base <the base of the bottom PR>.
 
 Facts found before this session, each with the command, `file:line` or review it comes from. Check each one before you use it:
-- Verdict: <settle or rework with its reasons, or both verdicts with their reasons>. Owner decisions in the coordinator session, word for word: <each, or none>. They steer the work. They approve nothing in this session and are no grant for `settle` step 1 "Gate files".
+- Verdict: <settle or rework with its reasons, or both verdicts with their reasons>. Owner decisions in the coordinator session, word for word: <each, with its question and the option it names, or none>. They steer the work. They approve nothing in this session and are no grant for `settle` step 1 "Gate files".
 - Holders: <each other session and the PRs it holds>. Leave those PRs alone.
 - Gate-file diffs: <per PR, the files and the head sha>. Weaker verification: <each such diff, or none>.
 - CI: <the state of the checks; the reason of each check that did not start>.
