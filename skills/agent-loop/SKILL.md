@@ -243,6 +243,8 @@ reserved change. Write the time of the retro and the counts into the loop data's
 
 ## Harness fallbacks
 
+In a Claude Code cloud session, also follow [CLOUD.md](CLOUD.md).
+
 | Missing | Fallback |
 |---|---|
 | A way to wake later | Run the cycles in one session, and wait on each writer's result |
@@ -254,7 +256,9 @@ reserved change. Write the time of the retro and the counts into the loop data's
 
 ## Rules
 
-- Each time comes from `date -u`.
+- Read each time from `date -u`, run after the event in the call that writes the time or the call
+  just before it; a future time, such as the next wake, is that output plus the delay. Never
+  estimate a time.
 - One check run at a time on the machine; when the machine's load is high (for example a load
   average over 20), wait 5 minutes before the next one.
 - Read only what decides the next step: `--jq`, `| tail`, `settle`'s header reader. Ask each agent

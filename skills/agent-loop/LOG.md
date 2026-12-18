@@ -5,7 +5,7 @@ with no labels, and its first comment for loop data. The open log of a ticket se
 ticket whose title names the set. For `.scratch` tickets, the log goes on the issue tracker of the
 repo's code host.
 
-Edit the body only when one of its values changes. Each time comes from `date -u`.
+Edit the body only when one of its values changes. Take each time as [SKILL.md](SKILL.md) "Rules" says.
 
 ## Body
 
