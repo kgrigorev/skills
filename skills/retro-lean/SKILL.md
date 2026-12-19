@@ -45,6 +45,8 @@ CI and tools, in the repo or at user scope (the owner's `skills` repo).
    - **Small:** one PR of about 100 changed lines or less, with no project status in a doc.
    - **Worth it:** the cost it removes is larger than what the fix adds to each later session's
      context and to what the owner must remember.
+   - **Works:** where you can, run the fixed script or command on the case that paid the cost,
+     in a copy or as a dry run; keep the fix only when the cost goes away.
 
    Of the costs that pass, keep the 2 largest and drop the others as **Top 2**. Done when each
    cost is kept or dropped, with the test or **Top 2** that dropped it.
