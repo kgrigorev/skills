@@ -196,6 +196,8 @@ judge() { # <branch or -> <tip> <worktree path or -> <worktree flag>
       text="ignored files: $(head -n 3 "$work/other" | tr '\n' ' ' | sed 's/ $//; s/ /, /g')"
       return 0
     fi
+    # git's own file-watch daemon keeps a worktree open; git starts it again when it needs it.
+    git -C "$jwt" fsmonitor--daemon stop >/dev/null 2>&1 || true
     command -v lsof >/dev/null 2>&1 || { text='cannot check for processes'; return 0; }
     [ -z "$(lsof +d "$jwt" 2>/dev/null || true)" ] || { text='a process uses it'; return 0; }
     if [ ! -e "$work/cwds" ]; then lsof -a -d cwd -Fn >"$work/cwds" 2>/dev/null || true; fi
