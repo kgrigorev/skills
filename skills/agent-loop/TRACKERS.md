@@ -12,6 +12,8 @@ win, and `frontier` follows them.
 | Comment | `gh issue comment <n> --body-file <f>` | `glab issue note <n> --message <text>` | A line in the ticket file, committed with the ticket's PR |
 | Close | `Closes #<n>` in the top PR | `Closes #<n>` in the top MR | As the tracker doc says, in the ticket's PR |
 | Log | An issue and its first comment | An issue and its first note | An issue on the code host's tracker |
+| Find logs | `gh issue list --state all --json number,title,state` | `glab issue list --all --output json` | The code host's tracker, open and closed |
+| Close log | `gh issue close <n>` | `glab issue close <n>` | `gh issue close <n>` or `glab issue close <n>` on the code host |
 | Review and merge | `settle` | Park at the settle step: `settle` supports GitHub PRs only | `settle` when the code host is GitHub |
 
 Without a terminal, `gh issue view <n>` prints no comments and `--comments` prints only the
