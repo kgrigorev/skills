@@ -59,11 +59,12 @@ After a restart or a context loss, read the log and continue from it.
    - **Candidates:** the ready tickets of the set with no assignee and no open PR that closes them,
      whose open blockers are all candidates too.
    - **Ticket cost:** for each candidate, "% at end" minus "% at claim" of the merged row of the
-     most similar clean ticket of the same area in the earlier agent loop logs of this repo. A
-     clean ticket is a measured ticket ([LOG.md](LOG.md), under the Tickets table) whose merged
-     row's range overlaps the range of no row of another ticket in its log (two ranges that share
-     only an end point do not overlap). Without a clean ticket of the area, use the largest value
-     of a clean ticket of any area, or 1.5 when no log has a clean ticket.
+     most similar clean ticket of the same area in the earlier agent loop logs of this repo,
+     open or closed. A clean ticket is a measured ticket ([LOG.md](LOG.md), under the Tickets
+     table) whose merged row's range overlaps the range of no row of another ticket in its log
+     (two ranges that share only an end point do not overlap). Without a clean ticket of the
+     area, use the largest value of a clean ticket of any area, or 1.5 when no log has a clean
+     ticket.
    - **Room:** the `start` limit minus the percent now, minus the ticket cost of each ticket that
      another session works on now: a ticket assigned to the owner's account or an open PR by that
      account, outside this loop, with an update in the last 24 hours.
@@ -229,8 +230,14 @@ Stop when the quota rule stops new tickets and none is in progress; when the kic
 passed; when the Goal names tickets, none is in progress, no Needs you line names a Goal ticket,
 and the fetch gives no ticket or no open Goal ticket is a candidate ("Start" step 3); when no
 ticket is startable, none is in progress and the Needs you queue waited 24 hours; or after 3
-failed tickets in a row. On stop: set the log status to stopped with the reason and one table
-(done, open, what each open item needs from the owner), notify, and schedule no next wake.
+failed tickets in a row. On stop: write the log status as stopped with the reason and one table
+(done, open, what each open item needs from the owner), notify, and schedule no next wake. Then
+close the log issue only when all three hold: no ticket is in progress, the stop table has no
+open item, and the Needs you queue is "None". Close it as the tracker of the log says
+(`gh issue close <n>` on GitHub, `glab issue close <n>` on GitLab). Keep the log open when a
+ticket is in progress, including one paused for quota, when the stop table has an open item, or
+when the Needs you queue has a line. A closed log stays readable. Done when the log holds the
+final status, the reason and the table, and it is closed only when those three conditions hold.
 
 ## Retro
 
