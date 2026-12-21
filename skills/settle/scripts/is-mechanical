@@ -1,0 +1,100 @@
+#!/bin/sh
+# Tests whether the merge that stopped in this worktree has only mechanical conflicts: each side
+# only adds lines, so a resolve keeps both sides' lines. Each file that the merge left unmerged
+# (git diff --name-only --diff-filter=U) must meet all of these:
+# - It is not a protected path (protected-paths.pattern, next to this script).
+# - git status --porcelain shows it as UU. A file deleted on a side, added on both or renamed
+#   differently by each shows another status.
+# - After git checkout --conflict=diff3 <file>, it holds at least one hunk (a binary file holds
+#   none), and the base part of each hunk, between ||||||| and =======, is empty. A marker line
+#   outside a hunk or a second ======= line in a hunk makes the markers unreadable.
+# - It exists under the same path at git merge-base HEAD MERGE_HEAD. A file renamed on a side
+#   shows UU under its new name.
+# It only decides: it writes the diff3 markers into each UU file and changes nothing else.
+# Usage: is-mechanical
+# Exit status: 0 mechanical; 1 another conflict, with each file that is not mechanical and its
+# reason on stdout; 2 a usage error, no merge in progress or a failed call.
+set -eu
+# Byte-wise text tools, and paths that git reads as written, not as patterns.
+LC_ALL=C GIT_LITERAL_PATHSPECS=1
+export LC_ALL GIT_LITERAL_PATHSPECS
+[ "$#" -eq 0 ] || { echo 'Usage: is-mechanical' >&2; exit 2; }
+here=$(cd "$(dirname "$0")" && pwd) ||
+  { echo 'is-mechanical: could not find its own folder' >&2; exit 2; }
+pattern=$here/protected-paths.pattern
+top=$(git rev-parse --show-toplevel) ||
+  { echo 'is-mechanical: git could not find the worktree' >&2; exit 2; }
+cd "$top"
+git rev-parse -q --verify MERGE_HEAD >/dev/null ||
+  { echo 'is-mechanical: no merge in progress' >&2; exit 2; }
+base=$(git merge-base HEAD MERGE_HEAD) ||
+  { echo 'is-mechanical: git could not find the merge base' >&2; exit 2; }
+dir=$(mktemp -d "${TMPDIR:-/tmp}/is-mechanical.XXXXXX") ||
+  { echo 'is-mechanical: mktemp failed' >&2; exit 2; }
+trap 'rm -rf "$dir"' EXIT
+trap 'exit 130' HUP INT TERM
+git diff -z --name-only --diff-filter=U >"$dir/raw" ||
+  { echo 'is-mechanical: git could not list the conflicted files' >&2; exit 2; }
+tr '\0' '\n' <"$dir/raw" >"$dir/files" || { echo 'is-mechanical: tr failed' >&2; exit 2; }
+[ -s "$dir/files" ] || { echo 'is-mechanical: the merge has no conflicted file' >&2; exit 2; }
+
+# hunks <file>: prints ok, base (a hunk with a non-empty base part), none (no hunk) or unreadable.
+hunks() {
+  awk '
+    # marker(m): the line is the marker m, alone or followed by a space and a label.
+    function marker(m) { return $0 == m || index($0, m " ") == 1 }
+    part == "" && marker("<<<<<<<") { part = "ours"; next }
+    part == "ours" && marker("|||||||") { part = "base"; next }
+    part == "base" && $0 == "=======" { part = "theirs"; next }
+    part == "base" { base = 1; next }
+    part == "theirs" && $0 == "=======" { bad = 1; next }
+    part == "theirs" && marker(">>>>>>>") { part = ""; n++; next }
+    END {
+      if (part != "" || bad) print "unreadable"
+      else if (base) print "base"
+      else if (n == 0) print "none"
+      else print "ok"
+    }' "$1"
+}
+
+found=''
+while IFS= read -r file; do
+  status=0
+  printf '%s\n' "$file" | grep -qE -f "$pattern" || status=$?
+  [ "$status" -le 1 ] || { echo 'is-mechanical: grep failed' >&2; exit 2; }
+  if [ "$status" -eq 0 ]; then
+    found="$found$file: a protected path
+"
+    continue
+  fi
+  line=$(git status --porcelain --untracked-files=no -- "$file") ||
+    { echo "is-mechanical: git could not read the status of $file" >&2; exit 2; }
+  xy=$(printf '%.2s' "$line")
+  if [ "$xy" != UU ]; then
+    found="$found$file: status $xy, not UU
+"
+    continue
+  fi
+  # On success, git reports the recreated conflict and any binary file on stderr.
+  err=$(git checkout --conflict=diff3 -- "$file" 2>&1) || {
+    printf '%s\n' "$err" >&2
+    echo "is-mechanical: git could not write the diff3 markers of $file" >&2
+    exit 2
+  }
+  verdict=$(hunks "$file") || { echo "is-mechanical: could not read $file" >&2; exit 2; }
+  case $verdict in
+    ok) ;;
+    base) found="$found$file: a hunk with a non-empty base part
+" ;;
+    none) found="$found$file: no hunk
+" ;;
+    *) found="$found$file: conflict markers it cannot read
+" ;;
+  esac
+  [ "$verdict" = ok ] || continue
+  git cat-file -e "${base}:${file}" 2>/dev/null || found="$found$file: missing at the merge base
+"
+done <"$dir/files"
+[ -n "$found" ] || exit 0
+printf '%s' "$found"
+exit 1

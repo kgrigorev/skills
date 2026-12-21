@@ -1,11 +1,11 @@
 #!/bin/sh
-# Tests skills/settle/scripts/{read-header,pin,protected-paths,catch-up,holds-tip} against a stand-in gh and real git
-# repositories, and skills/settle/scripts/render-prompt against the skill's PROMPTS.md. Needs git and jq.
+# Tests skills/settle/scripts/{read-header,pin,protected-paths,is-mechanical,catch-up,holds-tip} against a stand-in gh
+# and real git repositories, and skills/settle/scripts/render-prompt against the skill's PROMPTS.md. Needs git and jq.
 # Usage: tests/settle/scripts   (KEEP=1 keeps the temporary directory)
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 bin=$here/../../skills/settle/scripts
-for script in read-header pin protected-paths catch-up holds-tip render-prompt; do
+for script in read-header pin protected-paths is-mechanical catch-up holds-tip render-prompt; do
   [ -x "$bin/$script" ] || { echo "missing script: $bin/$script" >&2; exit 1; }
 done
 for tool in git jq; do command -v "$tool" >/dev/null || { echo "missing required tool: $tool" >&2; exit 1; }; done
@@ -64,7 +64,8 @@ expect() {
   out=$("$@" 2>"$root/stderr") || status=$?
   said=yes
   if [ "$want_status" != 0 ] && [ -z "$want_out" ]; then
-    grep -qE '^(read-header|pin|protected-paths|catch-up|holds-tip|render-prompt): |^Usage: ' "$root/stderr" || said=no
+    grep -qE '^(read-header|pin|protected-paths|is-mechanical|catch-up|holds-tip|render-prompt): |^Usage: ' \
+      "$root/stderr" || said=no
   fi
   if [ "$status" = "$want_status" ] && [ "$out" = "$want_out" ] && [ "$said" = yes ]; then
     echo "ok   $name"
@@ -336,6 +337,107 @@ expect 'a tree in place of a commit is refused' 2 '' "$bin/protected-paths" "$ba
 tip=$(change scripts/check)
 rm -f "$(git rev-parse --git-dir)/objects/$(git rev-parse "$tip^{tree}" | sed 's|^..|&/|')"
 expect 'a commit git cannot read is an error, not a pass' 2 '' "$bin/protected-paths" "$base" "$tip"
+
+# is-mechanical: each case merges two branches off one base and stops on the conflict.
+git init -q -b main "$root/merge"
+cd "$root/merge"
+mkdir scripts
+for file in add.txt edit.txt gone.txt ren.txt scripts/x go.sum marker.txt rule.txt; do seq 1 5 >"$file"; done
+echo '<<<<<<< not a marker' >>marker.txt
+printf 'a\0b\n' >bin.dat
+git add . && git commit -q -m base
+# insert <file> <text>: puts <text> after line 2. replace <file> <text>: puts <text> in place of line 3.
+insert() { awk -v t="$2" '{ print } NR == 2 { print t }' "$1" >"$1.new" && mv "$1.new" "$1"; }
+replace() { awk -v t="$2" 'NR == 3 { print t; next } { print }' "$1" >"$1.new" && mv "$1.new" "$1"; }
+both() { insert add.txt "$1" && replace edit.txt "$1"; }
+protected() { insert scripts/x "$1" && insert go.sum "$1"; }
+binary() { printf 'a\0%s\n' "$1" >bin.dat; }
+move() { git mv ren.txt moved.txt && insert moved.txt "$1"; }
+# branch <name> <command>...: commits what the command changes on a new branch off main.
+branch() {
+  name=$1
+  shift
+  git checkout -q -b "$name" main
+  "$@"
+  git add -A && git commit -q -m "$name"
+}
+# stop <ours> <theirs>: merges <theirs> into <ours>, detached, and stops on the conflict.
+stop() {
+  git merge --abort 2>/dev/null || :
+  git checkout -q --detach "$1"
+  git merge -q --no-stat "$2" >/dev/null 2>&1 || :
+}
+branch add-ours insert add.txt ours
+branch add-theirs insert add.txt theirs
+branch base-ours both ours
+branch base-theirs both theirs
+branch gone-ours insert gone.txt ours
+branch gone-theirs git rm -q gone.txt
+branch ren-ours insert ren.txt ours
+branch ren-theirs move theirs
+branch bin-ours binary ours
+branch bin-theirs binary theirs
+branch prot-ours protected ours
+branch prot-theirs protected theirs
+branch marker-ours insert marker.txt ours
+branch marker-theirs insert marker.txt theirs
+branch rule-ours insert rule.txt ours
+branch rule-theirs insert rule.txt 'Title\n======='
+stop add-ours add-theirs
+expect 'a conflict where each side only adds lines is mechanical' 0 '' "$bin/is-mechanical"
+in_dir() {
+  dir=$1
+  shift
+  (cd "$dir" && "$@")
+}
+expect 'a run from a subdirectory reads the whole merge' 0 '' in_dir scripts "$bin/is-mechanical"
+mkdir "$root/tools"
+cp "$bin/is-mechanical" "$bin/protected-paths.pattern" "$root/tools"
+expect 'a run by a relative path finds the pattern file' 0 '' in_dir scripts ../../tools/is-mechanical
+expect 'an argument is a usage error' 2 '' "$bin/is-mechanical" add.txt
+mkdir "$root/badgit"
+real_git=$(command -v git)
+# The fake git fails when its first argument is $FAIL_GIT, and runs the real git otherwise.
+cat >"$root/badgit/git" <<GIT
+#!/bin/sh
+[ "\$1" != "\$FAIL_GIT" ] || { echo 'fake git: failed' >&2; exit 128; }
+exec "$real_git" "\$@"
+GIT
+chmod +x "$root/badgit/git"
+for cmd in rev-parse diff status checkout merge-base; do
+  expect "a failed git $cmd is an error, not a decision" 2 '' \
+    env FAIL_GIT="$cmd" PATH="$root/badgit:$PATH" "$bin/is-mechanical"
+done
+expect 'a failed grep is an error, not a decision' 2 '' env PATH="$root/badgrep:$PATH" "$bin/is-mechanical"
+stop base-ours base-theirs
+expect 'a hunk with a non-empty base is another conflict' 1 'edit.txt: a hunk with a non-empty base part' \
+  "$bin/is-mechanical"
+stop gone-ours gone-theirs
+expect 'a side deleted is another conflict' 1 'gone.txt: status UD, not UU' "$bin/is-mechanical"
+stop ren-ours ren-theirs
+expect 'a side renamed is another conflict' 1 'moved.txt: missing at the merge base' "$bin/is-mechanical"
+stop bin-ours bin-theirs
+expect 'a binary file is another conflict' 1 'bin.dat: no hunk' "$bin/is-mechanical"
+stop prot-ours prot-theirs
+expect 'a protected path is another conflict' 1 "go.sum: a protected path
+scripts/x: a protected path" "$bin/is-mechanical"
+stop marker-ours marker-theirs
+expect 'a marker line outside a hunk is another conflict' 1 \
+  'marker.txt: conflict markers it cannot read' "$bin/is-mechanical"
+stop rule-ours rule-theirs
+expect 'a second ======= line in a hunk is another conflict' 1 \
+  'rule.txt: conflict markers it cannot read' "$bin/is-mechanical"
+git merge --abort
+expect 'no merge in progress is an error, not a decision' 2 '' "$bin/is-mechanical"
+grep -qx 'is-mechanical: no merge in progress' "$root/stderr" ||
+  { echo 'FAIL is-mechanical: no merge in progress does not say so'; failed=1; }
+git checkout -q --detach add-ours
+git merge -q --no-stat --no-commit --no-ff marker-ours >/dev/null 2>&1
+expect 'a merge with no conflicted file is an error, not a decision' 2 '' "$bin/is-mechanical"
+git merge --abort
+stop add-ours add-theirs
+expect 'a failed mktemp is an error, not a decision' 2 '' env TMPDIR="$root/no-such-dir" "$bin/is-mechanical"
+git merge --abort
 
 # catch-up: a PR branch off a default branch, then merges of the default branch into it.
 git init -q -b main "$root/catch"
