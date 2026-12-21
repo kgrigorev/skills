@@ -1,5 +1,6 @@
 #!/bin/sh
-# Lists the protected paths that differ between two commits, one per line.
+# Lists the protected paths that differ between two commits, one per line. The pattern of the
+# protected paths is in protected-paths.pattern, next to this script.
 # Usage: protected-paths <old head> <new head>
 # Exit status: 0 none differs; 1 it listed at least one; 2 a usage error, an unknown commit or a
 # failed comparison.
@@ -15,8 +16,7 @@ trap 'rm -f "$list"' EXIT
 git diff -z --name-only --no-renames "$1" "$2" -- >"$list" ||
   { echo "protected-paths: git could not compare $1 and $2" >&2; exit 2; }
 status=0
-hits=$(tr '\0' '\n' <"$list" | grep -E \
-  '^(\.github|\.githooks|\.husky)/|(^|/)scripts/|(^|/)(Makefile|package\.json|\.tool-versions|mise[^/]*\.(toml|lock)|[^/]*\.lock|[^/]*-lock\.(json|yaml|yml)|go\.sum)$') || status=$?
+hits=$(tr '\0' '\n' <"$list" | grep -E -f "$(dirname "$0")/protected-paths.pattern") || status=$?
 [ "$status" -le 1 ] || { echo 'protected-paths: grep failed' >&2; exit 2; }
 [ -n "$hits" ] || exit 0
 printf '%s\n' "$hits"

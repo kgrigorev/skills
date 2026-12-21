@@ -1,0 +1,1 @@
+^(\.github|\.githooks|\.husky)/|(^|/)scripts/|(^|/)(Makefile|package\.json|\.tool-versions|mise[^/]*\.(toml|lock)|[^/]*\.lock|[^/]*-lock\.(json|yaml|yml)|go\.sum)$
