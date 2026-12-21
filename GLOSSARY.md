@@ -140,8 +140,8 @@ such as scope, size, wording or order.
 _Avoid_: minor question
 
 **Coordinator**:
-The agent that runs an **Agent loop**. It gives each **Ticket** to one **Writer** and keeps the
-log, but it writes no code.
+The agent that runs an **Agent loop** or a **Rush**. In an **Agent loop**, it gives each
+**Ticket** to one **Writer** and keeps the log, but it writes no code.
 
 **Park**:
 To stop a **Ticket** at its step, so that it can continue later. `skills/agent-loop/SKILL.md`

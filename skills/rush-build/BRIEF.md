@@ -9,12 +9,15 @@ Replace each slot with a checked fact (step 2 of the skill), or delete the line 
 
 You build every ready ticket of `<ticket set>` fast, on a branch that never merges. The code is
 thrown away. Your product is the **log** at `<set folder>/rush/log.md`: each decision you made,
-and each place where a ticket or the spec was wrong, missing or silent. A later session uses the
+and each place where a ticket or the spec was wrong, missing or silent. The coordinator uses the
 log to correct the tickets and the spec before the careful build.
 
-**Base:** `origin/<default branch>` at `<sha>`, in your own worktree and branch.
+**Base:** `<base ref>` at `<sha>`, in your own worktree and branch.
 **Branch fate:** when you finish, push this branch once with `git push -u origin HEAD`. Open no
-PR. The branch is deleted after the analysis has copied the log.
+PR. The branch is deleted after the analysis PRs have merged.
+**Repo facts:** <hooks and what each enforces; the commit format and its length limit; harness
+guards, such as a format hook that runs only after the Write and Edit tools and the worktree shell
+rules>.
 
 ## Start
 
@@ -25,7 +28,8 @@ PR. The branch is deleted after the analysis has copied the log.
    `<type>(<scope>): rush brief`.
 4. Run `<install command>`, then `<check command>`. The check must be green before the first
    ticket; if it is red, log it under "Kickoff" and stop.
-5. Check each fact this brief states about the repo (check command, hooks, commit format). Log
+5. Check each fact this brief states about the repo (check command, inner-loop commands, hooks,
+   commit format, harness guards). Log
    each one that is wrong under "Kickoff", with what is true, and go on with what is true.
 
 ## Order
@@ -42,17 +46,17 @@ is not ready (<ids>); past this rush's cut (<ids>).
 
 ## Each ticket
 
-1. Read the ticket, then each spec section on its `Spec` line, in full: read long files in pages
-   with an offset, and record the sections you read.
-2. Build its acceptance items. Edit files with the Edit tool, or with a script that fails when
-   its anchor does not match.
-3. Run `<check command>`. Commit only when it exits 0: `git add <files>`, then
-   `git commit -m "<type>(<scope>): rush <id> <title>"`, as separate calls where the repo's shell
-   rules require it. A chain with `;` commits on red; use the exit status. Keep the subject
+1. Read the ticket, then each spec section in its `Spec` column, in full: read long files in
+   pages with an offset, and record the sections you read.
+2. Build its acceptance items. Write and edit files with the Write and Edit tools. After a
+   script writes or edits files, run `<format one file>` on each file it changed.
+3. Run `<test one package>` and `<lint one module>` until they pass (about <inner-loop time>). Then
+   run `<check command>` once (about <check time>). Commit only when it exits 0: `git add <files>`,
+   then `git commit -m "<type>(<scope>): rush <id> <title>"`, as separate calls where the repo's
+   shell rules require it. A chain with `;` commits on red; use the exit status. Keep the subject
    within the commit-msg hook's limit of <limit> characters, and shorten the title to fit.
-
-4. Red after two honest fix attempts: commit the part that passes, or restore the files, and log
-   the ticket as Built `part` or `none`. Then go to the next ticket.
+4. Red check after two honest fix attempts: commit the part that passes, or restore the files,
+   and log the ticket as Built `part` or `none`. Then go to the next ticket.
 5. Write the ticket's log entry and commit it, with the subject `<type>(<scope>): rush log <id>`.
 
 ## Your choices
@@ -69,6 +73,8 @@ is not ready (<ids>); past this rush's cut (<ids>).
 - **Probe:** a free local probe is fine: `<tool> --help`, a dependency's source, a test program.
   Run `<test command that the check skips>` after the tickets that need it (`<ids>`).
   When a probe shows a ticket cannot be built as written, log it and propose a probe ticket.
+  Stop each process you started by its process ID, never by a name pattern: other sessions run
+  on this machine.
 - **Dependency:** add what a ticket needs; log its name and version. The careful build decides.
 - **Tickets and spec:** leave `<spec path>`, the tickets, the glossary and the `AGENTS.md` files
   as they are. Log each correction you would make under "Wrong ticket text".
