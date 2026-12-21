@@ -333,7 +333,8 @@ exit 2 stops the run for the owner. A fourth catch-up in one run stops the run f
 unpushed, with the PR's counts and comment URL.
 
 Then run the repo's check command on the top branch with no other suite running; for two PRs or
-more, run `git fetch origin` first. For one PR, note the head the check ran on. When the pre-push
+more, run `git fetch origin` first and note the sha of `origin/<default>` that it read, also when
+no landing check runs. For one PR, note the head the check ran on. When the pre-push
 hook in `git rev-parse --git-path hooks` runs that command, and the last push of the top branch
 went from a clean worktree at the pushed head, that head is the top branch's current head, and the
 push output shows the check command's own pass line, that run is this check: do not run it again,
@@ -382,8 +383,12 @@ owner said yes to merge without CI in step 1. Then run `git fetch origin` and ch
 
 A refusal stops the run with its message; `--admin` options and clearing a required check need the
 owner's word. Before the first merge, note the sha of `origin/<default>` for the last check below.
-Merge as `pull-request` says, and repeat the tree check before each layer you merge
-yourself. A stack of one PR merges by `GITHUB.md` "Merge a PR", with the head the tree check
+For two PRs or more, compare it with the sha that step 3 noted. If they differ, run the check on the
+top head merged with the new tip as "Landing check" says, also when step 3 ran none, and push
+nothing; a conflict or a failing check stops the run before any merge, with both shas. After a
+pass, run `git fetch origin`, note the sha again and compare it with the tip just checked; a second
+move stops the run, unmerged, with both shas. Merge as `pull-request` says, and repeat the tree
+check before each layer you merge yourself. A stack of one PR merges by `GITHUB.md` "Merge a PR", with the head the tree check
 passed as `<head>`. With a merge queue (`GITHUB.md` "Merge queue") add `--match-head-commit` with
 that head to `gh pr merge`; the `merge-async` fallback is sent no head sha, so repeat the head
 check right before it. The default branch can move during these checks. Thus, for a lone PR, put
