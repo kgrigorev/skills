@@ -257,8 +257,9 @@ reserved change. Write the time of the retro and the counts into the loop data's
 - Each time comes from `date -u`.
 - One check run at a time on the machine; when the machine's load is high (for example a load
   average over 20), wait 5 minutes before the next one.
-- Read only what decides the next step: `--jq`, `| tail`, `settle`'s header reader. Ask each agent
-  for 10 lines or less.
+- Read only what decides the next step: `--jq`, `| tail`, `settle`'s header reader. Save each check's
+  full output to a file and read its end, so a failure stays readable. Ask each agent for 10
+  lines or less.
 - Read a ticket's body and each comment in full, never cut short: a later comment can replace
   the brief.
 - Agents write files with their file tool, in a `mktemp -d` folder. They run `git`, host CLI,
