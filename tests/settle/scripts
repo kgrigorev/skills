@@ -342,8 +342,14 @@ expect 'a commit git cannot read is an error, not a pass' 2 '' "$bin/protected-p
 git init -q -b main "$root/merge"
 cd "$root/merge"
 mkdir scripts
-for file in add.txt edit.txt gone.txt ren.txt scripts/x go.sum marker.txt rule.txt; do seq 1 5 >"$file"; done
+for file in add.txt edit.txt gone.txt ren.txt scripts/x go.sum marker.txt rule.txt \
+  fake.txt close.txt pipe.txt sep.txt; do
+  seq 1 5 >"$file"
+done
 echo '<<<<<<< not a marker' >>marker.txt
+echo '>>>>>>> not a marker' >>close.txt
+echo '||||||| not a marker' >>pipe.txt
+echo ======= >>sep.txt
 printf 'a\0b\n' >bin.dat
 git add . && git commit -q -m base
 # insert <file> <text>: puts <text> after line 2. replace <file> <text>: puts <text> in place of line 3.
@@ -353,6 +359,7 @@ both() { insert add.txt "$1" && replace edit.txt "$1"; }
 protected() { insert scripts/x "$1" && insert go.sum "$1"; }
 binary() { printf 'a\0%s\n' "$1" >bin.dat; }
 move() { git mv ren.txt moved.txt && insert moved.txt "$1"; }
+stray() { insert close.txt "$1" && insert pipe.txt "$1" && insert sep.txt "$1"; }
 # branch <name> <command>...: commits what the command changes on a new branch off main.
 branch() {
   name=$1
@@ -383,6 +390,10 @@ branch marker-ours insert marker.txt ours
 branch marker-theirs insert marker.txt theirs
 branch rule-ours insert rule.txt ours
 branch rule-theirs insert rule.txt 'Title\n======='
+branch fake-ours replace fake.txt '|||||||\n=======\n>>>>>>>'
+branch fake-theirs replace fake.txt theirs
+branch stray-ours stray ours
+branch stray-theirs stray theirs
 stop add-ours add-theirs
 expect 'a conflict where each side only adds lines is mechanical' 0 '' "$bin/is-mechanical"
 in_dir() {
@@ -427,6 +438,14 @@ expect 'a marker line outside a hunk is another conflict' 1 \
 stop rule-ours rule-theirs
 expect 'a second ======= line in a hunk is another conflict' 1 \
   'rule.txt: conflict markers it cannot read' "$bin/is-mechanical"
+stop fake-ours fake-theirs
+expect 'marker lines that close a hunk early are another conflict' 1 \
+  'fake.txt: conflict markers it cannot read' "$bin/is-mechanical"
+stop stray-ours stray-theirs
+expect 'a marker line other than <<<<<<< outside a hunk is another conflict' 1 \
+  "close.txt: conflict markers it cannot read
+pipe.txt: conflict markers it cannot read
+sep.txt: conflict markers it cannot read" "$bin/is-mechanical"
 git merge --abort
 expect 'no merge in progress is an error, not a decision' 2 '' "$bin/is-mechanical"
 grep -qx 'is-mechanical: no merge in progress' "$root/stderr" ||

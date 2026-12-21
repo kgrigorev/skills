@@ -44,6 +44,7 @@ hunks() {
     # marker(m): the line is the marker m, alone or followed by a space and a label.
     function marker(m) { return $0 == m || index($0, m " ") == 1 }
     part == "" && marker("<<<<<<<") { part = "ours"; next }
+    part == "" && (marker("|||||||") || $0 == "=======" || marker(">>>>>>>")) { bad = 1; next }
     part == "ours" && marker("|||||||") { part = "base"; next }
     part == "base" && $0 == "=======" { part = "theirs"; next }
     part == "base" { base = 1; next }
