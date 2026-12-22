@@ -32,6 +32,7 @@
   or `user/claude-rules`.
   `user/claude-rules` holds the rules for Claude Code only. `user/install` links them into
   `~/.claude/rules`, and `~/.claude/CLAUDE.md` keeps only the import line.
+  `user/install` also links the agent types of `user/claude-agents` into `~/.claude/agents`.
 - Coding standards: read `CODING_STANDARDS.md` before editing or reviewing repository files.
 
 ## Agent skills
