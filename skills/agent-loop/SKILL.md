@@ -29,14 +29,16 @@ GitHub holds the state, or the tracker that [TRACKERS.md](TRACKERS.md) names, no
 
 ## Choose the log
 
-At each start, including after a restart or context loss, [find all open logs](TRACKERS.md#find-logs)
-and read each whose [title](LOG.md) names this ticket set. If you cannot list or read them all,
-stop and tell the owner. Keep running and waiting logs open.
+At each start, including after a restart or context loss, [find all open logs](TRACKERS.md#open-logs)
+and read each whose title matches the whole ticket set, as [LOG.md](LOG.md) says. If you cannot
+list or read them all, stop and tell the owner. Keep running and waiting logs open.
 
 For each **stopped** log, check every open item in its stop table and every Needs you line against
-the tracker. Treat merged or closed PRs and closed tickets as resolved. Count anything you
-cannot verify as still open. Keep the log open while any item remains or a ticket is in progress,
-including one paused for quota. Otherwise [close the log](TRACKERS.md).
+the tracker. The word "None" in any form (`None.`, `none`) in place of the open items or the queue
+lines means that there are none to check. Treat merged or closed PRs and closed tickets as
+resolved. Count anything you cannot verify as still open. Keep the log open while any item remains
+or a ticket is in progress, including one paused for quota. Otherwise
+[close the log](TRACKERS.md).
 If a close fails or its result is unclear, read the issue again. If you cannot confirm that
 it is closed, stop and name the log to the owner.
 

@@ -21,8 +21,24 @@ comments: always use `--json`.
 ## Find logs
 
 Read every page of issues on the code host, also for `.scratch` tickets. Keep only issues with
-the [log title](LOG.md). For ticket costs use the commands below as written. To choose the log,
-use `state=open` on GitHub and omit `--all` on GitLab.
+the [log title](LOG.md).
+
+### Open logs
+
+"Choose the log" of [agent-loop](SKILL.md) reads open logs only:
+
+- GitHub:
+
+  ```sh
+  gh api --paginate 'repos/{owner}/{repo}/issues?state=open&per_page=100' \
+    --jq '.[] | select(.pull_request == null and (.title | startswith("Agent loop log:"))) | {number,title,state}'
+  ```
+
+- GitLab: `glab issue list --output json --page <n>` from page 1 until a page is empty.
+
+### Open and closed logs
+
+Ticket costs come from all logs:
 
 - GitHub:
 
