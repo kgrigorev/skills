@@ -48,7 +48,7 @@ hunks() {
     part == "ours" && marker("|||||||") { part = "base"; next }
     part == "base" && $0 == "=======" { part = "theirs"; next }
     part == "base" { base = 1; next }
-    part == "theirs" && $0 == "=======" { bad = 1; next }
+    (part == "ours" || part == "theirs") && $0 == "=======" { bad = 1; next }
     part == "theirs" && marker(">>>>>>>") { part = ""; n++; next }
     END {
       if (part != "" || bad) print "unreadable"

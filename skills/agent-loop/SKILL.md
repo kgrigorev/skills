@@ -250,8 +250,9 @@ ticket is startable, none is in progress and the Needs you queue waited 24 hours
 failed tickets in a row. On stop: write the log status as stopped with the reason and one table
 (done, open, what each open item needs from the owner), notify, and schedule no next wake. Then
 close the log issue only when all three hold: no ticket is in progress (a ticket paused for quota
-is still in progress), the stop table has no open item, and the Needs you queue is "None". Close
-it as [TRACKERS.md](TRACKERS.md) says. Done when the log holds the final status, the reason and
+is still in progress), the stop table has no open item, and the Needs you queue is empty
+("None." as [LOG.md](LOG.md) writes it, or "None"). Close it with the Close log row of
+[TRACKERS.md](TRACKERS.md). Done when the log holds the final status, the reason and
 the table, the owner is notified, no next wake is scheduled, and the log is closed only when
 those three conditions hold.
 
