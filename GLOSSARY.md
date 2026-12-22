@@ -28,7 +28,7 @@ A file, or a part of a file, that the repository names as a gate file. Check scr
 workflows, linter and test configs, and the tests that a change finds in the repository are also
 **Gate files**. Each edit to a **Gate file** is **Weaker verification**. In an **Agent loop**,
 the **Repo profile** lists the **Gate files**. The test-edit **Grant** of the **Kickoff** lets
-the **Writer** change existing tests.
+the **Writer** and the fixers change existing tests.
 _Avoid_: protected file
 
 **Weaker verification**:
