@@ -1,9 +1,12 @@
 # Log
 
-The log is one open ticket on the repo's tracker, titled `Agent loop log: <ticket set>, <UTC date>`,
-with no labels, and its first comment for loop data. The open log of a ticket set is the open log
-ticket whose title names the set. For `.scratch` tickets, the log goes on the issue tracker of the
-repo's code host.
+The log is one ticket on the repo's tracker, titled `Agent loop log: <ticket set>, <UTC date>`,
+with no labels, and its first comment for loop data. Create it open. Match the whole `<ticket set>`
+in the title, regardless of date. More than one open log can match. For `.scratch` tickets, the
+log goes on the issue tracker of the repo's code host.
+
+A closed log stays readable: "Start" step 3 of [agent-loop](SKILL.md) reads ticket costs from
+earlier logs, open or closed.
 
 Edit the body only when one of its values changes. Each time comes from `date -u`.
 
