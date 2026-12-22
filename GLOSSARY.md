@@ -81,7 +81,8 @@ One language toolchain that a `scaffold-<stack>` skill makes a new project for.
 
 **Finding**:
 One problem that a **Reviewer** reports, at one of three levels: Critical, Important or Minor.
-`skills/settle/PROMPTS.md` ("Shared rules") gives the levels.
+The brief of the skill that starts the **Reviewer** gives the levels: `skills/frontier/SKILL.md`
+(step 5) or `skills/settle/PROMPTS.md` ("Shared rules").
 
 ## Tickets
 
@@ -148,8 +149,9 @@ gives the causes.
 _Avoid_: pause, hold
 
 **Fail**:
-To end a **Ticket** that the **Agent loop** cannot finish. The causes are the `settle` pass
-limit, two time-outs, and a check that stays red after two fix attempts.
+To end a **Ticket** that the **Agent loop** cannot finish. The causes are a **Finding**
+above Minor that stays open after the last review round, two time-outs, and a check that stays red
+after two fix attempts.
 
 **Ticket cost**:
 The part of the usage, in percent, that the **Agent loop** expects one **Ticket** to take. It

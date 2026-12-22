@@ -20,9 +20,9 @@ The loop needs three inputs:
    the session in the shape of [KICKOFF.md](KICKOFF.md). A grant that the agreed kickoff does not
    state is not given.
 2. **Repo profile:** the facts of this repo, which you collect in step 2 of "Start".
-3. **Skills:** `frontier` to claim, build and open the PRs of one ticket; `settle` for review, fix
-   and merge; `pull-request` for PRs, stacks, merges and `prune-merged`; `retro-lean` for "Retro".
-   Load each before its first use. `retro-lean` sets `disable-model-invocation`, so the Skill tool
+3. **Skills:** `frontier` to claim, build, review and merge one ticket; `settle` only for its
+   `scripts/holds-tip`; `pull-request` for PRs, stacks, merges and `prune-merged`; `retro-lean` for
+   "Retro". Load each before its first use. `retro-lean` sets `disable-model-invocation`, so the Skill tool
    cannot load it: read its installed `SKILL.md` instead. Without them, stop and tell the owner.
 
 GitHub holds the state, or the tracker that [TRACKERS.md](TRACKERS.md) names, not your context.
@@ -116,7 +116,7 @@ Run one cycle at each wake.
 4. **Limits.** Apply "Quota" and "Stop" below.
 5. **Resume quota-stopped tickets.** If "Limits" did not stop the loop, resume each ticket
    stopped by "Quota" before fetching a new ticket: check its logged PR state (if merged, verify
-   and do "One ticket" step 7; if closed without merging, park the ticket in Needs you with the PR
+   and do "One ticket" step 6; if closed without merging, park the ticket in Needs you with the PR
    URL instead of resuming or pushing; otherwise reuse its logged worktree path when it still
    exists, or start a new worktree at its logged branch sha if gone, and continue from its logged
    step with local uncommitted or reserved edits in place).
@@ -139,7 +139,7 @@ Give the ticket to one writer agent, with a worktree of its own (reuse the logge
 when resuming a quota-stopped ticket whose worktree still exists; otherwise a harness-isolated
 worktree whose working directory is that worktree when available), and the brief from
 [BRIEF.md](BRIEF.md), filled from the repo profile and the kickoff. The writer runs every step
-below, starts its own reviewers and fixers, and reports in 8 lines or less. You keep the log, the
+below, starts its own reviewers, and reports in 8 lines or less. You keep the log, the
 Needs you queue and the order of merges.
 
 Start each writer with the agent type `loop-writer` when the harness lists it (Claude Code, after
@@ -159,22 +159,21 @@ with the other worktrees of the ticket.
 1. **Spec:** when the ticket changes what users see and has no description of what the user sees,
    a reader writes it from the repo's UX rules. The rules win over the ticket text, and the reader
    corrects each ticket line that the description overrides.
-2. **Implement:** the writer runs `frontier` on the ticket (claim, build, its own review, the PRs
-   sized for agent review), plus the area's extra checks. Returns `pr`, `gate-edit` with the tip sha
-   and the exact diff, or `red`.
+2. **Implement:** the writer runs `frontier` on the ticket through its Close step (claim, build,
+   the review loop, the PRs sized for agent review, close), plus the area's extra checks. Returns
+   `gate-edit` with the tip sha and the exact diff, or `red`.
 3. **Gate check:** the diff of the top head against the default branch touches no gate file, and
    adds no dependency, except edits the kickoff approved. Again before each merge, as its own step.
-4. **Settle:** follow `settle`, within its pass limits.
-5. **UX review:** when the diff changes what users see, a reader drives the built app and reviews
-   it; its fixer fixes every finding.
-6. **Merge:** as `settle` says, when it reports the PR settled, the check is green, the gate check
-   passes and all CI checks pass. When the CI checks do not start, the writer returns `settled`.
+4. **UX review:** when the diff changes what users see, a reader drives the built app and reviews
+   it. The writer fixes every finding, and `frontier` step 5 reviews these commits.
+5. **Merge:** as `frontier` step 8 says, when its review loop is done, the check is green, the gate
+   check passes and all CI checks pass. When the CI checks do not start, the writer returns `ready`.
    Under the kickoff's grant to merge without CI, run the grant's checks yourself, in a detached
    worktree of your own after the setup command, then merge that head as "Park" says for a merge.
    Without the grant, park the ticket for the owner's yes.
-7. **After the merge:** the ticket is closed, `prune-merged` ran, the ticket's worktrees are gone,
-   and a reader did the follow-ups of `BRIEF.md` step 6 for the Minor findings that `settle` left
-   open, given that step's sentences from "Then have a reader" word for word.
+6. **After the merge:** the ticket is closed, `prune-merged` ran, the ticket's worktrees are gone,
+   and a reader did the follow-ups of `BRIEF.md` step 5 for the Minor findings that the review
+   left open, given that step's sentences from "Then have a reader" word for word.
 
 **Verify** each report before you log it: a report is a claim, not proof. For `merged`, check that
 the ticket is closed, each PR is merged, and the default branch's tree equals the tree of the
@@ -192,7 +191,7 @@ park for a question, read all the ticket's comments: the owner's answer is often
 split a call.
 The agent that needs a reserved change commits the rest, does not push, removes the reserved diff
 from its working tree, and returns its branch, the tip sha and the exact diff. A writer whose merge
-needs a merge without CI or another reserved item returns `settled` with the head sha.
+needs a merge without CI or another reserved item returns `ready` with the head sha.
 The Needs you line holds the ticket, the PR, the head sha, one question in plain words, what
 "yes <ticket>" does, and the diff.
 When the owner answers "yes <ticket>", do the approved action yourself, because a writer does not
@@ -206,19 +205,19 @@ take an approval that another agent passes on:
   writer to continue from the pushed sha, with the owner's answer and its Needs you line word for
   word. If it cannot get a message, remove its worktree, which is now clean and pushed, and start a
   new writer with the Start point "the approved branch <branch> at <pushed sha>".
-- **Merge:** merge the approved head as `settle` says, then do step 7 with readers. No writer
-  continues the ticket. If `settle` sends the merge back to its step 3 because the default branch
-  moved, remove the writer's worktree and start a new writer with the Start point "the approved
-  branch <branch> at <head>". A yes covers only the head that it names, so the new head needs a
-  new yes unless a grant covers it.
+- **Merge:** merge the approved head as `frontier` steps 8.3 and 8.4 say, then do step 6 with readers. No
+  writer continues the ticket. If the default branch moved, remove the writer's worktree and start a
+  new writer that resumes <branch> at <head> at `frontier` step 8. A yes covers
+  only the head that it names, so the new head needs a new yes unless a grant covers it.
 
 A merge under the kickoff's grant to merge without CI is a normal merge only. That grant is not the
 owner's word for an admin merge or for a change to required checks, which `pull-request` names for
 checks that never start. When the merge command stops for any reason, park the ticket with its
 output.
 
-**Fail** a ticket after the pass limit of `settle`, two time-outs, or a red check that two fix
-attempts did not cure.
+**Fail** a ticket after the last review round of `frontier` leaves a Critical or Important finding
+open, two time-outs, or a red check that two fix attempts did not cure. For open findings, the log
+gives the owner each one with the fix that the writer recommends.
 
 **Resume** a writer that stopped on a network or API error: send it a message so it keeps its
 context, and tell it to read the real branch and PR state first. That stop is not a time-out. A
@@ -239,8 +238,8 @@ from "Start" step 3. With the kickoff's limits `start` and `park`:
   or its PR is still open, through the normal pre-push check (if a check rejects a branch, leave it
   local and record the output; skip no hook). Leave uncommitted or reserved edits local in the
   worktree, remove clean detached review worktrees, write each branch, branch sha, PR URL,
-  worktree path and step into the log (keeping the ticket in progress for resume), and set the
-  log status to stopped.
+  worktree path, step and last review (head, round, open findings) into the log (keeping the ticket
+  in progress for resume), and set the log status to stopped.
 - A ticket that the owner names as small may start beside this rule, as the owner says. When the
   rule stops the loop, name the next ticket and its ticket cost in the stop message, so the
   owner can allow a small one.
@@ -277,9 +276,9 @@ reserved change. Write the time of the retro and the counts into the loop data's
 |---|---|
 | A way to wake later | Run the cycles in one session, and wait on each writer's result |
 | A usage reading | Count tickets (stop after the kickoff limit), and fill each writer brief's no-usage-reading placeholder in `BRIEF.md` step 1 |
-| Subagents | Run each ticket yourself in one worktree; still read only what decides the next step |
+| Subagents | Start no loop, because each merge needs an independent Reviewer. Tell the owner |
 | A worktree for each subagent | Run one writer at a time, in one worktree; reviewers read only |
-| Subagents that start subagents | Each writer stops at `pr`, and you run `settle` and the steps after it; a writer names the work it did without subagents in its report, never in a PR body or commit |
+| Subagents that start subagents | Each writer returns `review` with its branch and head sha before each round of `frontier` step 5. You start the Reviewers and send their findings to the writer, which fixes them and goes on. You also start each reader of the brief, when the writer returns for it; a writer names the work it did without subagents in its report, never in a PR body or commit |
 | Notifications | The log status is the only report |
 
 ## Rules
@@ -287,9 +286,8 @@ reserved change. Write the time of the retro and the counts into the loop data's
 - Each time comes from `date -u`.
 - One check run at a time on the machine; when the machine's load is high (for example a load
   average over 20), wait 5 minutes before the next one.
-- Read only what decides the next step: `--jq`, `| tail`, `settle`'s header reader. Save each check's
-  full output to a file and read its end, so a failure stays readable. Ask each agent for 10
-  lines or less.
+- Read only what decides the next step: `--jq`, `| tail`. Save each check's full output to a file and
+  read its end, so a failure stays readable. Ask each agent for 10 lines or less.
 - Read a ticket's body and each comment in full, never cut short: a later comment can replace
   the brief.
 - Agents write files with their file tool, in a `mktemp -d` folder. They run `git`, host CLI,

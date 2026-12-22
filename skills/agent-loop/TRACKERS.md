@@ -13,7 +13,7 @@ win, and `frontier` follows them.
 | Close | `Closes #<n>` in the top PR | `Closes #<n>` in the top MR | As the tracker doc says, in the ticket's PR |
 | Log | An issue and its first comment | An issue and its first note | An issue on the code host's tracker |
 | Close log | `gh issue close <n>` | `glab issue close <n>` | `gh issue close <n>` or `glab issue close <n>` on the code host |
-| Review and merge | `settle` | Park at the settle step: `settle` supports GitHub PRs only | `settle` when the code host is GitHub |
+| Review and merge | `frontier` steps 5 and 8 | `frontier` step 5, then park at step 8: its merge is tried on GitHub only | `frontier` steps 5 and 8 when the code host is GitHub |
 
 Without a terminal, `gh issue view <n>` prints no comments and `--comments` prints only the
 comments: always use `--json`.
