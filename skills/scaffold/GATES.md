@@ -9,7 +9,7 @@ later rounds re-attacked the last round's fixes on a freshly rendered project.
 A check cannot guard its own files. The gates catch mistakes and the cheap ways to make a red
 check green: a suppression comment, a flag, a fake summary. They cannot stop an agent that is free
 to edit the gate files and the tests and sets out to defeat them. The owner reviews every change to
-the gate files, another reviewer every edit of an existing test, and each stack lists them as not
+the gate files, and approves each weaker test, and each stack lists them as not
 closed. CODEOWNERS adds nothing in a one-owner repository. So a rule below that fails against a
 determined attacker is not a reason to keep adding patterns.
 

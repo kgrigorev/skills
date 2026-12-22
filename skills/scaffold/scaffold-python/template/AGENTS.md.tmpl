@@ -16,8 +16,8 @@ skipped or uncollected tests, and 100 % branch coverage. The git hook and CI run
   `scripts/check`, `.githooks/`, `.github/`, `.claude/`, `tests/conftest.py`, `.python-version`,
   `mise.toml`, `mise.lock`, the `[tool.*]` tables, `[build-system]`, `[project.entry-points]`
   and the `dev` group in `pyproject.toml`.
-- Change an existing test when the task changes its behavior, and name it in the PR. Another
-  reviewer checks that it is not weaker. A deleted or skipped test, or an assertion that is dropped
+- Change an existing test when the task changes its behavior, and name it in the PR. In a
+  review, the reviewer checks that it is not weaker. A deleted or skipped test, or an assertion that is dropped
   or accepts more, needs the owner's explicit approval.
 
 ```sh

@@ -17,13 +17,13 @@ none of the caller's environment variables.
 - Done means `scripts/check` is green. Show the command and the end of its output.
 - When a check stays red after two honest attempts, stop and report what you tried.
 - The check catches mistakes and the cheap ways to turn it green, not every way: CMake can link or
-  run anything. Never work around a gate; the owner reviews every change to `CMakeLists.txt`,
-  and a reviewer every change to an existing test, for that.
+  run anything. Never work around a gate; the owner reviews every change to `CMakeLists.txt`
+  and approves each weaker test for that.
 - Fix the cause of a red check. Gate files change only with the owner's explicit approval:
   `scripts/check`, `cmake/gates.cmake`, `CMakePresets.json`, `.clang-tidy`, `.clang-format`,
   `mise.toml`, `mise.lock`, `third_party/`, `.githooks/`, `.github/`, `.claude/`.
-- Change an existing test when the task changes its behavior, and name it in the PR. Another
-  reviewer checks that it is not weaker. A deleted or skipped test, or an assertion that is dropped
+- Change an existing test when the task changes its behavior, and name it in the PR. In a
+  review, the reviewer checks that it is not weaker. A deleted or skipped test, or an assertion that is dropped
   or accepts more, needs the owner's explicit approval.
 
 ```sh

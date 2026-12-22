@@ -33,8 +33,8 @@ _Avoid_: protected file
 **Weaker verification**:
 An edit after which the checks can catch less, or a commit or a push that skips a hook. Examples
 are a deleted or skipped test, a relaxed assertion, a check that is turned off or narrowed, and a
-wider exception. Only the **Owner** approves its exact final diff. A **Reviewer** says for each edit
-of an existing test if it is **Weaker verification**.
+wider exception. Only the **Owner** approves its exact final diff. In a review, the **Reviewer** says
+for each edit of an existing test if it is **Weaker verification**.
 `user/AGENTS.md` ("Checks") gives the rule.
 
 **Protected path**:

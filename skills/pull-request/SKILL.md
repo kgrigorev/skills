@@ -103,9 +103,8 @@ reviews before merging.
 Merge only when the owner asks, with the checks green and the reviews in. A PR whose body has a
 `Merge after <PR URL>` line merges only after that PR is merged. The repo's own merge rules come
 first: its PR doc, `AGENTS.md` or contributing guide, and the methods its settings allow (the
-platform file shows how to read them). When the PR edits an existing test, a reviewer that did not
-write the edit must first say that no test gets weaker. For a weaker test, the owner approves the
-exact diff.
+platform file shows how to read them). When a review says that the PR makes a test weaker, the
+owner approves the exact diff first.
 
 Without rules, squash a PR that was never part of a stack. A stacked PR (its base is another
 branch, or another open PR targets its branch) merges by [`STACKS.md`](STACKS.md), and so does

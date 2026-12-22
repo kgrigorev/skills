@@ -63,9 +63,9 @@ decision that is hard to change gets an ADR where the repo has them.
   check there. Test helpers, fixtures and snapshots count as tests. Ask me yourself, in the agent that
   makes the edit. Green checks, an agent's own approval and a yes that another agent passes on are not
   approval. When you cannot ask me, stop and report the edit that you need.
-- **Edited tests:** list each edited existing test in the PR body. Before a merge, or a push to the
-  default branch, a reviewer that did not write the edit says for each one if it is weaker
-  verification. This applies also to a change that needs no other review.
+- **Edited tests:** list each edited existing test in the PR body. When a change gets a review, the
+  reviewer says for each one if the edit is weaker verification. A change with no review follows
+  **Weaker verification** alone.
 
 # Writing in my name
 

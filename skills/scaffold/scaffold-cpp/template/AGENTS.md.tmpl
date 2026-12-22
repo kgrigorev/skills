@@ -18,8 +18,8 @@ The git hook and CI run it too.
 - Fix the cause of a red check. Gate files change only with the owner's explicit approval:
   `scripts/`, `.githooks/`, `.github/`, `.claude/`, `.clang-tidy`, `.clang-format`, `.clangd`,
   `CMakePresets.json`, `cmake/`, `mise.toml`, `mise.lock`.
-- Change an existing test when the task changes its behavior, and name it in the PR. Another
-  reviewer checks that it is not weaker. A deleted or skipped test, or an assertion that is dropped
+- Change an existing test when the task changes its behavior, and name it in the PR. In a
+  review, the reviewer checks that it is not weaker. A deleted or skipped test, or an assertion that is dropped
   or accepts more, needs the owner's explicit approval.
 - In `CMakeLists.txt` files, change only the list of targets: add a `.cpp` to a target, add a
   library, an executable or a test executable with `gtest_discover_tests`, and link them.

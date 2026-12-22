@@ -17,8 +17,8 @@ and CI run it too.
   `scripts/check`, `.githooks/`, `.github/`, `.golangci.yml`, `mise.toml`, `mise.lock`,
   `.claude/` and the `go` line of `go.mod`. Never add another mise config file
   (`mise.local.toml`, `.tool-versions`, `.config/mise/`): `scripts/check` rejects them.
-- Change an existing test when the task changes its behavior, and name it in the PR. Another
-  reviewer checks that it is not weaker. A deleted or skipped test, or an assertion that is dropped
+- Change an existing test when the task changes its behavior, and name it in the PR. In a
+  review, the reviewer checks that it is not weaker. A deleted or skipped test, or an assertion that is dropped
   or accepts more, needs the owner's explicit approval.
 
 ```sh
