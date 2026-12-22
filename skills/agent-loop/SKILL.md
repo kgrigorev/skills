@@ -14,10 +14,6 @@ kickoff at the start, then reads the log on a phone and answers only **reserved*
 repo's tracker doc defines it. With no argument, ask for it. The owner runs `/loop /agent-loop
 <ticket set>` for an unattended loop, or `/agent-loop <ticket set>` to stay in one session.
 
-At each start, find the open log of this ticket set ([LOG.md](LOG.md)). With a log, read the agreed
-kickoff from its loop data, add the transcript file of this session to the loop data when it is
-not there yet, and continue at "Cycle". Without one, run "Start".
-
 The loop needs three inputs:
 
 1. **Kickoff:** the goal, the limits, the grants and the reserved items, agreed with the owner in
@@ -30,7 +26,24 @@ The loop needs three inputs:
    cannot load it: read its installed `SKILL.md` instead. Without them, stop and tell the owner.
 
 GitHub holds the state, or the tracker that [TRACKERS.md](TRACKERS.md) names, not your context.
-After a restart or a context loss, read the log and continue from it.
+
+## Choose the log
+
+At each start, including after a restart or context loss, [find all open logs](TRACKERS.md#find-logs)
+and read each whose [title](LOG.md) names this ticket set. If you cannot list or read them all,
+stop and tell the owner. Keep running and waiting logs open.
+
+For each **stopped** log, check every open item in its stop table and every Needs you line against
+the tracker. Treat merged or closed PRs and closed tickets as resolved. Count anything you
+cannot verify as still open. Keep the log open while any item remains or a ticket is in progress,
+including one paused for quota. Otherwise [close the log](TRACKERS.md).
+
+After checking all matching logs, count those still open:
+
+- **None:** run "Start" for a new repo profile and kickoff.
+- **One:** read the agreed kickoff from its loop data, add this session's transcript file there
+  if missing, and continue at "Cycle" to apply the owner's answers.
+- **More than one:** stop and name each remaining log to the owner. Pick none.
 
 ## Start
 

@@ -20,8 +20,9 @@ comments: always use `--json`.
 
 ## Find logs
 
-Read every page of issues on the code host, open and closed, also for `.scratch` tickets.
-Keep only issues with the [log title](LOG.md).
+Read every page of issues on the code host, also for `.scratch` tickets. Keep only issues with
+the [log title](LOG.md). For ticket costs use the commands below as written. To choose the log,
+use `state=open` on GitHub and omit `--all` on GitLab.
 
 - GitHub:
 
