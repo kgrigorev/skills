@@ -21,8 +21,10 @@ none of the caller's environment variables.
   tests for that.
 - Fix the cause of a red check. Gate files change only with the owner's explicit approval:
   `scripts/check`, `cmake/gates.cmake`, `CMakePresets.json`, `.clang-tidy`, `.clang-format`,
-  `mise.toml`, `mise.lock`, `third_party/`, `.githooks/`, `.github/`, `.claude/`, and existing
-  tests.
+  `mise.toml`, `mise.lock`, `third_party/`, `.githooks/`, `.github/`, `.claude/`.
+- Change an existing test when the task changes its behavior, and name it in the PR. Another
+  reviewer checks that it is not weaker. A deleted or skipped test, or an assertion that is dropped
+  or accepts more, needs the owner's explicit approval.
 
 ```sh
 mise exec -- cmake --build --preset dev                  # build after scripts/check ran once

@@ -15,7 +15,10 @@ config file, so your cabal user config and `CABAL_CONFIG` do not change the chec
 - When a check stays red after two honest attempts, stop and report what you tried.
 - Fix the cause of a red check. Gate files change only with the owner's explicit approval:
   `scripts/`, `.githooks/`, `.github/`, `.hlint.yaml`, `.claude/`, `mise.toml`, `mise.lock`, the
-  warning and extension settings in `{{package}}.cabal` and `cabal.project`, and existing tests.
+  warning and extension settings in `{{package}}.cabal` and `cabal.project`.
+- Change an existing test when the task changes its behavior, and name it in the PR. Another
+  reviewer checks that it is not weaker. A deleted or skipped test, or an assertion that is dropped
+  or accepts more, needs the owner's explicit approval.
 - `cabal.project.freeze` changes only through `scripts/freeze`, after the owner approved the
   dependency change.
 

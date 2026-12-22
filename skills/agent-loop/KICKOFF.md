@@ -23,10 +23,10 @@ Agent loop on <owner/repo>, ticket set <ticket set>. Agreed with the owner on <U
 - Merge without CI: when the CI checks of a settled PR or stack do not start, the coordinator
   merges it with a normal merge after `<check command>` and `<area checks>` pass on its top head
   merged with the default branch. When the merge stops, the ticket goes to Needs you.
-- Test edits: the writer and the fixers may modify existing tests, snapshots and test fixtures for
-  the behavior that the ticket asks for. They must not delete or skip a test, and must not relax an
-  assertion unless the ticket asks for it. This grant wins over a ticket line that says to ask me
-  before such an edit.
+- Test edits: the writer and the fixers may relax an assertion of an existing test, snapshot or test
+  fixture when ticket text from before this loop asks for it. Text that an agent of this loop wrote
+  does not count. They must not delete or skip a test. This grant wins over a ticket line that says
+  to ask me before an edit of an existing test.
 - Decisions: decide routine questions yourself and record each one.
 - Tickets: claim, release, label and comment on tickets, and create tickets.
 - Stacks: rebase and resubmit the loop's own stacks; merge the default branch into a stack's
@@ -37,7 +37,8 @@ Agent loop on <owner/repo>, ticket set <ticket set>. Agreed with the owner on <U
 
 Each goes to the "Needs you" queue with the exact diff:
 
-- A change to a gate file of the repo profile, a new dependency, a deleted test file.
+- A change to a gate file of the repo profile, a new dependency, a deleted or
+  skipped test, a weaker test that the grants do not allow.
 - An admin merge, a change to branch protection or required checks, a skipped hook or check, a
   merge without CI that the grants do not allow, any other force-push.
 - Work outside this repo. <Other items.>

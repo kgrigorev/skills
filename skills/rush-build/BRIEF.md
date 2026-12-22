@@ -66,8 +66,8 @@ is not ready (<ids>); past this rush's cut (<ids>).
 - **Existing test:** when a ticket makes an existing test wrong, change the test and log a `T<n>`
   entry with the old assertion, the new one and the spec line that decides it. Each test edit
   needs its own `T<n>`: also an edit to a helper, a fake, a fixture or an example. The owner
-  allows these edits on this branch, because it never merges; the owner's approval of a test edit
-  applies when a PR carries it. Go on without asking.
+  allows these edits on this branch, because it never merges; the owner's approval of an edit
+  that makes a test weaker applies when a PR carries it. Go on without asking.
 - **Reviews:** skip the review agents that the repo asks for before a commit. Log each skip once,
   under "Kickoff".
 - **Probe:** a free local probe is fine: `<tool> --help`, a dependency's source, a test program.

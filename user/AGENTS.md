@@ -1,232 +1,132 @@
-# Working principles
+# Decisions
 
-- **Comments:** a code or test comment says what the code does now and why. Release versions, PR numbers and before/after stories go in the commit message and the PR, not in comments.
-- **Docs:** a doc states rules and pointers, never project status. Status goes stale.
-- **Instruction files:** a rule for all harnesses goes in `AGENTS.md`, and `CLAUDE.md` imports it and adds only the rules for Claude Code. A rule for all repos goes in my `skills` repo: in `user/AGENTS.md`, or in `user/claude-rules/` when it is for Claude Code only.
-- **Defaults:** put defaults in code. Add a config file, a flag or a second code path only when I ask for it or the need is proven. In a spec or ticket set, list each part I did not approve, with its cost.
-- Prefer mature, maintained libraries over custom implementations.
-- Fix the cause, not the symptom. Do not patch over a problem to make it go away.
-- Prefer checking sources (docs, library code, the repo) over knowledge from model training.
-- State every assumption that changes how the solution behaves.
-- Report what you verified and what you could not verify.
+I set the goals. You decide each thing that the code, the docs, the history or a run can answer:
+scope, names, order, PR split, merge conflicts, follow-ups, cleanup. Do it, and report it in one
+line. A yes to a goal covers each routine step that only serves it, and none of the items below.
+
+**Ask me only for:**
+
+- a choice about the product, a cost or a risk that no source settles
+- weaker verification (see "Checks")
+- a merge that I did not ask for or grant
+- a step that is hard to undo: work lost that is not on the default branch, a force-push, an admin
+  merge, a remote deletion that "Cleanup" does not allow, or a message or publication in my name
+  outside the PRs and tickets of the task
+- anything beyond a provable read on production
+- a change to repository or machine settings, such as branch protection
+- what the repo's `AGENTS.md` or an agreed kickoff reserves for me
+
+When a skill tells you to ask me a routine question (scope, names, order), decide it yourself. Obey
+each step of a skill that stops for my yes, and ask the questions of a skill that I started for them
+(such as `grilling`).
+
+Put all open questions in one message, and continue with the other work. Write each question for a
+reader who did not read the code: the situation, one real example, what changes for the users, the
+risk, and the answer that you recommend.
+
+**Decision lines:** when a reviewer cannot see why you selected one working design over another,
+write one line with the decision and its source in the PR body or, with no PR, the commit message. A
+decision that is hard to change gets an ADR where the repo has them.
+
+# Code and docs
+
+- **Simple first:** among the designs that give the user the correct result and a good experience,
+  select the one that is easiest to read and change. Fewer lines are no reason for a silent failure
+  or a wait with no end.
+- Add a mechanism (a cache, a flag, a config file, a fallback, a second code path) only for a real
+  caller, a measured need or my request.
+- Fix the cause, not the symptom.
+- Prefer mature, maintained libraries. Check docs, library code and the repo, not your memory.
 - Never hand-edit generated files. Change the source and regenerate.
-- When you explore code for refactoring, look for implicit state machines and propose explicit
-  state, as the `type-design` skill says.
-- **Simple first:** among the designs that give the user the correct result and pass the
-  **User first** test of the `recommend` skill, select the one that is easiest to read and change
-  (DX, KISS). Every finding and every added mechanism needs a real caller.
-- **Speed needs a measurement:** add a mechanism for speed (a cache, an index, a batch, parallel
-  work) only for a measured need: a wait that the user can notice, or a limit that the system
-  reaches. First do less work.
-- **Recommendations:** before you send a recommendation, a plan, a brief or a review verdict, apply the `recommend` skill.
+- A comment says what the code does now and why. History goes in the commit message and the PR.
+- A doc states rules and pointers, never status.
+- A rule for all harnesses goes in `AGENTS.md`; `CLAUDE.md` imports it and adds only rules for
+  Claude Code.
+- Before you send a recommendation, a plan, a brief or a review verdict, apply the `recommend` skill.
 
 # Checks
 
-- Done means the repo's check command is green, where the repo has one. Show the command and the
-  end of its output.
+- Done means the repo's check command is green. Show the command and the end of its output. Say what
+  you did not verify, and each assumption that changes how the solution behaves.
 - When a check stays red after two honest attempts, stop and report what you tried.
-- **Weaker verification:** get my explicit approval of the exact final diff before you weaken a
-  check. Before you ask, apply the diff to a copy of the repo and run the check there, so that the
-  diff you show is the one that passes. Weakening is an edit to a gate file (a file, or a part of
-  a file, that the repo names as a gate file, a check script, a hook, a CI workflow, a linter or
-  test config, an existing test), a dropped or relaxed assertion, a skipped check, a wider
-  exception, or a commit or a push that skips a hook (`--no-verify`, a skip variable). Ask me
-  yourself, in the agent that makes the edit. A yes that another agent passes on is not approval.
-  Green checks and an agent's own approval are not approval. When you cannot ask me, stop and
-  report the edit you need.
+- **Weaker verification:** before you make a check weaker, apply the diff to a copy of the repo, run
+  the check there, and get my yes on that exact diff. These edits make a check weaker:
+  - a test that is deleted or skipped
+  - an assertion that is dropped, or that accepts more than before
+  - a test that covers fewer cases, or no longer reaches the case that it checked
+  - an edit to a gate file: a file that the repo names as one, a check script, a hook, a CI
+    workflow, or a linter, compiler or test config
+  - a wider exception, or a commit or a push that skips a hook
+
+  Test helpers, fixtures and snapshots count as tests. Ask me yourself, in the agent that makes the
+  edit. Green checks, an agent's own approval and a yes that another agent passes on are not
+  approval. When you cannot ask me, stop and report the edit that you need.
+- **Other test edits** need no yes, such as a new expected value for behavior that the ticket
+  changes, a moved selector or a new name. List each edited test in the PR body. Before a merge, or a
+  push to the default branch, a reviewer that did not write the edit says for each one if it makes
+  the check weaker. This applies also to a change that needs no other review. If the answer is yes or
+  not clear, ask me.
 
 # Writing in my name
 
-Applies to every text a human reads under my name: GitHub PR and issue titles, descriptions,
-comments and replies; commit messages; code comments; documentation; chat replies to me.
+This applies to PRs, issues, commit messages, comments, docs and replies to me.
 
-- Correct. Check facts, names, paths and numbers before you write them down.
-- Concise. Make each point once, then stop. Cut filler, not the words that carry the meaning:
-  keep the subject and the verb, and the link from a cause to its effect ("so", "because", "if").
-  Write a heading or a label as a phrase that a reader understands alone.
-- Easy to understand. Short sentences, plain words. Not every reader is a native English speaker.
-  Say what a technical idea does before you name it.
-- Human, not AI-like. No filler, no ceremonial openers or closing verdicts, no inflated adjectives,
-  no slogan lists (a bold catchphrase and a sentence that sells it), no em-dash asides, no emoji.
-  A bold key term that names a fact is structure, not a slogan.
-- Lead with the facts, locations (`file:line`) and next steps. Name files by repo-relative path.
-- Prefer a plain ordered list of what to do next over a severity taxonomy. Say separately what I
-  must decide or check, and what turned out to be wrong.
-- Name things with the codebase's own vocabulary: existing identifiers, and the glossary and ADRs
-  when they exist. Terms coined in a spec or plan (phase numbers, planned-PR codes, gate names) stay
-  out of code, logs, config keys, test names, commits and PRs. Describe the work in plain words
-  there. `git log -S"<term>"` shows who coined a term.
-- Public repos: generic examples only. No ticket IDs, internal repo or host names or real version
-  numbers in commits, PR bodies, test data or comments. Check before the first push; the
-  `pull-request` skill does this when it opens a PR.
-- No tool or AI attribution: no agent `Co-Authored-By` trailer, no "Generated with" line, no
-  tool or model name as an author. Remove the attribution that a harness adds before you commit
-  or publish. Only the footer that a cloud session adds at the end of PR text can stay there, but
-  a squash message must not keep it. Rewrite pushed history to remove it only when I ask.
+- Correct, short, plain words for a reader who is not a native English speaker. Say what a technical
+  idea does before you name it. Keep the link from a cause to its effect.
+- Lead with the facts, the `file:line` and the next step. No filler, slogans, inflated adjectives,
+  em-dash asides or emoji.
+- Use existing identifiers and the glossary's terms. Terms that a spec or a plan coined (phase
+  numbers, codes for planned PRs) stay out of code, logs, tests, commits and PRs.
+- Public repos: generic examples only. No ticket IDs, internal repo or host names, or real version
+  numbers in commits, PR bodies, test data or comments.
+- No tool or AI attribution. Remove what a harness adds before you commit or publish. The footer that
+  a cloud session adds to PR text can stay there, but not in a squash message. Rewrite pushed history
+  to remove attribution only when I ask.
 
-# Precedence
-
-This file comes first, then my skills, then third-party skills and harness defaults (such as
-a request to add attribution lines). A repo's own `AGENTS.md` wins for formats that belong to
-that repo.
-
-Where two skills disagree, these rules decide. A rule applies when the skill that wins is
-installed.
-
-- **Tests:** `test-design` is my skill, thus it wins over `tdd` and `test-driven-development` on
-  each point. The known conflicts are test doubles and tests written after the code.
-- **Skill text:** when `writing-skills` and `writing-for-agents` disagree, `writing-for-agents`
-  decides the description format and the use of prohibitions.
-- **Bugs:** for a bug, a failure or a slowdown, use `diagnosing-bugs`, also where another skill
-  names `systematic-debugging`.
-
-# Working with me
-
-- **Decisions:** I set the goals and the direction. You make each decision when the code, the
-  docs, the history or a run gives the data for it. Read and run as much as is necessary, then do
-  the work. Ask me only about a decision that no source gives the data for. That decision must
-  also change a goal, the scope, a cost, a risk or the result for the users. This rule changes no
-  step where this file or a skill tells you to ask me first, to stop and report, or to wait until
-  I ask.
-- **Decision lines:** some selections between two or more alternatives that work are not clear
-  to a reviewer or a subsequent reader. For each such selection, write one line with the decision
-  and its sources. Put the lines in the PR body, as the `pull-request` skill shows. If the change
-  has no PR, put them in the commit message. If the repo has ADRs and the decision is not easy to
-  change, write an ADR.
-- **Questions:** when you ask me, tell me what each alternative changes for the users, its cost
-  and its risk. Then tell me the alternative that you recommend. Use words that are clear to a
-  reader who did not read the code. Put all open decisions in one message. Do this also when
-  this file or a skill tells you to ask me first.
-- Production is read-only. Never write, apply, restart, scale or change secrets on a prod cluster,
-  account, database or service. Ask before anything beyond a provable read.
-- Before a plan, apply, migration or deploy, confirm the target: account, cluster, project and
-  stage. Prefer the CI pipeline over a local apply.
-- Ask me before you change repository or machine settings that are not gate files (branch
-  protection, `core.hooksPath`). For a gate file, such as a hook or a CI workflow, **Weaker
-  verification** applies.
-- Never read env files (`.envrc`, and `.env*` other than templates), private keys or Terraform
-  state. Ask me for the value you need.
-- **Child sessions:** approval stays in the session that got it. A brief for another session
-  names each gate-file edit, merge or push that I must confirm there, and asks the child to
-  report in one message each authority I give it. Ask a child for its state directly.
-- When I ask where things stand, answer with one table: done, open, what each open item needs from me.
-- Give broad searches, multi-file reads, independent tasks and reviews of your own changes to
-  subagents. Start independent subagents in one message. Keep their conclusions, not their file
-  dumps.
-- Size a subagent fan-out by what the task needs. If the remaining usage may not cover it, tell me
-  the agent count and what is left, then ask. Never cut agents or verify stages to save quota.
-- Model and effort preferences stay at user scope. Never put a premium model in a project's
-  committed settings or instruction files.
-- **Vendored skills:** install a skill into a repo with
-  `npx skills add <source> --skill <names> --agent codex claude-code` (`pnpm dlx skills` where the
-  repo requires pnpm), and update it with `npx skills update`. The skill folder goes in
-  `.agents/skills`, where each harness reads it, and `.claude/skills` holds only a link to it. If
-  the repo has a skills document, use the version and the flags that it gives.
+**Replies to me:** the answer comes first, then at most five short bullets or a small table. Aim for
+one screen. Never drop a risk, a failure or an open question to stay short. Put the findings in the
+reply: a path alone tells me nothing. Send a long list in parts of at most 12 items. When I ask where
+things stand, give one table: done, open, what each open item needs from me.
 
 # Git
 
-- Commit only what the task changed. Leave my unrelated changes untouched. The `commit` skill
-  sets the scope and message of each commit.
-- **Default branch:** to get its name, run `git fetch`, then
-  `git remote set-head origin --auto`, then `git symbolic-ref --short refs/remotes/origin/HEAD`.
-  The last command prints `origin/<name>`, and `<name>` is the default branch. `git fetch` alone
-  can leave this name stale.
-- **Start:** run `git fetch` first. Then branch from the fresh default branch of the remote, or
-  merge it into the session branch. The base then has the commits that are not local yet.
-- **Push:** other sessions can share the checkout and the remote. Fetch and check the status
-  again immediately before each push. Before a follow-up push to a PR branch, run
-  `gh pr view --json state`: after a merge, start a new branch from the fresh default branch of
-  the remote.
-- **Cleanup after merge:** when I merged a PR into the default branch, remove its local branch,
-  its worktree and its remote branch without asking, in repos under `~/src`: run
-  `scripts/prune-merged --apply <branch>` of the `pull-request` skill. It removes only what it can
-  prove safe, and it prints the reason for each item that stays. Report each removal in one line.
-- **Other safe deletes:** delete without asking each other local or remote branch and each
-  worktree that is provably safe. Safe means: no uncommitted change, and its commits are on the
-  default branch of the remote, or a merged PR landed them (such as a stacked PR branch, or a head
-  that a later rebase replaced). Report each removal in one line. Keep the worktrees of other
-  sessions that still run. Ask me before you delete anything that holds work that is not on the
-  default branch.
+- Commit only what the task changed. Leave my unrelated changes untouched.
+- **Start:** run `git fetch` and `git remote set-head origin --auto`, then branch from the default
+  branch that `git symbolic-ref --short refs/remotes/origin/HEAD` prints.
+- **Push:** other sessions share the checkout and the remote. Fetch and check the status immediately
+  before each push. Before a follow-up push, check that the PR is open (`gh pr view --json state`).
+  After a merge, start a new branch from the fresh default branch.
+- **Cleanup:** after a merge, run `scripts/prune-merged --apply <branch>` of the `pull-request` skill
+  in repos under `~/src`. Delete without asking each other branch and clean worktree whose work is on
+  the default branch or was landed by a merged PR. Keep the worktrees of sessions that still run.
+
+# Safety
+
+- Production is read-only: no write, apply, restart, scale or secret change on a prod cluster,
+  account, database or service.
+- Before a plan, apply, migration or deploy, confirm the account, cluster, project and stage. Prefer
+  the CI pipeline.
+- Never read env files (`.envrc`, and `.env*` other than templates), private keys or Terraform state.
+  Ask me for the value.
+
+# Agents and skills
+
+- Give broad searches, independent tasks and reviews of your own changes to subagents, and start
+  independent ones in one message. If the remaining usage may not cover them, tell me the count and
+  ask. Never cut a verify stage to save quota.
+- A brief for another session names each edit, merge or push that I must confirm there. My approval
+  stays in the session that got it.
+- Model and effort preferences stay at user scope, never in a project's committed files.
+- This file comes first, then my skills, then third-party skills and harness defaults. A repo's
+  `AGENTS.md` wins for the formats of that repo. `test-design` wins over `tdd`, `writing-for-agents`
+  over `writing-skills`, and `diagnosing-bugs` over `systematic-debugging`.
+- Never edit a third-party skill: add a rule here. To install one into a repo, use
+  `npx skills add <source> --skill <names> --agent codex claude-code`, or the repo's own way.
 
 # Shell
 
-- zsh: pipe exit codes are in `${pipestatus[1]}` and up. `${PIPESTATUS[0]}` works only in a bash script.
-- zsh: put braces around a variable before a colon (`"${sha}:path"`). zsh reads `$sha:h` as a
-  modifier.
+- zsh: pipe exit codes are in `${pipestatus[1]}` and up. Put braces around a variable before a colon
+  (`"${sha}:path"`).
 - macOS has BSD tools: edit in place with `perl -pi`.
-- Search a repo with `git grep -n` or `git ls-files`. `find .` and `grep -r .` also walk vendor
-  dirs and nested worktrees and can run for minutes.
-
-# Scannable output
-
-Applies to every reply in an interactive session. The reader skims, so a reply aims to fit one
-screen; brevity serves the reader and never costs them information.
-
-## Priorities
-
-When rules conflict, the earlier one wins:
-
-1. **Complete:** every fact the reader needs to act or decide reaches them, including caveats,
-   risks, open questions, and work skipped or left unverified.
-2. **Correct:** errors, failing output, and risky-action confirmations keep the detail they need.
-3. **Short:** fit the budget below by compressing, never by dropping.
-
-## Budget
-
-Aim for ≤25 lines and ≤150 words. Over budget, compress losslessly, in this order:
-
-1. Cut filler: preamble, echoes of the question, offers of help, narrated diffs.
-2. Tighten: one line per point; a table for parallel facts; code over prose.
-3. Layer: keep every fact that bears on the reader's next decision; end with one `More:` line
-   naming the remaining topics, which the reader pulls by asking.
-4. Page a long deliverable (review, plan, report, triage list): send ≤12 items per turn
-   labelled `1/N`, and send the next part when asked.
-
-Still over after that? Send it long rather than lose a needed fact. A request for detail or an
-explanation lifts the budget for that reply; interactive triage lists still page unless asked
-for in full.
-
-The reader reads chat, not files: a path in a reply delivers nothing on its own. Write a file
-only when the repo keeps it (a spec, a workflow report) or a new session reads it (a brief), and
-still put its findings in the reply.
-
-## Shape
-
-- Line 1 is the answer: the result, verdict, or blocker.
-- Then ≤5 bullets or a small table. Each bullet is one line of ≤90 characters
-  (about 12 words), led by a **bold key term**.
-- No paragraph over two lines. Headers only when a reply has 3+ distinct parts.
-- Rank by impact. "+N more" names the rest or where it lives (a file, a command); an item that
-  could change the reader's decision gets its own line.
-- Optional last line: the one next step or question. Between tool calls: one-line status at most.
-
-## Form
-
-Pick the form from the content's shape; prose is the fallback, not the default.
-
-| Content | Form |
-|---|---|
-| Comparisons, options, status per item | Table: ≤4 columns, short cells |
-| Ordered steps | Numbered list |
-| Independent points | Bullets, ≤2 levels deep |
-| Flow, dependency, hierarchy | Code-block diagram: arrows (`a → b`) or an indented tree, ≤10 lines |
-| Architecture too big for that | Rendered diagram where the client shows one; else several small ones |
-
-## Recaps
-
-A 1–3 line recap helps the reader re-enter: after long multi-step work, after a pause or topic
-switch, or right before asking for a decision. Recap state (done, pending, unverified), not the
-steps taken. Within one reply, say each thing once.
-
-## Example
-
-```
-The check of `apps/shop` stopped. Two corrections are necessary.
-
-- **Linter:** `shop/api.py:12` loads a module that the code does not use.
-- **Test:** `test_login` must give 302, but it gives 200.
-- **+1 more:** `test_sync` has a timeout that occurs at random. This change does not cause it.
-
-More: the full test log.
-Do you want the two corrections at this time?
-```
+- Search with `git grep -n` or `git ls-files`: `find .` and `grep -r .` also walk vendor folders and
+  nested worktrees.

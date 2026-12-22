@@ -101,8 +101,11 @@ the stack after a yes, because it clears the required checks where GitHub refuse
 **Gate files.** Run `git fetch origin`, then list the gate-file diffs of each PR. They are the diffs
 of the files that the repo instructions name as gate files. Read these instructions as the default
 branch has them (`git show origin/<default>:<path>`), as "Repo doc" below does. The diffs also
-include each test file of the base branch that the PR changes or deletes. This command lists them:
-`git diff --name-only --no-renames --diff-filter=MD origin/<base>...origin/<head.ref> -- <test paths>`.
+include each test file of the base branch that the PR deletes. This command lists the deleted (`D`)
+and the renamed (`R`) files:
+`git diff --name-status -M --diff-filter=DR origin/<base>...origin/<head.ref> -- <test paths>`.
+A renamed file counts only when a test of the old file is missing in the new one. The Reviewer
+judges each other edit of an existing test (`PROMPTS.md` "Reviewer").
 `<test paths>` are the test folders and the test-file name patterns of the repo, such as
 `'*_test.go'`. The head sha is `git rev-parse origin/<head.ref>` after that fetch.
 
