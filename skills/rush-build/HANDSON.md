@@ -32,6 +32,20 @@ Make one row per user story of the spec:
 Also look for work that no ticket owns: layout, scrolling, first start, error text, the second
 run.
 
+## Use over time
+
+After the stories, use it as one user for a working week, in one script:
+
+- Build up state: at least ten of its main items. Time each main command at the start and at the
+  end; a command that grows slower with each item is a finding.
+- If it has a background service, stop the service during a long command, then start it again.
+  Look for a command that waits with no output and no end.
+- Set it up from zero with only its README and its error text. Count the manual steps.
+- Use a second clone or a second user, and make the mistakes a person makes: a wrong flag, the
+  wrong directory, the service down.
+
+End with one verdict line: would its user use it each day now, and what stops them.
+
 ## Findings
 
 - Reproduce each failure a second way (other input, other driver) before you report it. A finding
@@ -40,5 +54,5 @@ run.
   shipped code becomes a ticket or a fix PR, not only an analysis row.
 - Give each finding an `H<n>` id, what the user sees, the steps, and the spec line it breaks.
 
-Done when each story has a row, each failure was reproduced, and each finding went to the
-analysis session.
+Done when each story has a row, the use-over-time run has its verdict line, and each failure was
+reproduced and has an `H<n>` id.
