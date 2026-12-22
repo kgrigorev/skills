@@ -76,10 +76,10 @@ state -q .state` must print `OPEN`.
    > break it: races, wrong input, a second caller. The check command is green on this head, so run
    > only the tests that a finding needs. Give each finding a level. Critical: wrong behavior, data
    > loss, a security hole, an unmet requirement. Important: a real defect on an edge or error path,
-   > a breach of a repo rule, a new test that stays green when the code is wrong, an edit after which
-   > an existing test can catch less. A missing test is Important only for a line that guards data,
-   > security, a ticket criterion, a bug that occurred or an error that the user sees. Minor: all
-   > else, and always wording, PR text and ticket bookkeeping.
+   > a breach of a repo rule, a new test that stays green when the behavior it checks is broken, an
+   > edit after which an existing test, check or gate can catch less. A missing test is Important
+   > only for a line that guards data, security, a ticket criterion, a bug that occurred or an error
+   > that the user sees. Minor: all else, and always wording, PR text and ticket bookkeeping.
 
    Fix each Critical and Important finding for every input of the same kind. Fix a Minor finding
    only together with them: after a clean round, list it. Make each fix a

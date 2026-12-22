@@ -81,7 +81,8 @@ One language toolchain that a `scaffold-<stack>` skill makes a new project for.
 
 **Finding**:
 One problem that a **Reviewer** reports, at one of three levels: Critical, Important or Minor.
-`skills/settle/PROMPTS.md` ("Shared rules") gives the levels.
+The brief of the skill that starts the **Reviewer** gives the levels: `skills/frontier/SKILL.md`
+(step 5) or `skills/settle/PROMPTS.md` ("Shared rules").
 
 ## Tickets
 
