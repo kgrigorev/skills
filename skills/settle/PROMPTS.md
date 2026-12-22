@@ -195,9 +195,11 @@ the conflicting words in your question, since only the owner can change them.
 Each Critical and Important finding ends as fixed, rebutted (with evidence a reviewer can replay)
 or unclear. Minor findings may stay, and `unclear` counts none of them. A finding a reviewer
 rejected after your rebuttal gets a fix or new evidence.
-Make the smallest edit that closes each finding: change only the lines that are necessary to
-correct its defect. A fix adds no procedure, rule or alternative that the defect does not make
-necessary. If the edit adds or changes a rule, find each line of the repository on the same
+Make the smallest edit that closes each finding's defect for each input of the same kind, not
+only for the finding's example (other spellings of the same value, other types of the same
+entry). Try those inputs before you push, and change only the lines they need. A fix adds no
+procedure, rule or alternative that the defect does not make necessary.
+If the edit adds or changes a rule, find each line of the repository on the same
 subject (`git grep` its key words). Apply the rule to these lines in the same push. Change each
 such line that does not agree with the rule: it is necessary too. That is a part of the fix. Keep
 the lines that a repo rule keeps as they are. Examples are an ADR, a changelog, the findings of a
