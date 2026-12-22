@@ -192,6 +192,11 @@ header"). When the owner answers, add the answer to each later prompt as an `Own
 (`PROMPTS.md` "Shared rules") and go on with the next step; after the last address pass, the
 step 3 extra pass or the text pass, that is the owner pass at the end of this step.
 
+**Weaker test.** When a `Question: ` line names a weaker test, show the owner
+`git diff origin/<base>...<head> -- <file>` with the question. Record a yes as an `Owner decision:`
+line that names the file and the head sha, as step 1 "Gate files" does. Without a yes, the run stays
+stopped.
+
 **Owner patch.** A Fixer leaves the protected paths unchanged. Some repo rules accept the owner's
 yes for an edit only from the agent that makes the edit. A Fixer cannot ask the owner. Thus it ends
 a finding with such an edit as unclear, with the exact patch in a fenced `diff` block below its
