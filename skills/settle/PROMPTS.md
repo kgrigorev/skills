@@ -130,8 +130,9 @@ Run only the tests this PR adds, each against the old code too. Run no full chec
 For each existing test file, test helper, fixture and snapshot that the PR edits, write one line
 under the findings: `Test edit: {file}: weaker={yes or no}: {reason}`. An edit is weaker when it
 deletes or skips a test, drops an assertion or makes it accept more, or when the test covers fewer
-cases or no longer reaches the case that it checked. When you cannot tell, write yes. Each yes is also
-an Important finding, unless a grant or an `Owner decision:` line covers it. It stays Important in
+cases or no longer reaches the case that it checked. An assertion that the ticket makes wrong is not
+weaker when its replacement checks the new behavior as strictly. When you cannot tell, write yes.
+Each yes is also an Important finding, unless a grant or an `Owner decision:` line covers it. It stays Important in
 each review, also on an unchanged line. Only evidence that the edit is not weaker rebuts it.
 First line of the comment, on one line, with the run id as given:
 `Review of <sha> [<run id>]: critical={c} important={i} minor={m}`

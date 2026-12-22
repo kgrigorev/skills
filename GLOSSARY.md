@@ -27,7 +27,7 @@ command**, a hook or a CI workflow runs it.
 A file, or a part of a file, that the repository names as a gate file. The **Owner** approves
 each edit to it, as for **Weaker verification**. In an **Agent loop**, the **Repo profile** lists
 the **Gate files**. The test-edit **Grant** of the **Kickoff** lets the **Writer** and the fixers
-change existing tests.
+relax an assertion when ticket text that the **Owner** wrote or approved asks for it.
 _Avoid_: protected file
 
 **Weaker verification**:

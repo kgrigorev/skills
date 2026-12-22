@@ -53,8 +53,8 @@ decision that is hard to change gets an ADR where the repo has them.
   task makes wrong, and edit the tests, check scripts, hooks, CI workflows and linter or test configs
   that the task needs, as long as they catch at least as much. Get my yes on the exact final diff
   before you:
-  - delete or skip a test, or make it cover fewer cases
-  - relax any other assertion
+  - delete or skip a test, or make it cover fewer cases or no longer reach the case that it checked
+  - drop or relax any other assertion
   - turn off or narrow a check, loosen a limit, widen an exception, or skip a hook (`--no-verify`, a
     skip variable)
   - edit a file, or a part of a file, that the repo names as a gate file
