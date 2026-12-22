@@ -127,6 +127,13 @@ and check that each statement, check and test either side had is still there whe
 true. Your only write is one new comment on this PR
 (`gh api repos/{owner}/{repo}/issues/<n>/comments -F body=@{file}`).
 Run only the tests this PR adds, each against the old code too. Run no full check suite.
+For each existing test file, test helper, fixture and snapshot that the PR edits, write one line
+under the findings: `Test edit: {file}: weaker={yes or no}: {reason}`. An edit is weaker when it
+deletes or skips a test, drops an assertion or makes it accept more, or when the test covers fewer
+cases or no longer reaches the case that it checked. An assertion that the ticket makes wrong is not
+weaker when its replacement checks the new behavior as strictly. When you cannot tell, write yes.
+Each yes is also an Important finding, unless a grant or an `Owner decision:` line covers it. It stays Important in
+each review, also on an unchanged line. Only evidence that the edit is not weaker rebuts it.
 First line of the comment, on one line, with the run id as given:
 `Review of <sha> [<run id>]: critical={c} important={i} minor={m}`
 Then each finding: id, severity, file:line, evidence, fix.
@@ -152,7 +159,8 @@ rebuttal: re-derive its claim, then accept it (closed) or
 reject it (open). List every still-open finding in full (id, file:line, evidence, fix) and each
 rejected rebuttal with your reason. A new Important finding on a line that
 `git diff <old sha> <sha>` leaves unchanged counts as Minor, unless the changes since <old sha>
-caused it (a regression): say which. A Critical finding counts as Critical on any line.
+caused it (a regression): say which. A Critical finding counts as Critical on any line, and a weaker
+test edit as Important on any line.
 ```
 
 That rule lets a stack settle: each fresh reviewer finds new edge cases in old lines, and those
@@ -195,6 +203,9 @@ the conflicting words in your question, since only the owner can change them.
 Each Critical and Important finding ends as fixed, rebutted (with evidence a reviewer can replay)
 or unclear. Minor findings may stay, and `unclear` counts none of them. A finding a reviewer
 rejected after your rebuttal gets a fix or new evidence.
+For a finding that a test edit is weaker, give the test its strength back. If the issue or spec needs
+the weaker test, end the finding as unclear: its `Question: ` line names the test file and what the
+test no longer checks. Add no `diff` block, because the edit is already in the PR.
 Make the smallest edit that closes each finding's defect for each input of the same kind, not
 only for the finding's example (other spellings of the same value, other types of the same
 entry). Try those inputs before you push, and change only the lines they need. A fix adds no

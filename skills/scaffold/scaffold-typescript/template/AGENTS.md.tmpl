@@ -16,7 +16,10 @@ vitest tests. The git hook and CI run it too.
   `scripts/check`, `.githooks/`, `.github/`, `.claude/`, `tsconfig.json`, `.oxlintrc.json`,
   `.oxfmtrc.json`, `knip.jsonc`, `vitest.config.ts`, `tests/setup.ts`, `pnpm-workspace.yaml`,
   `mise.toml`, `mise.lock`, `.gitignore`, `.gitattributes`, `devEngines` and `scripts` in
-  `package.json`, and existing tests.
+  `package.json`.
+- Change an existing test when the task changes its behavior, and name it in the PR. In a
+  review, the reviewer checks that it is not weaker. A deleted or skipped test, or an assertion that is dropped
+  or accepts more, needs the owner's explicit approval.
 
 `scripts/check` starts itself through `mise exec`, so it works in a shell without mise. Other
 commands need the same prefix:

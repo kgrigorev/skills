@@ -16,7 +16,10 @@ needs no prefix.
 - Fix the cause of a red check. Gate files change only with the owner's explicit approval:
   `scripts/check`, `.githooks/`, `.github/`, `.claude/`, `rust-toolchain.toml`, `mise.toml`,
   `mise.lock`, `rustfmt.toml`, `clippy.toml`, `deny.toml`, `.config/nextest.toml`, the `[lints]`
-  table and `rust-version` in `Cargo.toml`, and existing tests.
+  table and `rust-version` in `Cargo.toml`.
+- Change an existing test when the task changes its behavior, and name it in the PR. In a
+  review, the reviewer checks that it is not weaker. A deleted or skipped test, or an assertion that is dropped
+  or accepts more, needs the owner's explicit approval.
 - `scripts/check` rejects other settings: a table in `Cargo.toml` other than `[package]`, the
   dependency tables, `[features]` and `[lints]` (so no `[profile]`, `[workspace]`, `[[test]]`
   or path dependency), a `build.rs`, another mise or rustfmt config file, and `.cargo/config.toml`.

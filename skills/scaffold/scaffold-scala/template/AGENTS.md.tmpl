@@ -15,7 +15,10 @@ without mise activated, from any folder.
 - When a check stays red after two honest attempts, stop and report what you tried.
 - Fix the cause of a red check. Gate files change only with the owner's explicit approval:
   `scripts/check`, `.githooks/`, `.github/`, `.claude/`, `project.scala`, `mise.toml`,
-  `mise.lock`, `.scalafmt.conf`, and existing tests.
+  `mise.lock`, `.scalafmt.conf`.
+- Change an existing test when the task changes its behavior, and name it in the PR. In a
+  review, the reviewer checks that it is not weaker. A deleted or skipped test, or an assertion that is dropped
+  or accepts more, needs the owner's explicit approval.
 
 Every command below passes `--server=false`. With the Bloop compile server, a warning that
 `-Werror` turns into an error still exits 0, so a red build would look green.

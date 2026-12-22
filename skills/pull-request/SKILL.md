@@ -63,7 +63,8 @@ every `gh` and `glab` command.
    reason in general terms, as it will still read after the merge, rather than the story of how
    the need came up. Leave out what the diff and the repo's files already show: file lists (name
    a file only when the reader must find it), code, renames, lists of details. Use a bullet list
-   only for a real list of parallel items. When the change relies on an open PR outside its
+   only for a real list of parallel items. Name each edited existing test in one line that does not
+   count in the word limit. When the change relies on an open PR outside its
    stack, such as a PR in another repo, open this PR after that PR merges if you can. If you
    cannot, end the body with the line `Merge after <PR URL>`. When your instructions ask for
    decision lines, put them in the template's slot for them. With no template or no such slot,
@@ -102,7 +103,8 @@ reviews before merging.
 Merge only when the owner asks, with the checks green and the reviews in. A PR whose body has a
 `Merge after <PR URL>` line merges only after that PR is merged. The repo's own merge rules come
 first: its PR doc, `AGENTS.md` or contributing guide, and the methods its settings allow (the
-platform file shows how to read them).
+platform file shows how to read them). When a review says that the PR makes a test weaker, the
+owner approves the exact diff first.
 
 Without rules, squash a PR that was never part of a stack. A stacked PR (its base is another
 branch, or another open PR targets its branch) merges by [`STACKS.md`](STACKS.md), and so does
