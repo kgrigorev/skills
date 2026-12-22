@@ -37,12 +37,16 @@ For each **stopped** log, check every open item in its stop table and every Need
 the tracker. Treat merged or closed PRs and closed tickets as resolved. Count anything you
 cannot verify as still open. Keep the log open while any item remains or a ticket is in progress,
 including one paused for quota. Otherwise [close the log](TRACKERS.md).
+If a close fails or its result is unclear, read the issue again. If you cannot confirm that
+it is closed, stop and name the log to the owner.
 
 After checking all matching logs, count those still open:
 
 - **None:** run "Start" for a new repo profile and kickoff.
-- **One:** read the agreed kickoff from its loop data, add this session's transcript file there
-  if missing, and continue at "Cycle" to apply the owner's answers.
+- **One:** read the agreed kickoff from its loop data and add this session's transcript file
+  there if missing. If the log is stopped, save each Needs you line you verified as resolved
+  and any answer word for word in the ticket's loop data. Remove only those lines from the
+  Needs you queue without acting on them. Continue at "Cycle" to apply the remaining answers.
 - **More than one:** stop and name each remaining log to the owner. Pick none.
 
 ## Start
