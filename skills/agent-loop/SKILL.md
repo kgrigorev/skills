@@ -14,10 +14,6 @@ kickoff at the start, then reads the log on a phone and answers only **reserved*
 repo's tracker doc defines it. With no argument, ask for it. The owner runs `/loop /agent-loop
 <ticket set>` for an unattended loop, or `/agent-loop <ticket set>` to stay in one session.
 
-At each start, find the open log of this ticket set ([LOG.md](LOG.md)). With a log, read the agreed
-kickoff from its loop data, add the transcript file of this session to the loop data when it is
-not there yet, and continue at "Cycle". Without one, run "Start".
-
 The loop needs three inputs:
 
 1. **Kickoff:** the goal, the limits, the grants and the reserved items, agreed with the owner in
@@ -30,7 +26,30 @@ The loop needs three inputs:
    cannot load it: read its installed `SKILL.md` instead. Without them, stop and tell the owner.
 
 GitHub holds the state, or the tracker that [TRACKERS.md](TRACKERS.md) names, not your context.
-After a restart or a context loss, read the log and continue from it.
+
+## Choose the log
+
+At each start, including after a restart or context loss, [find all open logs](TRACKERS.md#open-logs)
+and read each whose title matches the whole ticket set, as [LOG.md](LOG.md) says. If you cannot
+list or read them all, stop and tell the owner. Keep running and waiting logs open.
+
+For each **stopped** log, check every open item in its stop table and every Needs you line against
+the tracker. The word "None" in any form (`None.`, `none`) in place of the open items or the queue
+lines means that there are none to check. Treat merged or closed PRs and closed tickets as
+resolved. Count anything you cannot verify as still open. Keep the log open while any item remains
+or a ticket is in progress, including one paused for quota. Otherwise
+[close the log](TRACKERS.md).
+If a close fails or its result is unclear, read the issue again. If you cannot confirm that
+it is closed, stop and name the log to the owner.
+
+After checking all matching logs, count those still open:
+
+- **None:** run "Start" for a new repo profile and kickoff.
+- **One:** read the agreed kickoff from its loop data and add this session's transcript file
+  there if missing. If the log is stopped, save each Needs you line you verified as resolved
+  and any answer word for word in the ticket's loop data. Remove only those lines from the
+  Needs you queue without acting on them. Continue at "Cycle" to apply the remaining answers.
+- **More than one:** stop and name each remaining log to the owner. Pick none.
 
 ## Start
 
