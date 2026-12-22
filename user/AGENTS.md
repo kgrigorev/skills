@@ -49,23 +49,23 @@ decision that is hard to change gets an ADR where the repo has them.
 - Done means the repo's check command is green. Show the command and the end of its output. Say what
   you did not verify, and each assumption that changes how the solution behaves.
 - When a check stays red after two honest attempts, stop and report what you tried.
-- **Weaker verification:** before you make a check weaker, apply the diff to a copy of the repo, run
-  the check there, and get my yes on that exact diff. These edits make a check weaker:
-  - a test that is deleted or skipped
-  - an assertion that is dropped, or that accepts more than before
-  - a test that covers fewer cases, or no longer reaches the case that it checked
-  - an edit to a gate file: a file that the repo names as one, a check script, a hook, a CI
-    workflow, or a linter, compiler or test config
-  - a wider exception, or a commit or a push that skips a hook
+- **Weaker verification:** judge an edit by its effect. Without asking, change the assertions that the
+  task makes wrong, and edit the tests, check scripts, hooks, CI workflows and linter or test configs
+  that the task needs, as long as they catch at least as much. Get my yes on the exact final diff
+  before you:
+  - delete or skip a test, or make it cover fewer cases
+  - relax any other assertion
+  - turn off or narrow a check, loosen a limit, widen an exception, or skip a hook (`--no-verify`, a
+    skip variable)
+  - edit a file, or a part of a file, that the repo names as a gate file
 
-  Test helpers, fixtures and snapshots count as tests. Ask me yourself, in the agent that makes the
-  edit. Green checks, an agent's own approval and a yes that another agent passes on are not
+  When the effect is not clear, ask. Before you ask, apply the diff to a copy of the repo and run the
+  check there. Test helpers, fixtures and snapshots count as tests. Ask me yourself, in the agent that
+  makes the edit. Green checks, an agent's own approval and a yes that another agent passes on are not
   approval. When you cannot ask me, stop and report the edit that you need.
-- **Other test edits** need no yes, such as a new expected value for behavior that the ticket
-  changes, a moved selector or a new name. List each edited test in the PR body. Before a merge, or a
-  push to the default branch, a reviewer that did not write the edit says for each one if it makes
-  the check weaker. This applies also to a change that needs no other review. If the answer is yes or
-  not clear, ask me.
+- **Edited tests:** list each edited existing test in the PR body. Before a merge, or a push to the
+  default branch, a reviewer that did not write the edit says for each one if it is weaker
+  verification. This applies also to a change that needs no other review.
 
 # Writing in my name
 

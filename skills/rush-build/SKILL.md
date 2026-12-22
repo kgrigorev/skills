@@ -63,9 +63,9 @@ picks one.
    - the install command, and a test command that the check skips, with the tickets that need it
    - the check command, and that it is green on the default branch (step 1 timed it). When it is
      red, fix the cause in a small PR, push its branch, and make that branch the rush's base, so
-     the rush does not wait for the merge. An edit that makes an existing test weaker needs the
-     owner's approval of the exact diff. Ask the owner to merge the fix PR when its checks pass,
-     while the owner is present
+     the rush does not wait for the merge. A fix that is weaker verification needs the owner's
+     approval of the exact diff. Ask the owner to merge the fix PR when its checks pass, while the
+     owner is present
    - the inner loop: a command that formats one file, a command that tests one package, and a
      command that lints one module. Write each one as a single command that runs from the repo
      root with the check's environment (a `-C` flag, its environment variables), run it in that
@@ -144,8 +144,7 @@ Write for an owner who comes back after hours or days:
 5. The sessions of this run that the owner can archive now.
 
 Use few ticket and blocker IDs; a reader who did not read the log must understand each row.
-Name each existing test that a PR changes. Give the diff of each one that gets weaker, for the
-owner's approval.
+Show the diff of each edit that is weaker verification, for the owner's approval.
 
 ## What a rush proves
 
