@@ -438,6 +438,9 @@ expect 'a marker line outside a hunk is another conflict' 1 \
 stop rule-ours rule-theirs
 expect 'a second ======= line in a hunk is another conflict' 1 \
   'rule.txt: conflict markers it cannot read' "$bin/is-mechanical"
+stop rule-theirs rule-ours
+expect 'an extra ======= line on our side is another conflict' 1 \
+  'rule.txt: conflict markers it cannot read' "$bin/is-mechanical"
 stop fake-ours fake-theirs
 expect 'marker lines that close a hunk early are another conflict' 1 \
   'fake.txt: conflict markers it cannot read' "$bin/is-mechanical"
