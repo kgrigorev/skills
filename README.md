@@ -55,7 +55,8 @@ npx skills update
 To use a clone instead, so edits take effect at once, run `user/install` in it. The script links
 every skill into `~/.claude/skills` and `~/.agents/skills` (and `~/.junie/skills` when Junie is set
 up). It also links `user/AGENTS.md` as the user-wide instructions for Claude Code, Codex and Junie, links each
-`user/claude-rules/*.md` into `~/.claude/rules` (rules for Claude Code only), turns
+`user/claude-rules/*.md` into `~/.claude/rules` (rules for Claude Code only) and each
+`user/claude-agents/*.md` into `~/.claude/agents` (agent types for Claude Code), turns
 off Claude Code's commit and PR attribution, adds `.claude/worktrees/` to git's global ignore file
 (`core.excludesFile`, else `~/.config/git/ignore`), and installs the third-party skills that
 `user/global-skills` pins. The script leaves any file it would replace in place, names it and

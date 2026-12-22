@@ -142,6 +142,10 @@ worktree whose working directory is that worktree when available), and the brief
 below, starts its own reviewers, and reports in 8 lines or less. You keep the log, the
 Needs you queue and the order of merges.
 
+Start each writer with the agent type `loop-writer` when the harness lists it (Claude Code, after
+`user/install`), because it asks for a 1-hour prompt cache, which survives most waits for
+reviewers; else with the repo profile's agent type for code work.
+
 Fill the brief again for each writer. Copy the "Rules" section of the brief word for word. You can
 add a rule after the rules, but keep each rule as the brief gives it.
 

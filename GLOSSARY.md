@@ -24,17 +24,16 @@ One automated check of a repository, such as a format, a lint or a test step. Th
 command**, a hook or a CI workflow runs it.
 
 **Gate file**:
-A file, or a part of a file, that the repository names as a gate file. Check scripts, hooks, CI
-workflows, linter and test configs, and the tests that a change finds in the repository are also
-**Gate files**. Each edit to a **Gate file** is **Weaker verification**. In an **Agent loop**,
-the **Repo profile** lists the **Gate files**. The test-edit **Grant** of the **Kickoff** lets
-the **Writer** and the fixers change existing tests.
+A file, or a part of a file, that the repository names as a gate file. The **Owner** approves
+each edit to it, as for **Weaker verification**. In an **Agent loop**, the **Repo profile** lists
+the **Gate files**. The test-edit **Grant** of the **Kickoff** lets the **Writer** and the fixers
+change existing tests.
 _Avoid_: protected file
 
 **Weaker verification**:
-An edit to a **Gate file**, or a commit or a push that skips a hook. A dropped or relaxed
-assertion, a skipped check and a wider exception are also **Weaker verification**. Only the
-**Owner** approves its exact final diff.
+An edit after which the checks can catch less, or a commit or a push that skips a hook. Examples
+are a deleted or skipped test, a relaxed assertion, a check that is turned off or narrowed, and a
+wider exception. Only the **Owner** approves its exact final diff.
 `user/AGENTS.md` ("Checks") gives the rule.
 
 **Protected path**:
