@@ -28,7 +28,7 @@ A file, or a part of a file, that the repository names as a gate file. Check scr
 workflows, linter and test configs, and the tests that a change finds in the repository are also
 **Gate files**. Each edit to a **Gate file** is **Weaker verification**. In an **Agent loop**,
 the **Repo profile** lists the **Gate files**. The test-edit **Grant** of the **Kickoff** lets
-the **Writer** and the fixers change existing tests.
+the **Writer** change existing tests.
 _Avoid_: protected file
 
 **Weaker verification**:
@@ -149,8 +149,9 @@ gives the causes.
 _Avoid_: pause, hold
 
 **Fail**:
-To end a **Ticket** that the **Agent loop** cannot finish. The causes are the `settle` pass
-limit, two time-outs, and a check that stays red after two fix attempts.
+To end a **Ticket** that the **Agent loop** cannot finish. The causes are a **Finding**
+above Minor that stays open after the last review round, two time-outs, and a check that stays red
+after two fix attempts.
 
 **Ticket cost**:
 The part of the usage, in percent, that the **Agent loop** expects one **Ticket** to take. It

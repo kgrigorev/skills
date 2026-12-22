@@ -55,7 +55,7 @@ one window and whose rows have no "shared" mark. [agent-loop](SKILL.md) "Start" 
 The loop id, the start percent and time, the coordinator's folder, the transcript file of each
 coordinator session, the repo profile, the kickoff
 word for word and each later owner change to it, and for each ticket: its branches, its running agents, its
-settle table (heads, counts, comment URLs), its decisions and its cleanup. For each ticket, the
+review rounds (heads, counts, open findings), its decisions and its cleanup. For each ticket, the
 loop data also holds each "yes <ticket>" answer of the owner with its Needs you line, word for
 word. End with the retro lines: the time of each retro, and each cost seen in the run, with its
 count.

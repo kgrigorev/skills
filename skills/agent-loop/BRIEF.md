@@ -20,19 +20,25 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
 0. Spec: if the ticket changes what users see and has no description of it, a reader writes one
    from <UX rules file>, and corrects each ticket line that the description overrides. It returns
    blocked-by only when the ticket names an open ticket that must land first.
-1. Implement: <a new ticket: run the `frontier` skill on this ticket> <an approved branch: work on
-   that branch; skip frontier's Find, Base and Claim steps, and run its Build, Review and Ship
-   steps> <a quota-stopped resume: continue on <branch> from its logged step with local
-   uncommitted or reserved edits in place, skipping completed `frontier` steps>. For frontier's Base
-   step, make the new branch in your own worktree. Do not add a
-   worktree with `git worktree add`. Make `<check command>` green, plus
+1. Implement: <a new ticket: run the `frontier` skill on this ticket, through its Close step> <an
+   approved branch: work on that branch; skip frontier's Find, Base and Claim steps, and run its
+   Build, Review, Ship and Close steps> <a quota-stopped resume: continue on <branch> from its
+   logged step with local uncommitted or reserved edits in place, skipping completed `frontier`
+   steps. Last review: <head, round, open findings>; without them, start `frontier` step 5 again at
+   round 1>. Each
+   Reviewer starts in its own worktree and checks out the given sha detached. Give it the "Grants"
+   and "Approved items" sections word for word, and each decision made for this ticket. A breach of
+   <UX rules file> is Important. If you cannot start subagents, return `review` with your branch,
+   the head sha and the Reviewer or reader that you need: the coordinator starts it and sends you
+   its findings. For frontier's Base step, make the new branch in your own worktree.
+   Do not add a worktree with `git worktree add`. Make `<check command>` green, plus
    `<area checks>`. <With a usage reading: omit. Without a usage reading: push each green commit
    that holds no reserved edits to your work branch (the draft PR branch if Claim opened one, else
    push your new branch with `git push -u origin <branch>` without opening a draft PR), and land
    later review fixes as normal commits so Ship needs no autosquash on pushed commits. To split
-   into a stack without force-pushing, cut each layer branch from the layer below as you build,
-   or cut lower-layer branches at commit boundaries when no draft PR holds later commits (keeping
-   your work branch as the top PR); if a split would rewrite pushed commits, return `parked` for a
+   into a stack without force-pushing, cut each layer branch from the layer below as you build, or
+   cut lower-layer branches at commit boundaries when no draft PR holds later commits (keeping your
+   work branch as the top PR); if a split would rewrite pushed commits, return `parked` for a
    reserved force-push.> Your PRs have agent review: size them as `pull-request` "Open a PR" says.
    For a reserved change, commit the rest, do not push, remove the reserved diff from your working
    tree, and return `gate-edit` with your branch, the tip sha and the exact diff. If the check
@@ -40,19 +46,14 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
 2. Gate check: on the top head, list the changed files against the default branch and the diff of
    each dependency list. Only approved edits may touch <gate files>. Again before the merge, as its
    own step.
-3. Settle: follow the `settle` skill within its pass limits. Every agent that writes starts in its
-   own worktree and checks out the given sha detached. Give each agent the protected paths
-   (`settle`'s list plus <gate files>), the test-edit grant and the "Approved items" section word
-   for word, and each decision made for this ticket. A breach of <UX rules file> is Important. Do
-   each merge-up of `settle` in your own worktree, not in a worktree that you add with
-   `git worktree add`.
-4. UX review, only when the diff changes what users see: a reader drives the built app
-   (<how to run it>) and reviews it; its fixer fixes every finding, Minor included.
-5. Merge as `settle` says. Immediately before it, run the tree check as the command rule in
-   "Rules" says. Give the full head sha to the merge. If the merge needs a merge without CI or another
-   reserved item, remove your subagents' clean, pushed worktrees and return `settled` with the head
-   sha. The coordinator merges and does step 6.
-6. After the merge: confirm the ticket is closed, run `prune-merged --apply` for each branch and
+3. UX review, only when the diff changes what users see: a reader drives the built app
+   (<how to run it>) and reviews it. Fix every finding, Minor included. `frontier` step 5 tells how
+   these commits are reviewed.
+4. Merge as `frontier` step 8 says, with each merge-up in your own worktree. Run its
+   head check as the command rule in "Rules" says. Give the full head sha to the merge. If
+   the merge needs a merge without CI or another reserved item, remove your subagents' clean, pushed
+   worktrees and return `ready` with the head sha. The coordinator merges and does step 5.
+5. After the merge: confirm the ticket is closed, run `prune-merged --apply` for each branch and
    for your subagents' branches, and remove your subagents' clean worktrees. Then have a reader
    correct each open ticket that the merge made false and sort each Minor finding that a later
    ticket would meet. The reader searches the open tickets and the repo's record of rejected
@@ -68,8 +69,8 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
 ticket, each "yes <ticket>" answer of the owner with its Needs you line, word for word. Or: none.>
 
 ## Reserved
-<The kickoff's reserved items, word for word.> Park as step 1 says, or return `settled` as step 5 says.
-The coordinator does each reserved action that the owner approves. After a reserved change, it
+<The kickoff's reserved items, word for word.> Park as step 1 says, or return `ready` as step 4
+says. The coordinator does each reserved action that the owner approves. After a reserved change, it
 tells you to continue from the sha that it pushed: fast-forward your branch to that sha first.
 
 ## Rules
@@ -77,7 +78,7 @@ tells you to continue from the sha that it pushed: fast-forward your branch to t
 - Write files with your file tool in a `mktemp -d` folder.
 - Run each `git`, `gh`, `glab`, check or cleanup command as the only command of one shell call,
   from your worktree, with message or body files written by your file tool. Keep loops and heredocs
-  out of the call; keep `&&` chains out except for `settle`'s `holds-tip ... &&` merge chain. For
+  out of the call; keep `&&` chains out except for `frontier`'s `holds-tip ... &&` merge chain. For
   `git`, use literal arguments with no `git -c`, `$(...)` or shell variables, and keep `cd` out.
   When the harness cannot set a subagent's working directory to its worktree: use standalone
   `git -C <worktree>` for `git`; pass `-R <owner>/<repo>` (or literal `<owner>/<repo>` in `gh api`,
@@ -89,11 +90,12 @@ tells you to continue from the sha that it pushed: fast-forward your branch to t
   each subagent that you start.
 - If the harness tells you to split a refused call, split it and run the parts. After a different
   refusal, return `parked` with the command and the cause.
-- Keep `settle`'s pass limits; never wait for the owner.
+- Keep `frontier`'s round limits; never wait for the owner.
 - Delete a branch only after its push succeeded or its PR merged.
 
 ## Report (8 lines or less)
-Outcome (`merged`, `settled`, `parked`, `failed`, `gate-edit`, `red`, `blocked-by`), PR URLs, merged sha,
-settle passes and counts, decisions, filed and commented tickets, dropped findings, and one plain
-sentence on what a user can now do (or "No change for users: ...").
+Outcome (`merged`, `ready`, `review`, `parked`, `failed`, `gate-edit`, `red`, `blocked-by`), PR
+URLs, merged sha, review rounds with their heads and counts, each open finding with your fix,
+decisions, filed and commented tickets, dropped findings, and one plain sentence on what a user can
+now do (or "No change for users: ...").
 ```

@@ -18,13 +18,13 @@ Agent loop on <owner/repo>, ticket set <ticket set>. Agreed with the owner on <U
 
 ## Grants for this loop
 
-- Merge a PR or stack when settle reports it settled, the check is green, the gate check passes
-  and all CI checks pass. I do not review these PRs.
-- Merge without CI: when the CI checks of a settled PR or stack do not start, the coordinator
+- Merge a PR or stack when its last review round reports no Critical and no Important finding, the
+  check is green, the gate check passes and all CI checks pass. I do not review these PRs.
+- Merge without CI: when the CI checks of such a PR or stack do not start, the coordinator
   merges it with a normal merge after `<check command>` and `<area checks>` pass on its top head
   merged with the default branch. When the merge stops, the ticket goes to Needs you.
-- Test edits: the writer and the fixers may modify existing tests, snapshots and test fixtures for
-  the behavior that the ticket asks for. They must not delete or skip a test, and must not relax an
+- Test edits: the writer may modify existing tests, snapshots and test fixtures for
+  the behavior that the ticket asks for. It must not delete or skip a test, and must not relax an
   assertion unless the ticket asks for it. This grant wins over a ticket line that says to ask me
   before such an edit.
 - Decisions: decide routine questions yourself and record each one.

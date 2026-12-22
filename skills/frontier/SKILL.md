@@ -1,6 +1,6 @@
 ---
 name: frontier
-description: Ship the frontier ticket of a ticket set, from claim to PRs ready for review. Use when the owner or an agent-loop writer asks to ship the next ready ticket of a ticket set, or one named ticket.
+description: Ship the frontier ticket of a ticket set, from claim to PRs ready for review, and merge them when the owner or the brief says so. Use when the owner or an agent-loop writer asks to ship the next ready ticket of a ticket set, or one named ticket.
 argument-hint: <ticket set or ticket>
 ---
 
@@ -56,19 +56,67 @@ state -q .state` must print `OPEN`.
 
    Keep build commits local until step 6. When a reviewer runs before a commit, tell it if the
    gate is running or has passed on that tree. Done when every criterion holds and the gate passes.
-5. **Review:** give `code-review` the ticket as the spec and `origin/<default branch>` as the
-   fixed point. Fix and review again, at most 3 rounds. Make each fix a
+5. **Review:** run review rounds until one reports no Critical and no Important finding, at most 3.
+   This is the only review loop of the ticket.
+   - **Round 1:** for product code, SQL or infrastructure, give `code-review` the ticket as the
+     spec and `origin/<default branch>` as the fixed point. It starts two Reviewers. For agent
+     text, tooling, config or docs, start one Reviewer with both of its briefs. A docs change of a
+     few lines needs only the check command. When step 6 will cut a stack, run round 1 on the range
+     of each layer, then one Reviewer reads the complete range for problems between layers.
+   - **Later rounds:** one fresh Reviewer reads the commits of each changed branch since its last
+     review, with only the conflict resolutions of the merges:
+     `git log -p --first-parent --remerge-diff <last reviewed commit>..<branch>`. After the rebase
+     of step 6, the last reviewed commit of each branch is its rebased head, because the tree is
+     unchanged. Give the Reviewer the findings of the round before and your evidence for each
+     finding that you reject. It says for each one if it is closed.
+
+   Give each Reviewer a worktree of its own, detached at the head, and add this to its brief:
+
+   > Quote the line of the ticket, the standards or the ADR that the code breaks. Run the code to
+   > break it: races, wrong input, a second caller. The check command is green on this head, so run
+   > only the tests that a finding needs. Give each finding a level. Critical: wrong behavior, data
+   > loss, a security hole, an unmet requirement. Important: a real defect on an edge or error path,
+   > a missing test for new behavior, a breach of a repo rule. Minor: all else, and always wording,
+   > PR text and ticket bookkeeping.
+
+   Fix each Critical and Important finding for every input of the same kind. Fix a Minor finding
+   only together with them: after a clean round, list it. Make each fix a
    `git commit --fixup=<commit>` of the commit it corrects, and correct only commits above the
-   `<base>` of step 6. Then list what is left, with the reason for each finding you reject.
-   Done when a round finds no new finding, or after 3 rounds.
+   `<base>` of step 6. A fix of a pushed commit is a normal commit. A later commit that changes
+   code or tests, SQL, config and agent text included, gets later rounds of its own, at most 2.
+   Done when the last round reports no Critical and no Important finding and no such commit came
+   after it, or when "Rounds" below stops you.
 6. **Ship:** run `git rebase --autosquash <base>`, where `<base>` is the pushed claim commit, or
    the branch point when the claim pushed nothing. The rebase changes only local commits, so no
    push needs `--force`. Open the PRs with the `pull-request` skill: one PR, or a stack when the
    change is over its budget. A draft PR from step 3 is the bottom PR. Done when
-   `git log <base>..HEAD` shows no `fixup!` subject and each PR is ready for review.
+   `git log <base>..HEAD` shows no `fixup!` subject, the rebase left the tree of the head
+   unchanged, and each PR is ready for review.
 7. **Close:** close the ticket as the tracker doc says. If the close changes a file, commit it
    on the top PR branch and push. A fix pushed after this step updates what the close step
    wrote, in the same push. Done when the tracker doc's close is complete and pushed.
+8. **Merge:** only when the owner's words or your writer brief give the merge. Otherwise, stop
+   with the PRs ready for review.
+   1. Run `git fetch origin`. When the bottom branch does not hold the tip of the default branch,
+      merge the default branch into it and merge up each layer (`pull-request` `STACKS.md`). In a
+      conflict, keep each statement, check and test of both sides that is still true. For
+      each of these merges, when `git show --format= --remerge-diff <merge>` prints a diff, the
+      merge is a later commit of step 5, and its Reviewer reads that output. A merge that prints
+      nothing needs no review.
+   2. Run the check command on the top head, and give the end of its output in your reply. Then push
+      each branch that changed.
+   3. Head check: run `git fetch origin`. The top `origin/<branch>` must be the head that the
+      check passed on, and hold each lower one (`git merge-base --is-ancestor`). Otherwise, stop:
+      another push is on a branch.
+   4. Merge that head as `pull-request` says for one PR or for a stack. Start the merge command, or
+      its `msg=` line, with
+      `<settle skill dir>/scripts/holds-tip <default branch> <top head> &&`; for a stack that merges
+      one PR at a time, only before the first merge. Exit 1 means that the default branch moved: go
+      back to 1. A third exit 1, or exit 2, stops you.
+   5. Run `prune-merged` as `pull-request` "Clean up" says.
+
+   Done when the platform shows each PR as merged and its "Merge a stack" tree check, for a stack,
+   passes.
 
 ## Stop and ask
 
@@ -79,6 +127,11 @@ Quote the exact words at stake, and stop until the owner answers:
 - **Seams:** two seam designs compete and the ticket picks neither.
 - **Criterion:** one cannot be met as written.
 - **Weaker verification:** a test, check or gate would get weaker or be skipped.
+- **No Reviewer:** the harness cannot start one, and no coordinator starts it for you. Merge
+  nothing.
+- **Rounds:** a Critical or Important finding is open after the last round. Merge nothing. Give each
+  one with its defect, its file and line, and the fix that you recommend. When fixes broke the same
+  part two times in a row, recommend a new design of that part.
 - **No split:** a PR over the budget has no self-contained split.
 - **Force-push:** a push would need `--force`.
 - **`implement` changed:** `~/.agents/skills/implement/SKILL.md` is missing, or it no longer calls
