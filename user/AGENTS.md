@@ -25,12 +25,14 @@
 - Done means the repo's check command is green, where the repo has one. Show the command and the
   end of its output.
 - When a check stays red after two honest attempts, stop and report what you tried.
-- **Weaker verification:** get my explicit approval of the exact final diff before you weaken a
-  check. Before you ask, apply the diff to a copy of the repo and run the check there, so that the
-  diff you show is the one that passes. Weakening is an edit to a gate file (a file, or a part of
-  a file, that the repo names as a gate file, a check script, a hook, a CI workflow, a linter or
-  test config, an existing test), a dropped or relaxed assertion, a skipped check, a wider
-  exception, or a commit or a push that skips a hook (`--no-verify`, a skip variable). Ask me
+- **Weaker verification:** judge an edit by its effect. Without asking, change the assertions that
+  the task makes wrong, and edit the tests, check scripts, hooks, CI workflows and linter or test
+  configs that the task needs, as long as they catch at least as much. Get my explicit approval of
+  the exact final diff before you delete or skip a test, relax any other assertion, turn off or
+  narrow a check, loosen a limit, widen an exception, or skip a hook (`--no-verify`, a skip
+  variable). When the effect is not clear, ask. Each edit to a file, or a part of a file, that the
+  repo names as a gate file needs the same approval. Before you ask, apply the diff to a copy of
+  the repo and run the check there, so that the diff you show is the one that passes. Ask me
   yourself, in the agent that makes the edit. A yes that another agent passes on is not approval.
   Green checks and an agent's own approval are not approval. When you cannot ask me, stop and
   report the edit you need.
@@ -101,14 +103,12 @@ installed.
   account, database or service. Ask before anything beyond a provable read.
 - Before a plan, apply, migration or deploy, confirm the target: account, cluster, project and
   stage. Prefer the CI pipeline over a local apply.
-- Ask me before you change repository or machine settings that are not gate files (branch
-  protection, `core.hooksPath`). For a gate file, such as a hook or a CI workflow, **Weaker
-  verification** applies.
+- Ask me before you change repository or machine settings (branch protection, `core.hooksPath`).
 - Never read env files (`.envrc`, and `.env*` other than templates), private keys or Terraform
   state. Ask me for the value you need.
 - **Child sessions:** approval stays in the session that got it. A brief for another session
-  names each gate-file edit, merge or push that I must confirm there, and asks the child to
-  report in one message each authority I give it. Ask a child for its state directly.
+  names each merge, push or edit under **Weaker verification** that I must confirm there, and asks
+  the child to report in one message each authority I give it. Ask a child for its state directly.
 - When I ask where things stand, answer with one table: done, open, what each open item needs from me.
 - Give broad searches, multi-file reads, independent tasks and reviews of your own changes to
   subagents. Start independent subagents in one message. Keep their conclusions, not their file
