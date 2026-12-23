@@ -10,7 +10,8 @@
 set -eu
 repo=$(cd "$(dirname "$0")/.." && pwd -P)
 
-"$repo/user/install"
+# The variable makes user/install link the cloud rules, also when the setup runs before a session.
+CLAUDE_CODE_REMOTE=true "$repo/user/install"
 
 PATH=$HOME/.local/bin:$PATH
 # The mise version matches the one of the CI workflows.
@@ -29,7 +30,7 @@ for name in aeon skills kesk trmn; do
 done
 
 # aeon checks that its archive tags exist, and the cloud clone has none. The repo is private and
-# the build has no GitHub login, so this fetch can fail. user/claude-rules/cloud.md fetches the
+# the build has no GitHub login, so this fetch can fail. user/claude-cloud.md fetches the
 # tags again before the first reply of each session.
 if [ -d aeon ]; then
   git -C aeon fetch -q origin 'refs/tags/archive/*:refs/tags/archive/*' ||

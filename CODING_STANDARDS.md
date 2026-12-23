@@ -2,7 +2,7 @@
 
 Rules for writing and reviewing changes in this repository. Apply every rule below whose path and artefact match the diff, and skip what `scripts/check`, `.githooks/` or `.github/workflows/` already enforce.
 
-## Agent documents (`AGENTS.md`, `user/AGENTS.md`, `user/claude-rules/*.md`, `CLAUDE.md`, `CODING_STANDARDS.md`, `skills/**/SKILL.md`, disclosed skill `.md` files, `skills/scaffold/_shared/AGENTS.tail.md`, `skills/scaffold/**/AGENTS.md.tmpl`)
+## Agent documents (`AGENTS.md`, `user/AGENTS.md`, `user/claude-rules/*.md`, `user/claude-cloud.md`, `CLAUDE.md`, `CODING_STANDARDS.md`, `skills/**/SKILL.md`, disclosed skill `.md` files, `skills/scaffold/_shared/AGENTS.tail.md`, `skills/scaffold/**/AGENTS.md.tmpl`)
 
 - **Progressive disclosure**: inline what every run uses, and push platform-, stack- or mode-specific reference into disclosed files behind a context pointer.
 - **Context pointers**: in model-invoked `SKILL.md` `description` fields, `AGENTS.md` lines and links to disclosed files, front-load the trigger word, keep one trigger per distinct branch, and cut detail the target already carries. On skills only the human invokes, set `disable-model-invocation: true` and write `description` as a one-line human summary without trigger lists. A skill that a `/loop` wake or a subagent runs is model-invoked: a scheduled fire and a subagent cannot run a skill with that flag. Such a skill also leaves out `allow_implicit_invocation: false` in `agents/openai.yaml`, the same flag for Codex.

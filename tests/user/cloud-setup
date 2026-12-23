@@ -24,7 +24,7 @@ mkdir -p "$skills/user"
 cp "$src/user/cloud-setup" "$skills/user/"
 cat >"$skills/user/install" <<'EOF'
 #!/bin/sh
-echo "user/install" >>"$LOG"
+echo "user/install remote=${CLAUDE_CODE_REMOTE:-}" >>"$LOG"
 EOF
 chmod +x "$skills/user/install"
 
@@ -98,7 +98,7 @@ export LOG
 home=$root/home1
 mkdir "$home"
 check 'first run exits 0' 'run "$home"'
-check 'user/install runs first' '[ "$(sed -n 1p "$LOG")" = user/install ]'
+check 'user/install runs first, with the cloud variable' '[ "$(sed -n 1p "$LOG")" = "user/install remote=true" ]'
 check 'mise is installed when missing, at a pinned version' 'grep -Eqx "mise installer v[0-9.]+" "$LOG"'
 for repo in aeon skills kesk trmn; do
   check "$repo trusts its mise.toml and installs its tools" \
