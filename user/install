@@ -92,6 +92,8 @@ link_files() {
 # Claude Code rules and agents.
 link_files user/claude-rules "$claude/rules" rule
 link_files user/claude-agents "$claude/agents" agent
+# Only a cloud session needs these rules, so a local session does not load them.
+[ "${CLAUDE_CODE_REMOTE:-}" != true ] || link "$repo/user/claude-cloud.md" "$claude/rules/cloud.md"
 
 # Claude Code settings: empty commit and PR text, no session link, and the SessionStart hook
 # user/session-start, so a local session gets the skills of the remote. The hook replaces an earlier

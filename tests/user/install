@@ -13,7 +13,7 @@ export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com
 export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 # The script reads these; the caller's values must not lead it to real config folders.
-unset CLAUDE_CONFIG_DIR CODEX_HOME XDG_STATE_HOME XDG_CONFIG_HOME
+unset CLAUDE_CONFIG_DIR CODEX_HOME XDG_STATE_HOME XDG_CONFIG_HOME CLAUDE_CODE_REMOTE
 fails=0
 ok() { echo "ok   $1"; }
 fail() { echo "FAIL $1" >&2; fails=$((fails + 1)); }
@@ -30,6 +30,7 @@ printf '# pins\nhttps://github.com/obra/superpowers/tree/%s/skills requesting-co
 echo rule one >"$main/user/claude-rules/one.md"
 echo rule two >"$main/user/claude-rules/two.md"
 echo rule three >"$main/user/claude-rules/three.md"
+echo cloud rule >"$main/user/claude-cloud.md"
 echo agent one >"$main/user/claude-agents/one.md"
 echo agent two >"$main/user/claude-agents/two.md"
 echo skill >"$main/skills/commit/SKILL.md"
@@ -104,6 +105,7 @@ done
 for agent in one two; do
   check "agents/$agent.md links to the main checkout" '[ "$(readlink "$home/.claude/agents/'$agent'.md")" = "$main/user/claude-agents/'$agent'.md" ]'
 done
+check 'a local run links no cloud rules' '[ ! -e "$home/.claude/rules/cloud.md" ]'
 check 'CLAUDE.md imports the shared file' '[ "$(cat "$home/.claude/CLAUDE.md")" = "@~/.agents/AGENTS.md" ]'
 check 'settings keep their other keys' 'grep -q "\"theme\" : \"dark\"" "$home/.claude/settings.json"'
 check 'settings keep non-ASCII text' 'perl -MJSON::PP -e "local \$/; my \$s = decode_json(<>); exit !(\$s->{name} eq qq(caf\x{e9}) && \$s->{han} eq qq(\x{4e2d}))" "$home/.claude/settings.json"'
@@ -251,6 +253,13 @@ check 'the link of a kept rule stays' '[ -L "$home/.claude/rules/one.md" ]'
 check 'the link of a dropped agent is removed' '[ ! -e "$home/.claude/agents/two.md" ] && [ ! -L "$home/.claude/agents/two.md" ]'
 check 'a broken agents link to another place stays' '[ -L "$home/.claude/agents/foreign.md" ]'
 check 'the link of a kept agent stays' '[ -L "$home/.claude/agents/one.md" ]'
+
+# In a cloud session the rules file has a link, also when an old link to user/claude-rules is there.
+ln -s "$main/user/claude-rules/cloud.md" "$home/.claude/rules/cloud.md"
+check 'a cloud run exits 0' '(CLAUDE_CODE_REMOTE=true; export CLAUDE_CODE_REMOTE; run "$home")'
+check 'a cloud run links the cloud rules in place of the old link' \
+  '[ "$(readlink "$home/.claude/rules/cloud.md")" = "$main/user/claude-cloud.md" ]'
+check 'a second cloud run exits 0' '(CLAUDE_CODE_REMOTE=true; export CLAUDE_CODE_REMOTE; run "$home")'
 
 # Git's global ignore file in other places: a new home, XDG_CONFIG_HOME, and a core.excludesFile
 # that an included config file sets.
