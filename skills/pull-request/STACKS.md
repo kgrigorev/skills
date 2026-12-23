@@ -1,41 +1,31 @@
 # Stacked PRs
 
-A stack is a chain of PRs, each based on the branch below it. Every layer stays one concern
-within the budget in [`SKILL.md`](SKILL.md) "Open a PR", and reviewers read them in order. The
-commands for each step are in the platform file ([`GITHUB.md`](GITHUB.md) or
-[`GITLAB.md`](GITLAB.md)).
+A stack is a chain of PRs, each based on the branch below it, and reviewers read them in order.
+[`SKILL.md`](SKILL.md) "Open a PR" names the only cases for a stack. The commands for each step are
+in the platform file ([`GITHUB.md`](GITHUB.md) or [`GITLAB.md`](GITLAB.md)).
 
-## Size a stack
+## Budget for a person
 
-The PR's reviewer sets the budget (SKILL.md "Open a PR"). With agent review, each layer is one
-whole concern at any line count: stack only concerns that depend on each other, cut at the
-natural boundaries below. The line counts and tiers in the rest of this section are for human
-review. With either reviewer, a stack of more than 5 layers needs the owner's OK, as **Too big**
-step 3 says.
+This budget is only for a PR that a person reviews. It is the repo's own line counter and size
+limit when it names them (in its `AGENTS.md`, its scripts or its CI size job). For what it does not
+name, use these: aim for about 200 changed lines and at most about 20 files. A PR may grow to 300
+lines to keep one concern whole, and only its own tests take it past 300.
 
-Fewer, fuller layers review faster: each layer adds a wait between approval and merge. Count the
-whole change as in SKILL.md "Open a PR", over `origin/<default branch>...<top branch>`, and pick
-the stack by its size; the line count decides the tier. The **ceiling** is the repo's own size
-limit when it names one, else 300 lines (SKILL.md "Open a PR"). The tier bounds are multiples of
-the ceiling; at 300 lines they are 600 and 1,500:
+Without a repo counter, count with `git diff --stat -C --diff-filter=d origin/<base>...HEAD`, where
+the base is the default branch, or the branch below in a stack: added plus deleted lines, tests
+included. Pure deletions (`--diff-filter=d`), moves and copies (`-C`) already count as zero; leave
+generated files and lockfiles out with `':!<path>'` pathspecs.
 
-- **Focused** (up to about twice the ceiling, usually one capability): 1 to 3 layers. Grow a
-  layer up to the ceiling to stay within 3. Split for a concern, never just to add a layer.
-- **Large** (about two to five times the ceiling): up to 5 layers. Grow layers toward the
-  ceiling before you add another.
-- **Too big** (it cannot fit in 5 layers within the budget): the work was cut too big. Split it
-  into smaller pieces, in this order, and take the first that fits:
-  1. Pieces that do not depend on each other go out as separate PRs or stacks against the
-     default branch.
-  2. Dependent pieces go out as sequential stacks: land the foundation stack first, then start
-     the next stack from the default branch.
-  3. A stack past 5 layers needs a very good reason: a strict dependency chain where every cut
-     is a natural boundary and every non-bulk layer is at the ceiling. State the reason to the
-     owner and wait for their OK before you build it, then name the reason in the bottom PR's
-     body.
+## Cut the layers
 
-Slice by dependency: each layer builds and passes the checks on its own. Cut layers only at
-**natural boundaries**, and merge neighbouring layers across any other line:
+When the owner asks for a stack of tickets, each ticket is one layer. When you split one ticket for a
+person, use as few layers as the budget allows, because each layer adds a wait between approval and
+merge. Parts that do not depend on each other are separate PRs from the default branch. A stack of
+more than 5 layers needs the owner's OK before you build it: give the reason, and name it in the
+body of the bottom PR.
+
+Each layer builds and passes the checks on its own, and its tests stay with the code they cover.
+Cut a ticket only at **natural boundaries**:
 
 - a refactor or preparation step before the feature
 - mechanical bulk (moves, copies, generated files), in a layer of its own
@@ -44,10 +34,8 @@ Slice by dependency: each layer builds and passes the checks on its own. Cut lay
 - a schema, data or config migration
 - the wiring or switch that turns the feature on, at the top
 
-Tests stay in the layer with the code they cover. A mechanical-bulk layer counts as a layer. Its
-lines are exempt from the budget only when the count in use leaves them out, as the `git diff`
-count in SKILL.md does. Done when the stack fits its size, every cut is one of these
-boundaries, and each layer builds and passes the checks on its own.
+Done when every cut is one of these boundaries or the line between two tickets, each layer that a
+person reviews is within the budget, and each layer passes the checks on its own.
 
 ## Build a stack
 

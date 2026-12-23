@@ -47,12 +47,11 @@ names the PR, its commits and the default branch, and asks for one row per claim
    5, the story table of the skill's step 6, the cause counts, one row per plan gap with its ID (the
    log's or the `H` ID, or one you give) and its source, the test-edit verdicts, the method lessons
    and the decisions. Copy the rush log and the rush brief next to it. Then correct the spec and the
-   tickets that are not held, as small PRs, one concern each, through the repo's PR rules. Have an
-   independent agent fact-check each PR's claims against the code before you open it. Where the
-   tickets are tracker issues, a correction is one issue edit per concern, and `analysis.md` goes to
-   the project's docs or research folder. Then write into each row of `analysis.md` the PR, issue
-   edit or owner decision that corrects it. When the owner answers while the PRs are open, add each
-   answer as a commit to the PR that edits those lines, and fact-check it again. An answer that no
-   open PR covers gets a new small PR, and its row in `analysis.md` names that PR. An answer pushed
-   to a PR that the owner already approved needs a new merge question. Done when each plan gap has a
-   PR or an owner decision named in its row, and each PR passed the fact-check.
+   tickets that are not held, as one PR with one commit for each concern, through the repo's PR
+   rules. Have an independent agent fact-check its claims against the code before you open it. Where
+   the tickets are tracker issues, a correction is one issue edit per concern, and `analysis.md`
+   goes to the project's docs or research folder. Then write into each row of `analysis.md` the PR, issue
+   edit or owner decision that corrects it. When the owner answers while the PR is open, add each
+   answer as a commit to it, and fact-check it again. The answers that come after the merge get one
+   new PR, and their rows in `analysis.md` name it. An answer pushed to a PR that the owner already
+   approved needs a new merge question. Done when each plan gap has a PR, an issue edit or an owner decision named in its row, and each PR passed the fact-check.

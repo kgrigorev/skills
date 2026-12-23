@@ -48,8 +48,9 @@ Done when you asked each question, and the check command is green on the top hea
 
 Do `frontier` step 5. You are its writer, and the PRs of a stack are its layers. The differences:
 
-- **Range:** round 1 reads `origin/<base>...origin/<head.ref>` of each PR. For a stack, one more
-  Reviewer then reads the complete range from the default branch to the top.
+- **Range:** round 1 reads `origin/<base>...origin/<head.ref>` of each PR, in parts when
+  that step says so. For a stack, one more Reviewer then reads the complete range from the
+  default branch to the top.
 - **Markdown only:** when no agent follows the changed files as instructions, one fresh subagent
   runs `fact-check` on the diff in place of the review rounds. Fix what it finds; its record names
   the fixed head and counts only what is still open.

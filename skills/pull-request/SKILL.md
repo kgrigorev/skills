@@ -22,24 +22,23 @@ every `gh` and `glab` command.
 
 ## Open a PR
 
-1. **Scope.** One concern. Name the PR's reviewer first, because the reviewer sets the budget:
-   - **Human review:** the owner's words, your brief or the repo's docs say that a person reviews
-     the PR. The budget is the repo's own line counter and size limit when it names them (in its
-     `AGENTS.md`, its scripts or its CI size job). For what it does not name, use these: aim for
-     about 200 changed lines and at most about 20 files; a PR may grow to 300 lines to keep one
-     concern whole, and only its own tests take it past 300.
-   - **Agent review:** every other PR. The budget is one whole concern in one PR, its tests and
-     docs included, at any line count. Size it so that one fresh reviewer agent can read the
-     whole diff and the code it touches, run its tests and check each claim critically. When one
-     reviewer cannot do that, split the work into smaller concerns.
+1. **Scope.** One ticket is one PR, at any size: its code, its tests and its docs. Without a ticket,
+   one request of the owner is one PR; a part that has nothing to do with the rest goes in a PR of
+   its own from the default branch. Commit each self-contained step on its own, so that a reviewer
+   can read a large PR in steps. Two cases are different:
+   - **Live first:** one part must run in production before the next one is safe, such as a
+     migration in two steps. These are two tickets. When one ticket holds both, split it before you
+     build: move the second part word for word to a new ticket in the `needs-info` role, which asks
+     the owner if the first part runs in production. Each ticket that needs the second part is then
+     blocked by the new ticket. Without a ticket, ship the first part and tell the owner what is
+     left.
+   - **Stack:** only when the owner asks for one, or when a person reviews the PR and it is over the
+     budget in [`STACKS.md`](STACKS.md). Read that file first. A person reviews a PR only when the
+     owner's words, your brief or the repo's docs say so. A ticket that builds on an open PR waits
+     for the merge.
 
-   Without a repo counter, count with `git diff --stat -C --diff-filter=d origin/<base>...HEAD`,
-   where the base is the default branch, or the branch below in a stack: added plus deleted
-   lines, tests included. Pure deletions (`--diff-filter=d`), moves and copies (`-C`) already
-   count as zero; leave generated files and lockfiles out with `':!<path>'` pathspecs. Split a PR
-   that spreads over several unrelated directories, whatever its size and reviewer. For work over
-   the budget read [`STACKS.md`](STACKS.md) and split it. Done when you have named the reviewer
-   and each PR is one concern within its budget.
+   Done when you can name the one ticket or request of each PR, and each stack has one of these
+   reasons.
 2. **Template.** Read the repo's PR template now, even if you read it earlier; the platform file
    says where it lives. It is the format. Fill its slots in order and add no sections. Decision
    lines (step 4) are not a section. Without a template, write three short paragraphs of prose:
