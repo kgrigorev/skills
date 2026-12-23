@@ -118,8 +118,8 @@ picks one.
    the **payoff check** in the ticket set. The payoff check's body is [PAYOFF.md](PAYOFF.md)
    filled, its costs come from the usage readings of step 2 and the paid turns, and it is
    `ready-for-human` with no blocker links, because a ticket dropped later would block it; the
-   owner starts it when the other tickets of the set are closed. Where tickets are files, each
-   record is a PR. After the last of these commits, merge all open PRs of the run (the fix PR of
+   owner starts it when the other tickets of the set are closed. Where tickets are files, all the
+   new tickets go in one PR. After the last of these commits, merge all open PRs of the run (the fix PR of
    step 2 too, if it is still open) into one scratch tree, base first and then by PR number, and
    run the check command and the repo's docs check, if it has one, on the result. When it is
    green, ask for all the merges in one message, in that order, so that one merge round lands

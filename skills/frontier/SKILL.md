@@ -1,6 +1,6 @@
 ---
 name: frontier
-description: Ship the frontier ticket of a ticket set, from claim to PRs ready for review, and merge them when the owner or the brief says so. Use when the owner or an agent-loop writer asks to ship the next ready ticket of a ticket set, or one named ticket.
+description: Ship the frontier ticket of a ticket set, from claim to a PR ready for review, and merge it when the owner or the brief says so. Use when the owner or an agent-loop writer asks to ship the next ready ticket of a ticket set, or one named ticket.
 argument-hint: <ticket set or ticket>
 ---
 
@@ -41,8 +41,9 @@ state -q .state` must print `OPEN`.
    it has one. Done when the worktree is on the new branch and the setup command, if the
    project has one, passes there.
 3. **Claim:** claim the ticket before any other work. If the claim changes a file, commit it,
-   push, and open a draft PR with the `pull-request` skill. Done when the tracker shows the
-   ticket as taken.
+   push, and open a draft PR with the `pull-request` skill. When one part of the ticket must run in
+   production before the next one is safe, split the ticket now, as "Live first" of that skill says.
+   Done when the tracker shows the ticket as taken.
 4. **Build:** read `~/.agents/skills/implement/SKILL.md` and do its steps on the ticket. Its
    ticket fetch is step 1, and its `code-review` call is step 5. Use its
    `tdd` seams, but pick them yourself and name each in the PR with what it misses. Make one
@@ -61,8 +62,10 @@ state -q .state` must print `OPEN`.
    - **Round 1:** for product code, SQL or infrastructure, give `code-review` the ticket as the
      spec and `origin/<default branch>` as the fixed point. It starts two Reviewers. For agent
      text, tooling, config or docs, start one Reviewer with both of its briefs. A docs change of a
-     few lines needs only the check command. When step 6 will cut a stack, run round 1 on the range
-     of each layer, then one Reviewer reads the complete range for problems between layers.
+     few lines needs only the check command. When the diff is too big for one Reviewer to read in
+     full and check each claim, divide its files into parts. Then, in place of the
+     Reviewers above, one Reviewer with both briefs reads each part, and one more checks each
+     criterion of the ticket and the problems between the parts.
    - **Later rounds:** one fresh Reviewer reads the commits of each changed branch since its last
      review, with only the conflict resolutions of the merges:
      `git log -p --first-parent --remerge-diff <last reviewed commit>..<branch>`. After the rebase
@@ -90,13 +93,14 @@ state -q .state` must print `OPEN`.
    after it, or when "Rounds" below stops you.
 6. **Ship:** run `git rebase --autosquash <base>`, where `<base>` is the pushed claim commit, or
    the branch point when the claim pushed nothing. The rebase changes only local commits, so no
-   push needs `--force`. Open the PRs with the `pull-request` skill: one PR, or a stack when the
-   change is over its budget. A draft PR from step 3 is the bottom PR. Done when
+   push needs `--force`. Open the PR with the `pull-request` skill: one PR for the ticket, at any
+   size, or mark the draft PR from step 3 as ready. When you split the ticket into a stack, the
+   draft PR is the bottom PR. Done when
    `git log <base>..HEAD` shows no `fixup!` subject, the rebase left the tree of the head
    unchanged, and each PR is ready for review.
 7. **Close:** close the ticket as the tracker doc says. If the close changes a file, commit it
-   on the top PR branch and push. A fix pushed after this step updates what the close step
-   wrote, in the same push. Done when the tracker doc's close is complete and pushed.
+   on the PR branch (the top one when you split the ticket) and push. A fix pushed after this step updates what
+   the close step wrote, in the same push. Done when the tracker doc's close is complete and pushed.
 8. **Merge:** only when the owner's words or your writer brief give the merge. Otherwise, stop
    with the PRs ready for review.
    1. Run `git fetch origin`. When the bottom branch does not hold the tip of the default branch,
@@ -134,9 +138,10 @@ Quote the exact words at stake, and stop until the owner answers:
 - **Rounds:** a Critical or Important finding is open after the last round. Merge nothing. Give each
   one with its defect, its file and line, and the fix that you recommend. When fixes broke the same
   part two times in a row, recommend a new design of that part.
-- **No split:** a PR over the budget has no self-contained split.
+- **No split:** a PR that a person reviews is over its budget and has no self-contained split.
 - **Force-push:** a push would need `--force`.
 - **`implement` changed:** `~/.agents/skills/implement/SKILL.md` is missing, or it no longer calls
   `tdd` and `code-review`.
 
-Every criterion stays as written, and every test keeps its strength, until the owner answers.
+Every criterion stays as written, also when a split moves it to a new ticket, and every test keeps
+its strength, until the owner answers.

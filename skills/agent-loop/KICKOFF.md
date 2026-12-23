@@ -29,8 +29,7 @@ Agent loop on <owner/repo>, ticket set <ticket set>. Agreed with the owner on <U
   an existing test.
 - Decisions: decide routine questions yourself and record each one.
 - Tickets: claim, release, label and comment on tickets, and create tickets.
-- Stacks: rebase and resubmit the loop's own stacks; merge the default branch into a stack's
-  bottom branch with a merge commit.
+- Updates: merge the default branch into a PR's branch with a merge commit.
 - Cleanup: remove merged branches and the loop's clean, pushed worktrees with prune-merged.
 
 ## Reserved for me
@@ -40,7 +39,7 @@ Each goes to the "Needs you" queue with the exact diff:
 - A change to a gate file of the repo profile, a new dependency, a deleted or
   skipped test, a weaker test that the grants do not allow.
 - An admin merge, a change to branch protection or required checks, a skipped hook or check, a
-  merge without CI that the grants do not allow, any other force-push.
+  merge without CI that the grants do not allow, a force-push.
 - Work outside this repo. <Other items.>
 
 ## Start state

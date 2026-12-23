@@ -35,11 +35,8 @@ Run `<setup command>` first in each new worktree. Read all the ticket's comments
    `<area checks>`. <With a usage reading: omit. Without a usage reading: push each green commit
    that holds no reserved edits to your work branch (the draft PR branch if Claim opened one, else
    push your new branch with `git push -u origin <branch>` without opening a draft PR), and land
-   later review fixes as normal commits so Ship needs no autosquash on pushed commits. To split
-   into a stack without force-pushing, cut each layer branch from the layer below as you build, or
-   cut lower-layer branches at commit boundaries when no draft PR holds later commits (keeping your
-   work branch as the top PR); if a split would rewrite pushed commits, return `parked` for a
-   reserved force-push.> Your PRs have agent review: size them as `pull-request` "Open a PR" says.
+   later review fixes as normal commits so Ship needs no autosquash on pushed commits.> Agents
+   review your PR: scope it as `pull-request` "Open a PR" says.
    For a reserved change, commit the rest, do not push, remove the reserved diff from your working
    tree, and return `gate-edit` with your branch, the tip sha and the exact diff. If the check
    stays red after two fix attempts, return `red`.

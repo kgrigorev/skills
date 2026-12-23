@@ -161,7 +161,7 @@ with the other worktrees of the ticket.
    a reader writes it from the repo's UX rules. The rules win over the ticket text, and the reader
    corrects each ticket line that the description overrides.
 2. **Implement:** the writer runs `frontier` on the ticket through its Close step (claim, build,
-   the review loop, the PRs sized for agent review, close), plus the area's extra checks. Returns
+   the review loop, one PR, close), plus the area's extra checks. Returns
    `gate-edit` with the tip sha and the exact diff, or `red`.
 3. **Gate check:** the diff of the top head against the default branch touches no gate file, and
    adds no dependency, except edits the kickoff approved. Again before each merge, as its own step.
