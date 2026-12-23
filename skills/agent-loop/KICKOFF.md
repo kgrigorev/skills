@@ -23,10 +23,10 @@ Agent loop on <owner/repo>, ticket set <ticket set>. Agreed with the owner on <U
 - Merge without CI: when the CI checks of such a PR or stack do not start, the coordinator
   merges it with a normal merge after `<check command>` and `<area checks>` pass on its top head
   merged with the default branch. When the merge stops, the ticket goes to Needs you.
-- Test edits: the writer and the fixers may relax an assertion of an existing test, snapshot or test
-  fixture when ticket text that I wrote or approved before this loop asks for it. They must
-  not delete or skip a test. This grant wins over a ticket line that says to ask me before an edit
-  of an existing test.
+- Test edits: the writer may relax an assertion of an existing test, snapshot or test fixture when
+  ticket text that I wrote or approved before this loop asks for it. The writer must not
+  delete or skip a test. This grant wins over a ticket line that says to ask me before an edit of
+  an existing test.
 - Decisions: decide routine questions yourself and record each one.
 - Tickets: claim, release, label and comment on tickets, and create tickets.
 - Stacks: rebase and resubmit the loop's own stacks; merge the default branch into a stack's

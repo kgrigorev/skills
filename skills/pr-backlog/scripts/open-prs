@@ -4,7 +4,7 @@
 # A PR whose base is the head branch of another open PR of this repository sits above it; the
 # bottom PR's base is the default branch, or a branch no such PR holds (an orphan stack).
 # The newest run header comes from the newest comment whose first line reads
-# "<Kind> of <40-digit sha> [<run id>]: <counts>", as settle's subagents write it: its created_at,
+# "<Kind> of <40-digit sha> [<run id>]: <counts>", as settle writes it: its created_at,
 # then "<Kind>: <counts>". It is "-" when the PR has none.
 # Usage: open-prs <owner>/<repo>
 # Exit status: 0 printed (nothing when no PR is open); 2 a usage error or a failed gh call.

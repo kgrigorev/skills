@@ -26,8 +26,8 @@ command**, a hook or a CI workflow runs it.
 **Gate file**:
 A file, or a part of a file, that the repository names as a gate file. The **Owner** approves
 each edit to it, as for **Weaker verification**. In an **Agent loop**, the **Repo profile** lists
-the **Gate files**. The test-edit **Grant** of the **Kickoff** lets the **Writer** and the fixers
-relax an assertion when ticket text that the **Owner** wrote or approved asks for it.
+the **Gate files**. The test-edit **Grant** of the **Kickoff** lets the **Writer** relax
+an assertion when ticket text that the **Owner** wrote or approved asks for it.
 _Avoid_: protected file
 
 **Weaker verification**:
@@ -36,10 +36,6 @@ are a deleted or skipped test, a relaxed assertion, a check that is turned off o
 wider exception. Only the **Owner** approves its exact final diff. In a review, the **Reviewer** says
 for each edit of an existing test if it is **Weaker verification**.
 `user/AGENTS.md` ("Checks") gives the rule.
-
-**Protected path**:
-A path from the fixed list of the `settle` skill that a fixer must not change. This list and the
-**Gate files** of a repository are not the same set.
 
 ## Pull requests
 
@@ -59,31 +55,21 @@ bottom up. A merge does it, also in a **Linked stack**; a rebase does it only wh
 linear history.
 _Avoid_: merge upward
 
-**Pin**:
-To wait until GitHub reports the commit of a branch on origin as the head of its PR, then record
-that commit. The next review or fix names that commit. `skills/settle/SKILL.md` ("Pin") gives the
-rule.
-
-**Catch-up**:
-One or more merges of the default branch into a PR that is not in a **Stack**. A **Catch-up**
-adds no change of its own and keeps each file of the PR as the last reviewed head has it.
-
 **Settled**:
-The state of a PR or a **Stack** in which the last review of each PR reports no Critical and no
-Important **Finding**. That review names the current head of the PR, or a head that the current
-head is a **Catch-up** of. `skills/settle/SKILL.md` ("2. Loop") gives the rule.
+The state of a PR or a **Stack** in which the last review round reports no Critical and no
+Important **Finding**, and no later commit needs a review. `skills/frontier/SKILL.md` (step 5) gives
+the rule.
 
 **Header**:
-The first line of the PR comment of a `settle` subagent. It names the kind of pass, the head and
-the run id, and gives the counts that the pass reports.
+The first line of the PR comment that `settle` posts after each review round. It names the head and
+the run id, and gives the count of the findings at each level.
 
 **Scaffold stack**:
 One language toolchain that a `scaffold-<stack>` skill makes a new project for.
 
 **Finding**:
 One problem that a **Reviewer** reports, at one of three levels: Critical, Important or Minor.
-The brief of the skill that starts the **Reviewer** gives the levels: `skills/frontier/SKILL.md`
-(step 5) or `skills/settle/PROMPTS.md` ("Shared rules").
+`skills/frontier/SKILL.md` (step 5) gives the levels.
 
 ## Tickets
 
@@ -186,7 +172,7 @@ template tells: "Retro tickets do not count".
 
 **Brief**:
 The text that starts an agent or a session for one task. The `agent-loop` writer template and
-the `settle` subagent prompts are briefs.
+the Reviewer text of `frontier` are briefs.
 
 **Handoff**:
 A **Brief** that gives a task in progress, with its state, to the next session.
@@ -199,8 +185,8 @@ An agent that changes no code. It can review, write a ticket or examine a transc
 _Avoid_: read-only agent
 
 **Writer**:
-An agent that changes code. The **Agent loop** agent for one **Ticket** and the `settle` fixer
-are writers.
+An agent that changes code. The **Agent loop** agent for one **Ticket** and the session that
+runs `settle` are writers.
 
 **Reviewer**:
 An agent that reviews a diff or a screen and reports findings. A **Reviewer** can
