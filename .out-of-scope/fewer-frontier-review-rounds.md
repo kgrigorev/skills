@@ -1,7 +1,8 @@
 # Only one review round in frontier
 
 `frontier` runs a later review round after each fix of a Critical or Important finding, up to
-round 3. It is the only review loop of a ticket: `settle` does not review the same change again.
+round 3. It is the only review loop of a ticket. `settle` uses the same loop for a PR that is already
+open.
 
 ## Why one round is out of scope
 

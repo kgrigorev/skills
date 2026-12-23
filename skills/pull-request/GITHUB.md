@@ -167,7 +167,8 @@ gh api graphql -F owner='{owner}' -F name='{repo}' -F branch='<default branch>' 
 ```
 
 The queue sets the method and the merge commit's message. A `squash_merge_commit_message` of
-`PR_BODY` puts the cloud footer of a squashed PR on the default branch. `gh pr merge <number>`
+`PR_BODY` puts the cloud footer of a squashed PR on the default branch.
+`gh pr merge <number> --match-head-commit <head>`
 only adds the PR to the queue, and fails when the repo does not allow auto-merge; then add it with
 `gh api -X PUT 'repos/{owner}/{repo}/pulls/<number>/merge-async'`. That is the one fallback
 endpoint. Either way the merge lands later: poll this query until `state` says `MERGED` before

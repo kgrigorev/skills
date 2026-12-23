@@ -11,7 +11,7 @@ own child session that runs `settle`, and you merge or close a PR yourself only 
 word. A **holder** is a session or a run that already works on a PR. Every PR that a holder has
 stays with it, because two runs on one branch push over each other.
 
-Read `settle` first: step 1 "Gate files" and step 2 "Trivial PR" define the terms below. Without
+Read `settle` first: its step 1 "Gate files" defines that term. Without
 `mcp__claude-code-remote__create_session`, say so and stop.
 
 ## 1. List
@@ -69,8 +69,9 @@ is not so):
 
 - **Reviews:** each review that requests changes or calls a finding blocking, and whether a later
   push answered it.
-- **Trivial:** it passes the trivial test of `settle` step 2, and Reviews lists no finding that a
-  later push left unanswered. Run its commands.
+- **Trivial:** a lone PR where each file of `git diff --name-only origin/<base>...origin/<head>` ends
+  in `.md` and `git diff --shortstat` of the same range gives at most 30 added plus deleted lines,
+  and Reviews lists no finding that a later push left unanswered.
 - **Gate files:** list each PR's gate-file diffs as `settle` step 1 says. Read each one, and name
   each one that is weaker verification under the owner's rule of that name.
 - **CI:** read the checks of each head as `pull-request` `GITHUB.md` "Checks and reviews" says,
@@ -143,9 +144,9 @@ Before you ask about a stack with a merge verdict, check its head in a new workt
 head sha (`git worktree add --detach <dir> <sha>`). When the repo's docs ask for an install task in
 a new worktree, run it first. Then run the repo's check command: it must pass, and
 `git status --porcelain` in the worktree must print nothing after it. When the head does not hold
-the default branch's tip, also run the check on the head merged with that tip, as `settle` step 3
-"Landing check" does. Then remove the worktree. When a check fails, the stack's row gives the
-output, and the stack is no merge.
+the default branch's tip, run `git merge --no-commit --no-stat origin/<default>` there, run the
+check again, then `git merge --abort`. A conflict counts as a failed check. Then remove the
+worktree. When a check fails, the stack's row gives the output, and the stack is no merge.
 
 In one message to the owner, give one table: per stack its holders or possible holders, child
 session or verdict, and what each item needs from the owner. Above the table, name each other
@@ -202,8 +203,8 @@ gh api --paginate 'repos/<owner>/<repo>/issues/<n>/comments?per_page=100' \
 ```
 
 Tell the owner and the child now that the PR merged outside the run, with that header and the head
-at the merge. When that header is not a `Review` or `Stack review` with critical=0 and
-important=0, say that the PR landed unsettled.
+at the merge. When that header is not a review with critical=0 and important=0, say that the PR
+landed unsettled.
 
 For each merged PR, `gh api repos/<owner>/<repo>/commits/<merge sha> --jq '.parents | length'`
 gives 1 for a squash or a rebase and 2 for a merge commit, which must agree with the repo's pull-request doc.
