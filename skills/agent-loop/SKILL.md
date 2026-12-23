@@ -92,7 +92,8 @@ After checking all matching logs, count those still open:
      open blockers are all earlier Goal tickets. Add each candidate, with its ticket cost, while
      the costs of the earlier Goal tickets plus 1.5 × its own cost stay within the room, as
      "Quota" requires. Without a usage reading, the Goal is the first n tickets of this order, with
-     n from the kickoff's quota line.
+     n from the kickoff's quota line. When the tracker doc adds tickets to the set as others
+     close, propose "as many tickets as the limits allow" instead.
 
    The deadline is the reset time of the weekly window, unless the owner gives a different time.
    Show the kickoff to the owner in chat with each open value as a short question (quota limits,
