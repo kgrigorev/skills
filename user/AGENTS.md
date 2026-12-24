@@ -118,8 +118,7 @@ things stand, give one table: done, open, what each open item needs from me.
   stays in the session that got it.
 - Model and effort preferences stay at user scope, never in a project's committed files.
 - This file comes first, then my skills, then third-party skills and harness defaults. A repo's
-  `AGENTS.md` wins for the formats of that repo. `test-design` wins over `tdd`, `writing-for-agents`
-  over `writing-skills`, and `diagnosing-bugs` over `systematic-debugging`.
+  `AGENTS.md` wins for the formats of that repo.
 - Never edit a third-party skill: add a rule here. To install one into a repo, use
   `npx skills add <source> --skill <names> --agent codex claude-code`, or the repo's own way.
 

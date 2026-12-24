@@ -15,8 +15,8 @@
 # (pushed diffs) gets the credit check only, so docs may name tools.
 #
 # The strict check also keeps that text plain: no em or en dashes and no local
-# paths. It allows agent files and mise commands, since this repo's skills and
-# scaffolds are about them. New commit messages must also be conventional
+# paths. It allows agent files and mise commands, since this repo's skills are
+# about them. New commit messages must also be conventional
 # commits with a subject of at most 72 characters, which GitHub shows in full.
 # pr-title gives a PR title the same rules. A squash merge adds " (#<number>)"
 # to the title to make the subject on main, so the limit counts that suffix.

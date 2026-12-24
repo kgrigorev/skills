@@ -1,3 +1,0 @@
-interface:
-  display_name: "PR backlog"
-  short_description: "Start one settle session per open PR stack, leaving stacks that other sessions hold"
