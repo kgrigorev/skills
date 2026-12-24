@@ -64,9 +64,6 @@ the rule.
 The first line of the PR comment that `settle` posts after each review round. It names the head and
 the run id, and gives the count of the findings at each level.
 
-**Scaffold stack**:
-One language toolchain that a `scaffold-<stack>` skill makes a new project for.
-
 **Finding**:
 One problem that a **Reviewer** reports, at one of three levels: Critical, Important or Minor.
 `skills/frontier/SKILL.md` (step 5) gives the levels.
@@ -127,8 +124,8 @@ such as scope, size, wording or order.
 _Avoid_: minor question
 
 **Coordinator**:
-The agent that runs an **Agent loop** or a **Rush**. In an **Agent loop**, it gives each
-**Ticket** to one **Writer** and keeps the log, but it writes no code.
+The agent that runs an **Agent loop**. It gives each **Ticket** to one **Writer** and keeps the
+log, but it writes no code.
 
 **Park**:
 To stop a **Ticket** at its step, so that it can continue later. `skills/agent-loop/SKILL.md`
@@ -154,11 +151,6 @@ The usage percent in the **Kickoff** at which the **Agent loop** starts no more 
 The usage percent in the **Kickoff** at which the **Agent loop** parks each **Ticket** in
 progress.
 
-**Rush**:
-A throwaway build of the ready **Tickets** of one **Ticket set** by a cheap **Child session**, on a
-branch that never merges. Its product is a log of each decision and each gap in the tickets and
-the spec. `rush-build` runs one.
-
 **Retro**:
 A review of session transcripts that finds the usage that problems spent, such as tool errors and
 repeated reads, and proposes at most 2 fixes to the agent setup. `retro-lean` runs one for a
@@ -176,9 +168,6 @@ the Reviewer text of `frontier` are briefs.
 
 **Handoff**:
 A **Brief** that gives a task in progress, with its state, to the next session.
-
-**Child session**:
-A separate session, not a subagent, that another session starts with a **Brief**.
 
 **Reader**:
 An agent that changes no code. It can review, write a ticket or examine a transcript.

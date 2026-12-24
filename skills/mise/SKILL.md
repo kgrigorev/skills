@@ -11,9 +11,11 @@ Checked against mise `2026.11.15` (2026-11-29). mise ships several releases a we
 
 ## Steps
 
-1. **Orient.** Run `python3 <this-skill-dir>/scripts/mise_env_report.py [dir]`: version,
-   trust, config files, tools, tasks, env, doctor problems in one pass. Done when you know
-   which config file owns each tool and task you will touch.
+1. **Orient.** Run `mise trust --show`, `mise config ls`, `mise ls --current`, `mise tasks ls`
+   and `mise doctor`. When the config is untrusted, put `MISE_SAFE=1` before each one.
+   `mise env` prints secret values, so list only the names: `mise env --json | jq -r 'keys[]'`.
+   Safe mode leaves out the project's `[env]`, so then read those names in the config file.
+   Done when you know which config file owns each tool and task you will touch.
 2. **Trust.** Any config beyond `min_version`, plain `[tools]` and `[tasks]` needs trust
    ([configuration.md](references/configuration.md#trust)). Untrusted, it makes
    `mise ls`/`env`/`tasks` fail in your Bash tool, while `mise exec`, `mise run`,

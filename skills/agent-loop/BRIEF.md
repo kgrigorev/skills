@@ -73,15 +73,14 @@ tells you to continue from the sha that it pushed: fast-forward your branch to t
 ## Rules
 - One check run at a time on the machine.
 - Write files with your file tool in a `mktemp -d` folder.
-- Run each `git`, `gh`, `glab`, check or cleanup command as the only command of one shell call,
+- Run each `git`, `gh`, check or cleanup command as the only command of one shell call,
   from your worktree, with message or body files written by your file tool. Keep loops and heredocs
   out of the call; keep `&&` chains out except for `frontier`'s `holds-tip ... &&` merge chain. For
   `git`, use literal arguments with no `git -c`, `$(...)` or shell variables, and keep `cd` out.
   When the harness cannot set a subagent's working directory to its worktree: use standalone
   `git -C <worktree>` for `git`; pass `-R <owner>/<repo>` (or literal `<owner>/<repo>` in `gh api`,
-  `-F owner=<owner> -F name=<repo>` in `gh api graphql`, positional `<owner>/<repo>` in
-  `glab repo view`, or a URL-encoded project path in `glab api`) to `gh` and `glab` when outside a
-  checkout of `<repo>`; and for `gh stack` or a check or cleanup tool (such as `prune-merged` or
+  `-F owner=<owner> -F name=<repo>` in `gh api graphql`) to `gh` when outside a checkout of
+  `<repo>`; and for `gh stack` or a check or cleanup tool (such as `prune-merged` or
   `settle/scripts/*`) without a directory flag, pass the harness's directory option if it has one
   or run `cd <worktree> && <command>` without `git` in the chain. Give this rule word for word to
   each subagent that you start.

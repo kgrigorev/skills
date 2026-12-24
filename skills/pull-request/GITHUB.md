@@ -88,7 +88,7 @@ gh api --paginate 'repos/{owner}/{repo}/commits/<head>/check-runs?per_page=100' 
   --jq '.check_runs[] | {id, name, status, conclusion}'
 ```
 
-Read again until each required run is `completed`. A run passes with the `conclusion` `success`,
+Read again until each run is `completed`, also one that is not required. A run passes with the `conclusion` `success`,
 `neutral` or `skipped`. A context can also be a commit status: read the newest one of each context
 with `gh api 'repos/{owner}/{repo}/commits/<head>/status' --jq '.statuses[]'`, not the top-level
 `state`. A required context with neither a run nor a status is pending: read again until one

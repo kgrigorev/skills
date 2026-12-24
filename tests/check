@@ -148,10 +148,6 @@ printf '#! /bin/sh\necho $unquoted_var\n' >"$copy/scripts/bad-shell"
 chmod +x "$copy/scripts/bad-shell"
 expect_red 'shellcheck violation is rejected even when SHELLCHECK_OPTS is set' 'Shell scripts' 'SC2086' SHELLCHECK_OPTS='-e SC2086'
 
-# shellcheck disable=SC2016 # literal $unquoted_tmpl for shellcheck to flag in check.tmpl
-printf '\necho $unquoted_tmpl\n' >>"$copy/skills/scaffold/scaffold-go/template/scripts/check.tmpl"
-expect_red 'scaffold check.tmpl shellcheck violation is rejected' 'Shell scripts' 'SC2086'
-
 mkdir -p "$copy/.github"
 printf 'self-hosted-runner:\n  labels: [bogus-runner]\n' >"$copy/.github/actionlint.yaml"
 printf 'name: bad\non: [push]\njobs:\n  broken:\n    runs-on: bogus-runner\n    steps:\n      - run: true\n' >"$copy/.github/workflows/bad.yml"
@@ -176,9 +172,6 @@ expect_red 'undefined markdown reference link is rejected' 'Markdown links' 'und
 printf '\n- item\n     ```sh\n     echo [ok](no-such.md)\n     ```\n> ```markdown\n> [quoted](no-such.md)\n> ```\n[a]<!-- c -->(no-such.md)\n```inline``` text\n\nSee [anchor](README.md#no-such-heading).\n' >>"$copy/AGENTS.md"
 expect_red 'missing markdown heading anchor after inline triple backticks is rejected' 'Markdown links' 'missing heading'
 ! grep -qF 'no-such.md' "$work/out" || fail 'fenced or comment-split bracket treated as live link'
-
-printf '\n<!-- drift -->\n' >>"$copy/skills/scaffold/_shared/AGENTS.tail.md"
-expect_red 'scaffold shared drift is rejected' 'Scaffold shared files' 'Out of sync with skills/scaffold/_shared'
 
 cat "$copy/tests/attribution/blocked/trailer.txt" >"$copy/tests/attribution/allowed/bad.txt"
 expect_red 'failing attribution test is rejected in Tests step' 'Tests' 'Some attribution tests failed'

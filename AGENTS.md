@@ -1,12 +1,7 @@
 - Repo checks: run `scripts/check` before pushing or opening a PR; `tests/check` tests the gates.
-  Read `skills/scaffold/GATES.md` before adding or changing a gate.
-- Scaffolds: shared files live in `skills/scaffold/_shared`; run `scripts/sync-scaffold-shared`
-  after editing them.
-- Scaffold tests: `scripts/test-scaffold <stack> [attack...]` replays `tests/scaffold/<stack>/*.sh`;
-  its header explains the `# expect:` lines. To leave your own toolchains untouched, run it
-  through `scripts/isolated-env`.
-- CI logs: `scripts/ci-log <run id> [job] [step]` prints one job or step, cleaned. `--attempt`
-  reaches a re-run's earlier attempts.
+  Read "Quality gates and tests" in `CODING_STANDARDS.md` before adding or changing a gate.
+- CI logs: `gh run view <run id> --log-failed` prints the failed steps. `--attempt <n>` reaches a
+  re-run's earlier attempts.
 - Merges: squash only. A linked GitHub stack merges with
   `gh stack merge <stack number> --yes --squash`. Link an unlinked stack first
   (`skills/pull-request/GITHUB.md`, "Merge a stack").
@@ -15,10 +10,6 @@
 - Settle: `skills/settle/scripts/holds-tip` tests before a merge if a head holds the tip of the
   default branch. `frontier` and `settle` use it. `tests/settle/scripts` tests it, and
   `scripts/check` runs that test.
-- PR backlog: `skills/pr-backlog/scripts/open-prs` lists a repo's open PRs by stack.
-  `tests/pr-backlog/open-prs` tests it, and `scripts/check` runs that test.
-- STE checker: `tests/ste100/check_ste` tests the report of
-  `skills/ste100/scripts/check_ste.py`, and `scripts/check` runs that test.
 - Commit messages and PR titles and bodies must pass `scripts/no-ai-attribution`, whose header
   lists the rules, among them a conventional subject of at most 72 characters. `.githooks` and the
   `attribution` workflow run it, and `scripts/test-attribution` tests it. `README.md` (Contributing)

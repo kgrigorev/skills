@@ -21,7 +21,7 @@ check() { if eval "$2"; then ok "$1"; else fail "$1"; fi; }
 
 # A repo with two skills and the user files, and a worktree of it to run the script from.
 main="$root/main repo"
-mkdir -p "$main/user/claude-rules" "$main/user/claude-agents" "$main/skills/commit" "$main/skills/scaffold/scaffold-go" "$main/skills/commit/references"
+mkdir -p "$main/user/claude-rules" "$main/user/claude-agents" "$main/skills/commit" "$main/skills/mise" "$main/skills/commit/references"
 cp "$src/user/install" "$src/user/session-start" "$src/user/AGENTS.md" "$main/user/"
 # A fixed pin file: the real one changes with each upgrade of a third-party skill.
 pin=1111111111111111111111111111111111111111
@@ -35,7 +35,7 @@ echo agent one >"$main/user/claude-agents/one.md"
 echo agent two >"$main/user/claude-agents/two.md"
 echo skill >"$main/skills/commit/SKILL.md"
 echo skill >"$main/skills/commit/references/SKILL.md"
-echo skill >"$main/skills/scaffold/scaffold-go/SKILL.md"
+echo skill >"$main/skills/mise/SKILL.md"
 git -C "$main" init -q -b main
 git -C "$main" add -A
 git -C "$main" commit -q -m init
@@ -93,7 +93,7 @@ check 'git ignore keeps its lines and gets .claude/worktrees/' '[ "$(cat "$home/
 check 'git ignores .claude/worktrees/ in a repo' 'HOME="$home" git -C "$main" check-ignore -q .claude/worktrees/agent'
 for dest in .claude/skills .agents/skills .junie/skills; do
   check "$dest/commit links to the main checkout" '[ "$(readlink "$home/$dest/commit")" = "$main/skills/commit" ]'
-  check "$dest/scaffold-go links to the main checkout" '[ "$(readlink "$home/$dest/scaffold-go")" = "$main/skills/scaffold/scaffold-go" ]'
+  check "$dest/mise links to the main checkout" '[ "$(readlink "$home/$dest/mise")" = "$main/skills/mise" ]'
 done
 check 'a SKILL.md below a skill folder is not a skill' '[ ! -e "$home/.claude/skills/references" ]'
 check 'AGENTS.md links to user/AGENTS.md' '[ "$(readlink "$home/.agents/AGENTS.md")" = "$main/user/AGENTS.md" ]'
@@ -172,7 +172,7 @@ check 'a different rule file stays' '[ "$(cat "$home/.claude/rules/one.md")" = m
 check 'a foreign rule link stays' '[ "$(readlink "$home/.claude/rules/two.md")" = "$root/elsewhere/two.md" ]'
 check 'the other rule is linked' '[ -L "$home/.claude/rules/three.md" ]'
 check 'a different CLAUDE.md stays' '[ "$(cat "$home/.claude/CLAUDE.md")" = mine ]'
-check 'the other skills are linked' '[ -L "$home/.claude/skills/scaffold-go" ] && [ -L "$home/.agents/skills/commit" ]'
+check 'the other skills are linked' '[ -L "$home/.claude/skills/mise" ] && [ -L "$home/.agents/skills/commit" ]'
 check 'no Junie or Codex folder is made' '[ ! -e "$home/.junie" ] && [ ! -e "$home/.codex" ]'
 
 # A copy of user/AGENTS.md becomes a link.
@@ -233,7 +233,7 @@ check 'the settings file keeps mode 600' '[ "$(mode "$home/dotfiles/settings.jso
 check 'the lock under XDG_STATE_HOME counts' '[ ! -s "$NPX_LOG" ]'
 
 # A skill the repo drops loses its links on the next run; pins with only comments are fine.
-git -C "$main" rm -q -r skills/scaffold
+git -C "$main" rm -q -r skills/mise
 printf '# none\n' >"$main/user/global-skills"
 git -C "$main" rm -q user/claude-rules/two.md
 git -C "$main" rm -q user/claude-agents/two.md
@@ -245,7 +245,7 @@ ln -s "$root/elsewhere/agent.md" "$home/.claude/agents/foreign.md"
 ln -s "$root/elsewhere/tool" "$home/.claude/skills/foreign"
 check 'a run after a skill is gone exits 0' 'run "$home"'
 check 'a broken link to another place stays' '[ -L "$home/.claude/skills/foreign" ]'
-check 'its links are removed' '[ ! -e "$home/.claude/skills/scaffold-go" ] && [ ! -L "$home/.claude/skills/scaffold-go" ]'
+check 'its links are removed' '[ ! -e "$home/.claude/skills/mise" ] && [ ! -L "$home/.claude/skills/mise" ]'
 check 'the other links stay' '[ -L "$home/.claude/skills/commit" ]'
 check 'the link of a dropped rule is removed' '[ ! -e "$home/.claude/rules/two.md" ] && [ ! -L "$home/.claude/rules/two.md" ]'
 check 'a broken rules link to another place stays' '[ -L "$home/.claude/rules/foreign.md" ]'

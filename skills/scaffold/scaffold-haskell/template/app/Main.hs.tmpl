@@ -1,9 +1,0 @@
--- | The {{package}} executable. Keep it thin: the work happens in the library.
-module Main (main) where
-
-import Data.Text.IO qualified as Text
-import {{module}} (banner)
-
--- | Runs the program. It only calls the library, so tests can reach all the logic.
-main :: IO ()
-main = Text.putStrLn banner
