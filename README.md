@@ -18,7 +18,6 @@ and other compatible harnesses.
 | `type-design` | Makes illegal states unrepresentable and validates external input at boundaries. |
 | `functional-core` | Separates decisions into pure functions from I/O in an imperative shell. |
 | `test-design` | Starts with failing tests, checks outcomes and properties, and avoids mock-driven tests. |
-| `audit` | Reviews a large codebase or subproject in bounded batches with parallel reviewers. |
 | `fact-check` | Checks the claims in docs, PR bodies, commit messages and handoffs against the code, commands and history they describe. |
 | `recommend` | Red-teams a recommendation, plan, brief or review verdict against five tests before it is sent, and names the strongest alternative. |
 | `retro-lean` | Reviews a session and proposes at most 2 fixes to the agent setup that pay off in later sessions, or none. |
