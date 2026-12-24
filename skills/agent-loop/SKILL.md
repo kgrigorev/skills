@@ -236,9 +236,9 @@ from "Start" step 3. With the kickoff's limits `start` and `park`:
   pending wake timers. For each clean branch that holds no reserved edits, read any PR on it
   first (`gh api repos/{owner}/{repo}/pulls/<n> -q .state` prints `open`), and push only when
   no PR exists yet or its PR is still open, through the normal pre-push check (if a check rejects a
-  branch, leave it local and record the output; skip no hook). Leave uncommitted or reserved edits local in the
-  worktree, remove clean detached review worktrees, write each branch, branch sha, PR URL,
-  worktree path, step and last review (head, round, open findings) into the log (keeping the ticket
+  branch, leave it local and record the output; skip no hook). Leave uncommitted or reserved edits
+  local in the worktree, remove clean detached review worktrees, write each branch, branch sha, PR
+  URL, worktree path, step and last review (head, round, open findings) into the log (keeping the ticket
   in progress for resume), and set the log status to stopped.
 - A ticket that the owner names as small may start beside this rule, as the owner says. When the
   rule stops the loop, name the next ticket and its ticket cost in the stop message, so the
