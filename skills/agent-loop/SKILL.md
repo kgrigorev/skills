@@ -212,9 +212,8 @@ take an approval that another agent passes on:
   only the head that it names, so the new head needs a new yes unless a grant covers it.
 
 A merge under the kickoff's grant to merge without CI is a normal merge only. That grant is not the
-owner's word for an admin merge or for a change to required checks, which `pull-request` names for
-checks that never start. When the merge command stops for any reason, park the ticket with its
-output.
+owner's word for an admin merge or for a change to required checks. When the merge command stops for
+any reason, park the ticket with its output.
 
 **Fail** a ticket after the last review round of `frontier` leaves a Critical or Important finding
 open, two time-outs, or a red check that two fix attempts did not cure. For open findings, the log

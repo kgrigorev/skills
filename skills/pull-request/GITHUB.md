@@ -2,17 +2,16 @@
 
 Commands for [`SKILL.md`](SKILL.md) and [`STACKS.md`](STACKS.md) on GitHub, with the `gh` CLI.
 The commands use `gh api` REST calls, because some harnesses refuse GitHub GraphQL. `gh stack`,
-`gh pr`, `gh repo view`, `gh api graphql`, `scripts/land-squash-stack` and `scripts/prune-merged`
-use GraphQL. If the harness refuses GraphQL, continue with the REST calls and do not wait for the
-owner. In your report, tell the owner which data you could not see and which steps you could not
-do.
+`gh pr`, `gh repo view`, `gh api graphql` and `scripts/prune-merged` use GraphQL. If the harness
+refuses GraphQL, continue with the REST calls and do not wait for the owner. In your report, tell
+the owner which data you could not see and which steps you could not do.
 
 **Merge without GraphQL.** When the harness refuses GraphQL, merge a lone PR with "Merge a PR",
 pinned to the head whose checks you read, with no stack query. A lone PR is based on the default
 branch, and no open PR is based on its head ("PRs based on a branch" in "Open and update" prints
 `[]`). Stop before the merge, so that the owner merges, in these cases:
 
-- Two PRs or more: `gh stack merge` and `scripts/land-squash-stack` use GraphQL.
+- Two PRs or more: the stack query and `gh stack` use GraphQL.
 - A branch with a merge queue, or one that "Merge queue" cannot clear without GraphQL: the queue
   poll uses GraphQL.
 
@@ -231,8 +230,8 @@ STACKS.md "Build a stack".
 
 ## Merge a stack
 
-Before the first merge, fetch and note the shas of `origin/<default>` and `origin/<top>` for the
-done check below.
+Directly before the first merge, when no branch needs another push, fetch and note the shas of
+`origin/<default>` and `origin/<top>` for the done check below.
 
 Read whether GitHub has linked the PRs before choosing a command. A bare number passed to
 `gh stack merge` is a stack number first and a pull request number second, so read the stack
@@ -244,33 +243,50 @@ gh api graphql -F owner='{owner}' -F name='{repo}' -F number=<bottom PR> \
   --jq '.data.repository.pullRequest.stack.number // empty'
 ```
 
-When that prints a number, merge the whole stack from this clone. Pass the flag of the method
-that "Merge settings" chooses: `--squash`, `--merge`, or `--rebase`. When you ask the owner to
-approve the merge, name that flag.
+### Linked stack
+
+When the query prints a number, make these checks directly before the merge. `gh stack merge` itself
+checks only that each PR is open and not a draft, and it cannot pin a head as "Merge a PR" does.
+
+1. **Bodies:** `gh stack merge` takes no commit message, so the repo's commit message settings write
+   it. A message setting of `PR_BODY` puts the cloud footer on the default branch. Thus, first remove
+   the footer from the body of each PR:
+
+   ```sh
+   pr='repos/{owner}/{repo}/pulls/<number>'
+   gh api "$pr" -q .body ><old body file> &&
+     perl <this-skill-dir>/scripts/strip-cloud-footer <<old body file> ><new body file> &&
+     { cmp -s <old body file> <new body file> ||
+       gh api -X PATCH "$pr" -F body=@<new body file> -q .html_url; }
+   ```
+
+   When the script exits 1, a footer is still in the body: edit the body, then run this again. An
+   edit of a body can start checks again: wait for them as in "Checks and reviews".
+2. **Layers:** run `git fetch origin`. Each branch must hold the tip of the one below it, and the
+   bottom branch must hold the tip of the default branch: for each of these pairs,
+   `git merge-base --is-ancestor origin/<lower> origin/<upper>` exits 0. When one exits 1, merge the
+   lower branch into the upper one, merge up and push (STACKS.md "Build a stack"). The new heads
+   need their checks and reviews again.
+3. **Heads:** `git rev-parse origin/<branch>` must print, for each PR, the head whose checks and
+   review you read. For any other sha, stop: another push is on that branch, and nobody reviewed it.
+
+Then merge the whole stack from this clone. Pass the flag of the method that "Merge settings"
+chooses: `--squash`, `--merge`, or `--rebase`. When you ask the owner to approve the merge, name
+that flag.
 
 ```sh
 gh stack merge <stack number> --yes <--squash|--merge|--rebase>
 ```
 
 The command carries the stack number, so it runs from the default branch and from a detached
-HEAD. `gh stack merge` takes no commit message, so the repo's commit message settings write it.
-A `squash_merge_commit_message` of `PR_BODY` puts the cloud footer on the default branch.
-On a branch with a merge queue the PRs join the queue. GitHub runs its rules when the merge
-runs, and a linked stack cannot bypass them.
+HEAD. It merges all PRs or none. A squash gives one commit for each PR. On a branch with a merge
+queue the PRs join the queue. GitHub runs its rules when the merge runs, and a linked stack cannot
+bypass them.
 
-For a not-started check, follow "Checks and reviews" above.
-The local check on the top branch's tree is the evidence.
-Required status checks still block `gh stack merge`. When the owner says to merge without CI,
-unlink the stack with `gh stack unstack <stack number>` and land it with
-`scripts/land-squash-stack --admin-if-unstarted` ("Without merge commits" below). This changes no
-branch protection. Only when the repo allows no squash merges or refuses `--admin`, clear the
-required checks instead. That is a branch-protection change: name each context you remove, put
-the command that restores those contexts in the report to the owner, and leave every other
-protection setting as it was.
-
-`scripts/land-squash-stack` stops when the bottom PR is in a linked stack and prints the
-`gh stack merge` command. Run that command with the method flag from above, or see above when the
-checks never start.
+**Checks that never start:** find them as "Checks and reviews" above says. The local check on the
+top branch's tree is the evidence. A required check that never starts blocks `gh stack merge`: stop,
+give the owner the name of each such check and the result of the local check, and ask how to go on.
+Until the owner answers, leave the stack linked and the rules of the default branch as they are.
 
 Done when every PR's state is `MERGED` and the default branch holds exactly its old tip merged
 with the top branch: with the two shas noted before the first merge, these two commands print the
@@ -285,13 +301,13 @@ git rev-parse "origin/<default>^{tree}"
 When `merge-tree` exits 1, it found a conflict and the check cannot decide: report that to the
 owner.
 
-If a required check was removed, the report to the owner names each context and the restore
-command.
+### Unlinked stack
 
-When the query prints nothing, GitHub has not linked the PRs. Merge that stack from the bottom
-up, one PR at a time, the top one included.
+When the query prints nothing, GitHub has not linked the PRs. On a branch with a merge queue, go to
+the last case below.
 
-**With merge commits allowed**, for each layer:
+**With merge commits allowed**, merge from the bottom up, one PR at a time, the top one included. For
+each layer:
 
 1. Merge it with a merge commit as in "Merge a PR". The PR above already holds the lower
    commits, so once they land its diff shrinks to its own commits with no rewrite.
@@ -302,50 +318,20 @@ up, one PR at a time, the top one included.
    GitHub's retarget; without the move, the next PR merges into the old branch.
 3. Wait for the next PR's checks as in "Checks and reviews", then repeat with it.
 
-**Without merge commits**, land the stack with
-[`scripts/land-squash-stack`](scripts/land-squash-stack), lowest PR first, from a clone whose
-`origin` holds the PR branches. Run it with `--dry-run` first, then for real in the background:
-it waits on each layer's checks, up to an hour each.
+**Without merge commits**, link the PRs, then merge them as a linked stack. Do not merge them one at
+a time: a squash or a rebase lands new commits that the next branch does not hold.
 
-```sh
-sh <this-skill-dir>/scripts/land-squash-stack --dry-run <pr1> <pr2> <pr3>
-sh <this-skill-dir>/scripts/land-squash-stack <pr1> <pr2> <pr3>
-```
+1. Check each PR with the query in "Merge queue": `state` is `OPEN`, `isInMergeQueue` is `false` and
+   `autoMergeRequest` is `null`. `gh stack link` refuses any other PR.
+2. Make the **Layers** check of "Linked stack" in the order in which you will list the PRs, because
+   the link sets the base of each PR to the branch of the PR listed before it.
+3. Run `gh stack link <pr1> <pr2> <pr3>`, the lowest PR first. When it fails, stop and give the
+   owner its message.
+4. Read the stack number with the query above. Then follow "Linked stack" from its first check. In a
+   repo that allows only squash merges, the merge is `gh stack merge <stack number> --yes --squash`.
 
-After each squash it merges the default branch into the next branch with `-s ours`, which
-changes no file, so the next diff shrinks to its own commits without a force-push. Before
-anything lands it checks that every PR is open and ready, is based on the branch of the PR listed
-below it, and holds that PR's head; a fix that was never merged up fails this check. When it
-stops, for example because the default branch moved during the run, it says what to fix and
-prints the command that continues the run. It squashes with the PR's title and its body without
-the cloud footer, or leaves the message to GitHub when `squash_merge_commit_message` is `BLANK`.
-When a footer stays in the body, it stops before that squash.
-When a check fails, the stop line includes each failing check run's annotation. When every
-failing run has annotations and all of them say the job was not started, it stops and says the
-checks never started. The local check on the PR's head is the evidence.
-
-Pass `--admin-if-unstarted` when the checks never started (no Actions minutes left, for example),
-the local check passed on each PR's head, and the owner said to merge without CI. The script then
-squashes each such PR with `gh pr merge --admin` once two reads of its checks, one poll interval
-apart, agree; a check that registers later than that is not seen. It never clears a real failure: a check that ran and failed,
-or a failing commit status, still stops it, and so does a required review or requested changes.
-`--admin` also skips every other rule on the default branch, so before anything lands the flag
-stops on any ruleset rule or branch protection setting that is on, except these:
-
-- Rulesets: the rule types `required_status_checks`, `creation`, `deletion`, `non_fast_forward`,
-  `required_linear_history` and `required_signatures`. In a `pull_request` rule, the review
-  parameters `required_approving_review_count`, `require_code_owner_review`,
-  `required_reviewers`, `require_last_push_approval`,
-  `require_extra_approval_for_unattributed_changes`, `dismiss_stale_reviews_on_push` and
-  `dismissal_restriction`, and `allowed_merge_methods` when it lists `squash`.
-- Classic branch protection: `required_status_checks`, `required_pull_request_reviews`,
-  `enforce_admins`, `allow_force_pushes`, `allow_deletions`, `block_creations`,
-  `required_linear_history`, `required_signatures` and `allow_fork_syncing`.
-
-The `To continue` command keeps the flag.
-
-**On a branch with a merge queue**, `land-squash-stack` refuses to run. With `SQUASH`, before
-adding the first PR, run `git fetch origin` and check that every branch in the stack holds the
+**On a branch with a merge queue**, add one PR at a time, the bottom one first. With `SQUASH`,
+before adding the first PR, run `git fetch origin` and check that every branch in the stack holds the
 tip of the one below it (`git merge-base --is-ancestor origin/<lower> origin/<upper>`); merge up any
 missing commits first. For each layer, record `<head>` (`git rev-parse origin/<branch>`),
 add the PR as in "Merge queue", and wait until it says `MERGED` before you move the next PR as in
@@ -360,5 +346,5 @@ commit>^{tree}` (`gh api 'repos/{owner}/{repo}/pulls/<merged>' -q .merge_commit_
 checks, then repeat. With `REBASE`, the next PR conflicts with the rewritten commits: tell the
 owner, and rebase the rest of the chain only on their OK, since it needs a force-push.
 
-For a stack GitHub has not linked, done when
+For a stack that you merged one PR at a time, done when
 `gh api 'repos/{owner}/{repo}/pulls/<number>' -q .merged` prints `true` for each PR.
