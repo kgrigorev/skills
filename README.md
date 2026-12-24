@@ -1,8 +1,7 @@
 # skills
 
-Reusable agent skills in the open `SKILL.md` format, plus project scaffolds with local checks and
-automation for agents. The skills work with Claude Code, Codex, Cursor and other compatible
-harnesses.
+Reusable agent skills in the open `SKILL.md` format. The skills work with Claude Code, Codex, Cursor
+and other compatible harnesses.
 
 | Skill | What it does |
 | --- | --- |
@@ -26,29 +25,11 @@ harnesses.
 | `archive-project` | Moves a finished repository to an archive repository, verifies it, then retires the original after confirmation. |
 | `ste100` | Writes replies and repository text in ASD-STE100 Simplified Technical English, with a dictionary and checker script. |
 
-### Scaffolding
-
-Each skill in `skills/scaffold/` creates a new project with agent instructions and deterministic
-quality gates. A project receives pinned tool versions and one `scripts/check` entry point. The git
-hook, CI workflow and Claude Code Stop hook run the same gates.
-
-| Skill | Stack |
-| --- | --- |
-| `scaffold-haskell` | Haskell: cabal, Ormolu, HLint, hspec, QuickCheck. |
-| `scaffold-scala` | Scala 3 with Scala CLI: scalafmt, WartRemover, munit, ScalaCheck. |
-| `scaffold-rust` | Rust: Clippy, rustfmt, cargo-nextest, cargo-deny, proptest. |
-| `scaffold-go` | Go: golangci-lint with gofumpt, race-detector tests, rapid. |
-| `scaffold-typescript` | TypeScript on Node with pnpm: tsc, oxlint, oxfmt, vitest, fast-check, knip. |
-| `scaffold-python` | Python with uv: ruff, mypy, pytest, Hypothesis, branch coverage. |
-| `scaffold-cpp` | C++ with CMake and pinned LLVM: clang-tidy, sanitizers, GoogleTest, rapidcheck. |
-| `scaffold-c` | C23 with CMake and pinned LLVM: clang-tidy, sanitizers, Unity, libFuzzer. |
-
 ## Install
 
 ```sh
 npx skills add kgrigorev/skills -g                    # every skill, for every project
 npx skills add kgrigorev/skills -s pull-request -g    # one skill
-npx skills add https://github.com/kgrigorev/skills/tree/main/skills/scaffold -g    # all scaffolds
 npx skills update
 ```
 
@@ -69,9 +50,6 @@ the error and starts with the skills of the clone. Codex, Junie and a resumed se
 hook: after a manual pull, run the script again. `user/AGENTS.md` holds the owner's own working
 rules: put your own in it before you run the script. If you installed these skills with
 `npx skills add -g`, remove them first with `npx skills remove -g -s <name> -y`.
-
-The scaffold skills share some files. Edit them in `skills/scaffold/_shared`, then run
-`scripts/sync-scaffold-shared` to copy them into each skill.
 
 ### Claude Code cloud sessions
 

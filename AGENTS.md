@@ -1,10 +1,5 @@
 - Repo checks: run `scripts/check` before pushing or opening a PR; `tests/check` tests the gates.
-  Read `skills/scaffold/GATES.md` before adding or changing a gate.
-- Scaffolds: shared files live in `skills/scaffold/_shared`; run `scripts/sync-scaffold-shared`
-  after editing them.
-- Scaffold tests: `scripts/test-scaffold <stack> [attack...]` replays `tests/scaffold/<stack>/*.sh`;
-  its header explains the `# expect:` lines. To leave your own toolchains untouched, run it
-  through `scripts/isolated-env`.
+  Read "Quality gates and tests" in `CODING_STANDARDS.md` before adding or changing a gate.
 - CI logs: `scripts/ci-log <run id> [job] [step]` prints one job or step, cleaned. `--attempt`
   reaches a re-run's earlier attempts.
 - Merges: squash only. A linked GitHub stack merges with

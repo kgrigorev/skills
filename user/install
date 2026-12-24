@@ -43,7 +43,7 @@ link() {
 # Skills, for Claude Code, for Codex and other agents that read ~/.agents/skills, and for Junie.
 set -- "$claude/skills" "$HOME/.agents/skills"
 [ ! -d "$HOME/.junie" ] || set -- "$@" "$HOME/.junie/skills"
-for skill in $(git -C "$repo" ls-files ':(glob)skills/*/SKILL.md' ':(glob)skills/scaffold/*/SKILL.md'); do
+for skill in $(git -C "$repo" ls-files ':(glob)skills/*/SKILL.md'); do
   dir=$(dirname "$skill")
   for dest in "$@"; do link "$repo/$dir" "$dest/$(basename "$dir")"; done
 done

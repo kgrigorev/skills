@@ -64,9 +64,6 @@ the rule.
 The first line of the PR comment that `settle` posts after each review round. It names the head and
 the run id, and gives the count of the findings at each level.
 
-**Scaffold stack**:
-One language toolchain that a `scaffold-<stack>` skill makes a new project for.
-
 **Finding**:
 One problem that a **Reviewer** reports, at one of three levels: Critical, Important or Minor.
 `skills/frontier/SKILL.md` (step 5) gives the levels.
