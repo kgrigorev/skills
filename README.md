@@ -11,7 +11,6 @@ and other compatible harnesses.
 | `ticket-backlog` | Triages every open ticket of a repo in one run, merges duplicates, closes what is not worth its cost, and applies the result after one yes from the owner. |
 | `ticket-fit` | Lists the tickets that are ready now, smallest first, with a model, an effort and a measured cost for each. Reads only. |
 | `settle` | Takes over an open GitHub PR or a stack of PRs: runs the review loop of `frontier` on it, fixes the findings, then merges it when asked. |
-| `pr-backlog` | Works down the open-PR backlog of several repos: judges whether each free stack is worth keeping, starts one `settle` session per stack worth settling, leaves stacks that other sessions hold, and merges or closes PRs when asked. |
 | `agent-loop` | Runs an unattended loop that merges a repo's tickets one at a time with writer agents, inside the limits and grants of the owner's kickoff. |
 | `rush-build` | Builds a ticket set fast as throwaway code with a cheap model, uses the result, and corrects the tickets and spec from what the build found. |
 | `mise` | Configures pinned tools, environment variables and mise tasks, and chooses between mise and ecosystem runners. |

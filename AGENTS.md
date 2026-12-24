@@ -11,8 +11,6 @@
 - Settle: `skills/settle/scripts/holds-tip` tests before a merge if a head holds the tip of the
   default branch. `frontier` and `settle` use it. `tests/settle/scripts` tests it, and
   `scripts/check` runs that test.
-- PR backlog: `skills/pr-backlog/scripts/open-prs` lists a repo's open PRs by stack.
-  `tests/pr-backlog/open-prs` tests it, and `scripts/check` runs that test.
 - Commit messages and PR titles and bodies must pass `scripts/no-ai-attribution`, whose header
   lists the rules, among them a conventional subject of at most 72 characters. `.githooks` and the
   `attribution` workflow run it, and `scripts/test-attribution` tests it. `README.md` (Contributing)
