@@ -53,8 +53,9 @@ default branch), with its title and body written by SKILL.md "Open a PR".
 
 ## Merge a stack
 
-A linked GitHub stack uses the one command in [`GITHUB.md`](GITHUB.md) "Merge a stack". The
-steps below are for a stack that GitHub has not linked.
+A linked GitHub stack uses the one command in [`GITHUB.md`](GITHUB.md) "Merge a stack". In a repo
+without merge commits, link an unlinked stack first, as that section says. The steps below are for
+each other stack.
 
 Merge from the bottom up, by the procedure of `GITHUB.md` for the repo's merge method. When
 GitHub refuses a merge (failing checks, a missing review, a ruleset), report its message. Apart

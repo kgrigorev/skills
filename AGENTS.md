@@ -3,9 +3,8 @@
 - CI logs: `gh run view <run id> --log-failed` prints the failed steps. `--attempt <n>` reaches a
   re-run's earlier attempts.
 - Merges: squash only. A linked GitHub stack merges with
-  `gh stack merge <stack number> --yes --squash` (`skills/pull-request/GITHUB.md`).
-  `skills/pull-request/scripts/land-squash-stack` lands a stack GitHub has not linked.
-  `tests/pull-request/land-squash-stack` tests it, and `scripts/check` runs that test.
+  `gh stack merge <stack number> --yes --squash`. Link an unlinked stack first
+  (`skills/pull-request/GITHUB.md`, "Merge a stack").
 - Branch cleanup: `skills/pull-request/scripts/prune-merged` removes merged local branches and
   worktrees. `tests/pull-request/prune-merged` tests it, and `scripts/check` runs that test.
 - Settle: `skills/settle/scripts/holds-tip` tests before a merge if a head holds the tip of the
