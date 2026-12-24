@@ -21,9 +21,8 @@ The loop needs three inputs:
    state is not given.
 2. **Repo profile:** the facts of this repo, which you collect in step 2 of "Start".
 3. **Skills:** `frontier` to claim, build, review and merge one ticket; `settle` only for its
-   `scripts/holds-tip`; `pull-request` for PRs, stacks, merges and `prune-merged`; `retro-lean` for
-   "Retro". Load each before its first use. `retro-lean` sets `disable-model-invocation`, so the Skill tool
-   cannot load it: read its installed `SKILL.md` instead. Without them, stop and tell the owner.
+   `scripts/holds-tip`; `pull-request` for PRs, stacks, merges and `prune-merged`. Load each before
+   its first use. Without them, stop and tell the owner.
 
 GitHub holds the state, or the tracker that [TRACKERS.md](TRACKERS.md) names, not your context.
 
@@ -259,15 +258,6 @@ is still in progress), the stop table has no open item, and the Needs you queue 
 [TRACKERS.md](TRACKERS.md). Done when the log holds the final status, the reason and
 the table, the owner is notified, no next wake is scheduled, and the log is closed only when
 those three conditions hold.
-
-## Retro
-
-After 4 and after 8 merged tickets, a reader follows steps 1 to 3 of the installed `SKILL.md` of
-`retro-lean` to list the costs and keep at most 2 fixes. As the argument of step 1, give the reader
-the transcript file of each coordinator session from the loop data and the time of the last retro,
-or of the loop start; the reader reads only the entries after that time, in these files and in
-those of their subagents. Each fix becomes a ready ticket, or a Needs you line when it needs a
-reserved change. Write the time of the retro and the counts into the loop data's retro lines.
 
 ## Harness fallbacks
 
