@@ -19,7 +19,7 @@ Rules for writing and reviewing changes in this repository. Apply every rule bel
 
 - **BSD and GNU portability**: `shellcheck -s sh` checks shell syntax, not utility flags; reject GNU- or BSD-only options on `sed` (`-i` without suffix or `-i ''`), `grep` (`-P`), `find` (`-printf`), `xargs` (`-r`), `mktemp`, `stat` or `date`, and resolve `pwd -P` on both sides when comparing paths that may cross symlinked `TMPDIR`.
 - **Three-layer trace**: trace stack procedures across at least three layers so step 2 runs after step 1 has mutated branch ancestry (`-s ours` merges, retargeted base branches or deleted refs).
-- **Asynchronous host transitions**: account for stale host fields and registration windows after retargeting, pushing or enqueuing (`mergeable`, `mergeStateStatus`, `detailed_merge_status`, target retargeting, check or pipeline registration, merge queues and merge trains).
+- **Asynchronous host transitions**: account for stale host fields and registration windows after retargeting, pushing or enqueuing (`mergeable`, `mergeStateStatus`, base retargeting, check registration and merge queues).
 
 ## Quality gates and tests
 
@@ -29,8 +29,3 @@ Rules for writing and reviewing changes in this repository. Apply every rule bel
   - **Every input:** prove that the gate saw each file or test. An exit status alone is not enough, because some tools exit 0 on input that they skip.
   - **Same verdict:** a gate gives the same result for the same input. Find the cause of an unexplained red gate, and do not run it again until it is green.
 - **Tests** (`tests/**`, `scripts/**`, `user/install`, `user/session-start`, `skills/**/scripts/**`, `.githooks/**`): read and apply [`skills/test-design/SKILL.md`](skills/test-design/SKILL.md). New behaviour or a bug fix in executable scripts or gates comes with a test seen red first (or states why only a live check applies).
-
-## Research notes (`docs/research/**`)
-
-- **Primary, dated sources**: cite primary sources (specifications, official docs, peer-reviewed studies, maintainer benchmarks, upstream code), record versions or commit SHAs with dates on version-sensitive claims, and label source-only facts, unverified claims and policy choices.
-- **Adoption preface**: when an adopted house rule departs from a note's conclusions, record the departure in the preface and leave the historical findings in the body intact.

@@ -47,8 +47,8 @@ outside this loop, in any repo, open or closed, had an update in that time. When
 A row's **range** runs from its "% at claim" to its "% at end". The range is in one weekly window
 when the end is not below the claim; an end below the claim shows a reset between them, and the
 range measures nothing. A **measured ticket** is a merged ticket whose merged row has a range in
-one window and whose rows have no "shared" mark. [agent-loop](SKILL.md) "Start" step 3
-reads ticket costs from measured tickets only.
+one window and whose rows have no "shared" mark. [agent-loop](SKILL.md) "Start" step 3 reads
+ticket costs from measured tickets only.
 
 ## Loop data comment
 

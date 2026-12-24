@@ -2,7 +2,7 @@
 
 A stack is a chain of PRs, each based on the branch below it, and reviewers read them in order.
 [`SKILL.md`](SKILL.md) "Open a PR" names the only cases for a stack. The commands for each step are
-in the platform file ([`GITHUB.md`](GITHUB.md) or [`GITLAB.md`](GITLAB.md)).
+in [`GITHUB.md`](GITHUB.md).
 
 ## Budget for a person
 
@@ -39,7 +39,7 @@ person reviews is within the budget, and each layer passes the checks on its own
 
 ## Build a stack
 
-Build with the platform file's stack commands. When the repo's PR doc asks for a line naming the
+Build with the stack commands of `GITHUB.md`. When the repo's PR doc asks for a line naming the
 PR below, add it in the format the doc sets.
 
 After changing a lower layer, merge it into each branch above, bottom up, and push: no
@@ -54,12 +54,12 @@ default branch), with its title and body written by SKILL.md "Open a PR".
 ## Merge a stack
 
 A linked GitHub stack uses the one command in [`GITHUB.md`](GITHUB.md) "Merge a stack". The
-steps below are for a stack the platform has not linked.
+steps below are for a stack that GitHub has not linked.
 
-Merge from the bottom up, by the platform file's procedure for the repo's merge method. When the
-platform refuses a merge (failing checks, a missing review, a ruleset), report its message. Apart
-from a fallback the platform file names, do not retry through another endpoint. Done when the
-platform shows each PR as merged.
+Merge from the bottom up, by the procedure of `GITHUB.md` for the repo's merge method. When
+GitHub refuses a merge (failing checks, a missing review, a ruleset), report its message. Apart
+from a fallback that `GITHUB.md` names, do not retry through another endpoint. Done when
+GitHub shows each PR as merged.
 
 ## Review a stack
 

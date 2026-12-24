@@ -234,9 +234,8 @@ from "Start" step 3. With the kickoff's limits `start` and `park`:
   cost is more than `start`.
 - At `park` or more, or when the owner asks to pause for quota, stop active writers and cancel
   pending wake timers. For each clean branch that holds no reserved edits, read any PR on it
-  first (`gh api repos/{owner}/{repo}/pulls/<n> -q .state` prints `open`, or
-  `glab mr view <iid> -F json --jq .state` prints `opened`), and push only when no PR exists yet
-  or its PR is still open, through the normal pre-push check (if a check rejects a branch, leave it
+  first (`gh api repos/{owner}/{repo}/pulls/<n> -q .state` prints `open`), and push only when
+  no PR exists yet or its PR is still open, through the normal pre-push check (if a check rejects a branch, leave it
   local and record the output; skip no hook). Leave uncommitted or reserved edits local in the
   worktree, remove clean detached review worktrees, write each branch, branch sha, PR URL,
   worktree path, step and last review (head, round, open findings) into the log (keeping the ticket

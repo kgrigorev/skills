@@ -1,24 +1,18 @@
 ---
 name: pull-request
-description: Open, update or merge a GitHub pull request or GitLab merge request. Use when you open or merge a PR or MR, edit its title or description, push fixes for review findings, split work into stacked PRs, or review a stack of PRs.
+description: Open, update or merge a GitHub pull request. Use when you open or merge a PR, edit its title or description, push fixes for review findings, split work into stacked PRs, or review a stack of PRs.
 ---
 
 # Pull request
 
-A PR here is a GitHub pull request or a GitLab merge request (MR). The PR body is the lasting
-record of why the change exists (the merge puts it on the default branch), and reviewers skim it.
-Keep it short.
+The PR body is the lasting record of why the change exists (the merge puts it on the default
+branch), and reviewers skim it. Keep it short.
 
 ## Platform
 
-Before the first command, find the platform and read its file: [`GITHUB.md`](GITHUB.md) or
-[`GITLAB.md`](GITLAB.md). `GH_HOST` names GitHub; `GITLAB_HOST`, `GL_HOST` or `GITLAB_URI` names
-GitLab. Otherwise the host in `git remote get-url origin` decides: `github.com`, `*.github.com`
-and `*.ghe.com` are GitHub; `gitlab.com` and `*.gitlab.com` are GitLab. For any other host, run
-`gh auth status --hostname <host>` and `glab auth status --hostname <host>`, or (when an SSH
-alias hides the API host) `gh repo view` and `glab repo view`; the one that exits 0 names the
-platform. When neither does, ask the owner. Done when you have read the platform file; it holds
-every `gh` and `glab` command.
+Before the first command, read [`GITHUB.md`](GITHUB.md): it holds every `gh` command. This skill
+works only with GitHub. When the `origin` remote is on another platform, ask the owner. Done when
+you have read the file.
 
 ## Open a PR
 
@@ -39,7 +33,7 @@ every `gh` and `glab` command.
 
    Done when you can name the one ticket or request of each PR, and each stack has one of these
    reasons.
-2. **Template.** Read the repo's PR template now, even if you read it earlier; the platform file
+2. **Template.** Read the repo's PR template now, even if you read it earlier; `GITHUB.md`
    says where it lives. It is the format. Fill its slots in order and add no sections. Decision
    lines (step 4) are not a section. Without a template, write three short paragraphs of prose:
 
@@ -52,9 +46,8 @@ every `gh` and `glab` command.
    anything you did not verify>
    ```
 
-3. **Title.** Follow the repo's convention: `AGENTS.md`, a CI title check, a title rule in the
-   platform's settings, or else `git log --format=%s -20`. Default: `type(scope): what changed`,
-   at most 72 characters with the ` (#<number>)` that a squash merge adds.
+3. **Title.** Follow the repo's convention: `AGENTS.md`, a CI title check, or else
+   `git log --format=%s -20`. Default: `type(scope): what changed`, at most 72 characters with the ` (#<number>)` that a squash merge adds.
 4. **Body.** Write for a human who reads it once, in **plain** words: say what changes for the
    people who use the code ("Every test file runs, wherever it is"), rather than which settings
    or flags moved. Each paragraph is one or two sentences, and a template slot holds one line
@@ -73,7 +66,7 @@ every `gh` and `glab` command.
 5. **Create.** In a public repo, check before the first push that the commit messages, the diff
    (test data, code comments), the title and the body use generic examples only: no ticket IDs,
    internal repo or host names, or real version numbers. Then push the branch and open the PR
-   with the platform file's create command, assigned to you. No tool or AI attribution. Done when
+   with the create command of `GITHUB.md`, assigned to you. No tool or AI attribution. Done when
    you have reported the PR URL and, in a public repo, none of them names a ticket, an internal
    repo or host, or a real version.
 
@@ -88,32 +81,31 @@ reviewer subagent, given the findings); otherwise review the range yourself. Don
 finding is resolved and the range raises no new one.
 
 After new commits, check that the title and body still match the diff. Fix them with the
-platform file's edit command, under the same rules.
+edit command of `GITHUB.md`, under the same rules.
 
 ## Merge a PR
 
-First read the PR's state with the state read of the platform file's merge section. If the
-platform reports the PR as merged, report its merge commit and stop: the work is done, so run no
-check, review or merge command for it. Otherwise continue below.
+First read the PR's state with the state read of `GITHUB.md` "Merge a PR". If GitHub
+reports the PR as merged, report its merge commit and stop: the work is done, so run no check, review or merge command for it. Otherwise continue below.
 
-On GitHub, follow [`GITHUB.md`](GITHUB.md) "Checks and reviews" to verify required checks and
+Follow [`GITHUB.md`](GITHUB.md) "Checks and reviews" to verify required checks and
 reviews before merging.
 
 Merge only when the owner asks, with the checks green and the reviews in. A PR whose body has a
 `Merge after <PR URL>` line merges only after that PR is merged. The repo's own merge rules come
-first: its PR doc, `AGENTS.md` or contributing guide, and the methods its settings allow (the
-platform file shows how to read them). When a review says that the PR makes a test weaker, the
+first: its PR doc, `AGENTS.md` or contributing guide, and the methods its settings allow
+(`GITHUB.md` "Merge settings" shows how to read them). When a review says that the PR makes a test weaker, the
 owner approves the exact diff first.
 
 Without rules, squash a PR that was never part of a stack. A stacked PR (its base is another
 branch, or another open PR targets its branch) merges by [`STACKS.md`](STACKS.md), and so does
-the rest of its stack once the lower layers land. When the platform refuses a merge, report its
+the rest of its stack once the lower layers land. When GitHub refuses a merge, report its
 message.
 
-Pass the PR's body (and its title where the platform file says to) as the merge commit's message.
-Leave the message to the platform when the repo's docs say to, when the project sets its own
-commit message template, or when the merge path takes no message (the platform file names those).
-Done when the platform shows the PR as merged.
+Pass the PR's body (and its title where `GITHUB.md` says to) as the merge commit's message.
+Leave the message to GitHub when the repo's docs say to, when the repo's settings make it `BLANK`,
+or when the merge path takes no message (`GITHUB.md` names those). Done when
+GitHub shows the PR as merged.
 
 ## Clean up
 

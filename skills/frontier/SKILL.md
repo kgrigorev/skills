@@ -121,7 +121,7 @@ state -q .state` must print `OPEN`.
       back to 1. A third exit 1, or exit 2, stops you.
    5. Run `prune-merged` as `pull-request` "Clean up" says.
 
-   Done when the platform shows each PR as merged and its "Merge a stack" tree check, for a stack,
+   Done when GitHub shows each PR as merged and its "Merge a stack" tree check, for a stack,
    passes.
 
 ## Stop and ask
