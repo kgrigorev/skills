@@ -23,7 +23,6 @@ and other compatible harnesses.
 | `recommend` | Red-teams a recommendation, plan, brief or review verdict against five tests before it is sent, and names the strongest alternative. |
 | `retro-lean` | Reviews a session and proposes at most 2 fixes to the agent setup that pay off in later sessions, or none. |
 | `archive-project` | Moves a finished repository to an archive repository, verifies it, then retires the original after confirmation. |
-| `ste100` | Writes replies and repository text in ASD-STE100 Simplified Technical English, with a dictionary and checker script. |
 
 ## Install
 
@@ -86,7 +85,7 @@ The cloud docs do not tell all of these points. Before you use a new environment
 session and make sure that:
 
 1. `/root/.claude/skills` holds the skill links, and the session lists these skills.
-2. The session follows `user/AGENTS.md` (for example, it writes in STE).
+2. The session follows `user/AGENTS.md` (for example, its answers come first and are short).
 3. A push from `/root/src/skills` to a new branch on GitHub works. The GitHub proxy can stop a
    push to a repo that is not attached to the session. To review past sessions in the cloud,
    attach this repo too.
