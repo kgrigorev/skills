@@ -78,7 +78,6 @@ sh_files='' wf_files='' pl_files='' py_files='' md_files=''
 for f in $(git_files false); do
   [ ! -L "$f" ] || die "Symlinks are not allowed in repository files: $f"
   [ -f "$f" ] || continue
-  case $f in skills/*/evals/*) continue ;; esac
   case $f in
     *.md | *.sh | *.pl | *.py | *.yml | *.yaml) ;;
     *.[Mm][Dd] | *.[Ss][Hh] | *.[Pp][Ll] | *.[Pp][Yy] | *.[Yy][Mm][Ll] | *.[Yy][Aa][Mm][Ll]) die "Use a lower-case file extension: $f" ;;
