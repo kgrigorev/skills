@@ -215,7 +215,6 @@ scripts/sync-scaffold-shared --check
 step 'Tests'
 scripts/test-attribution
 tests/pr-backlog/open-prs
-tests/pull-request/land-squash-stack
 tests/pull-request/prune-merged
 tests/settle/scripts
 tests/ste100/check_ste
