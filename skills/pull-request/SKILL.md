@@ -47,7 +47,8 @@ you have read the file.
    ```
 
 3. **Title.** Follow the repo's convention: `AGENTS.md`, a CI title check, or else
-   `git log --format=%s -20`. Default: `type(scope): what changed`, at most 72 characters with the ` (#<number>)` that a squash merge adds.
+   `git log --format=%s -20`. Default: `type(scope): what changed`, at most 72 characters with
+   the ` (#<number>)` that a squash merge adds.
 4. **Body.** Write for a human who reads it once, in **plain** words: say what changes for the
    people who use the code ("Every test file runs, wherever it is"), rather than which settings
    or flags moved. Each paragraph is one or two sentences, and a template slot holds one line
@@ -85,8 +86,9 @@ edit command of `GITHUB.md`, under the same rules.
 
 ## Merge a PR
 
-First read the PR's state with the state read of `GITHUB.md` "Merge a PR". If GitHub
-reports the PR as merged, report its merge commit and stop: the work is done, so run no check, review or merge command for it. Otherwise continue below.
+First read the PR's state with the state read of `GITHUB.md` "Merge a PR". If GitHub reports the PR
+as merged, report its merge commit and stop: the work is done, so run no check, review or merge
+command for it. Otherwise continue below.
 
 Follow [`GITHUB.md`](GITHUB.md) "Checks and reviews" to verify required checks and
 reviews before merging.
@@ -94,8 +96,8 @@ reviews before merging.
 Merge only when the owner asks, with the checks green and the reviews in. A PR whose body has a
 `Merge after <PR URL>` line merges only after that PR is merged. The repo's own merge rules come
 first: its PR doc, `AGENTS.md` or contributing guide, and the methods its settings allow
-(`GITHUB.md` "Merge settings" shows how to read them). When a review says that the PR makes a test weaker, the
-owner approves the exact diff first.
+(`GITHUB.md` "Merge settings" shows how to read them). When a review says that the PR makes a test
+weaker, the owner approves the exact diff first.
 
 Without rules, squash a PR that was never part of a stack. A stacked PR (its base is another
 branch, or another open PR targets its branch) merges by [`STACKS.md`](STACKS.md), and so does
