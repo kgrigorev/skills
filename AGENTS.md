@@ -1,7 +1,7 @@
 - Repo checks: run `scripts/check` before pushing or opening a PR; `tests/check` tests the gates.
   Read "Quality gates and tests" in `CODING_STANDARDS.md` before adding or changing a gate.
-- CI logs: `scripts/ci-log <run id> [job] [step]` prints one job or step, cleaned. `--attempt`
-  reaches a re-run's earlier attempts.
+- CI logs: `gh run view <run id> --log-failed` prints the failed steps. `--attempt <n>` reaches a
+  re-run's earlier attempts.
 - Merges: squash only. A linked GitHub stack merges with
   `gh stack merge <stack number> --yes --squash` (`skills/pull-request/GITHUB.md`).
   `skills/pull-request/scripts/land-squash-stack` lands a stack GitHub has not linked.
