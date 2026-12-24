@@ -72,7 +72,9 @@ tells you to continue from the sha that it pushed: fast-forward your branch to t
 
 ## Rules
 - One check run at a time on the machine.
-- Write files with your file tool in a `mktemp -d` folder.
+- Write files with your file tool in a `mktemp -d` folder of your own. The scratchpad that the
+  harness names is shared: another agent of the session can replace your script there before you run
+  it. Give this rule word for word to each subagent that you start.
 - Run each `git`, `gh`, check or cleanup command as the only command of one shell call,
   from your worktree, with message or body files written by your file tool. Keep loops and heredocs
   out of the call; keep `&&` chains out except for `frontier`'s `holds-tip ... &&` merge chain. For
