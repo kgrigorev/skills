@@ -279,9 +279,9 @@ gh stack merge <stack number> --yes <--squash|--merge|--rebase>
 ```
 
 The command carries the stack number, so it runs from the default branch and from a detached
-HEAD. It merges all PRs or none. A squash gives one commit for each PR. On a branch with a merge
-queue the PRs join the queue. GitHub runs its rules when the merge runs, and a linked stack cannot
-bypass them.
+HEAD. Without a merge queue, it merges all PRs or none. A squash gives one commit for each PR. On a
+branch with a merge queue the PRs join the queue. GitHub runs its rules when the merge runs, and a
+linked stack cannot bypass them.
 
 **Checks that never start:** find them as "Checks and reviews" above says. The local check on the
 top branch's tree is the evidence. A required check that never starts blocks `gh stack merge`: stop,
@@ -319,7 +319,8 @@ each layer:
 3. Wait for the next PR's checks as in "Checks and reviews", then repeat with it.
 
 **Without merge commits**, link the PRs, then merge them as a linked stack. Do not merge them one at
-a time: a squash or a rebase lands new commits that the next branch does not hold.
+a time: a squash or a rebase lands new commits that the next branch does not hold. When
+`gh extension list` does not show `gh stack`, stop and ask the owner to install it.
 
 1. Check each PR with the query in "Merge queue": `state` is `OPEN`, `isInMergeQueue` is `false` and
    `autoMergeRequest` is `null`. `gh stack link` refuses any other PR.
