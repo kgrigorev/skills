@@ -8,7 +8,7 @@ log goes on the issue tracker of the repo's code host.
 A closed log stays readable: "Start" step 3 of [agent-loop](SKILL.md) reads ticket costs from
 earlier logs, open or closed.
 
-Edit the body only when one of its values changes. Each time comes from `date -u`.
+Edit the body only when one of its values changes. Take each time as [SKILL.md](SKILL.md) "Rules" says.
 
 ## Body
 
