@@ -12,6 +12,13 @@
   changed. Thus, before you follow a skill, look for its folder in the output of the command. If it
   is there, read `~/.claude/skills/<folder name>/SKILL.md`. If `user/global-skills` is in the
   output, do this also for each skill that it names.
+- **GitHub:** `gh issue`, `gh pr` and `gh api graphql` use GraphQL, which the cloud refuses with a
+  403. Use `gh api` REST calls, also where a doc or a skill names one of them; `GITHUB.md` of the
+  `pull-request` skill has the calls for PRs. Claim an issue with
+  `gh api -X POST repos/<owner>/<repo>/issues/<n>/assignees -f "assignees[]=<login>"`. To find an
+  open PR that closes issue `<n>`, list `repos/<owner>/<repo>/pulls?state=open&per_page=100` and
+  select the PRs whose body has a closing keyword followed by `#<n>`. This reads at most 100 open
+  PRs. Do not use the search API, because it can miss such a PR.
 - **aeon tags:** in the `aeon` checkout, run
   `git fetch -q origin 'refs/tags/archive/*:refs/tags/archive/*'` before your first reply. The
   setup script cannot fetch them, because the build has no GitHub login, and
