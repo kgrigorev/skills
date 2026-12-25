@@ -26,7 +26,7 @@ fi
 
 # These are folders of the current directory. A "skills" folder there can differ from the clone
 # in $repo.
-for name in aeon skills kesk trmn; do
+for name in "$repo" aeon skills kesk trmn; do
   [ -d "$name" ] || continue
   (cd "$name" && mise trust -q && mise install -q)
 done
@@ -38,12 +38,24 @@ if [ -d aeon ]; then
   git -C aeon fetch -q origin 'refs/tags/archive/*:refs/tags/archive/*' ||
     echo "cloud-setup: cannot fetch the archive tags of aeon" >&2
 fi
-# The gaux check of aeon needs the tools that labs/gaux pins, and the gaux tests run the ssh client.
-if [ -d aeon/labs/gaux ]; then
-  (cd aeon/labs/gaux && mise trust -q && mise install -q --locked)
-  { apt-get update -qq && apt-get install -y -qq openssh-client; } ||
-    echo "cloud-setup: cannot install the ssh client" >&2
+# aeon needs git-lfs for its pre-push hook, the ssh client for the gaux tests and zsh for the coln tests.
+if [ -d aeon ]; then
+  { apt-get update -qq && apt-get install -y -qq git-lfs openssh-client zsh; } ||
+    echo "cloud-setup: cannot install git-lfs, the ssh client and zsh" >&2
+  # The hook runs the gate, then Git LFS. Without git-lfs it refuses each push.
+  if git lfs version >/dev/null 2>&1; then
+    (cd aeon && mise run gate:install-hook) ||
+      echo "cloud-setup: cannot install the pre-push hook of aeon" >&2
+  else
+    echo "cloud-setup: git-lfs is missing, so aeon gets no pre-push hook" >&2
+  fi
 fi
+# The gaux check of aeon needs the tools that labs/gaux pins.
+if [ -d aeon/labs/gaux ]; then (cd aeon/labs/gaux && mise trust -q && mise install -q --locked); fi
+# These repos keep their hooks in .githooks. A session can also push from the clone in $repo.
+for dir in "$repo" "$PWD/skills" "$PWD/trmn"; do
+  if [ -d "$dir" ]; then git -C "$dir" config core.hooksPath "$dir/.githooks"; fi
+done
 # kesk's own task installs its packages and turns on its pre-push hook. reel's capture needs Git
 # 2.45 or later, and the VM's Ubuntu has an older one, so the git-core PPA gives a newer one.
 # `mise run reel:e2e` runs Chromium, Firefox and WebKit; reel's pinned Playwright installs them with

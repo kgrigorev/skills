@@ -24,13 +24,17 @@
   setup script cannot fetch them, because the build has no GitHub login, and
   `mise run layout:check` fails without them.
 - **Shallow clones:** the cloud can clone a repo with a short history. Before you merge
-  `origin/main` in a checkout where `git rev-parse --is-shallow-repository` prints `true`, run
+  `origin/main` or push in a checkout where `git rev-parse --is-shallow-repository` prints `true`, run
   `git fetch -q --unshallow origin`. Without the full history, the merge stops with
-  "refusing to merge unrelated histories".
+  "refusing to merge unrelated histories", and the pre-push gate of aeon can find no merge base.
 - **Session branch:** the VM holds one session, so do its own work in the main checkout, on the
   session branch, also where a repo or a skill asks for a worktree or a new branch. Open PRs and
   stack layers keep their own branches. The stop hook compares a branch with its remote. Keep the
   base fresh as **Start** of `user/AGENTS.md` says. After a merge, its **Push** rule applies.
+- **Push:** the setup script turns on the pre-push hook of each repo, and a hook can run for some
+  minutes. Give `git push` a timeout of 10 minutes. After a timeout, read the remote branch before
+  you push again. The hook of `skills` refuses a branch name that starts with `claude/`: rename the
+  branch before the first push there.
 - **Cleanup:** skip `prune-merged`. It uses GraphQL, and the cloud deletes the VM.
 - **Briefs for a new session:** save the brief in the session scratchpad, not in a different
   folder of `$TMPDIR` or in a repo. Then send it to me with `SendUserFile`. A new session runs in

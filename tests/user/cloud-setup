@@ -21,6 +21,7 @@ check() { if eval "$2"; then ok "$1"; else fail "$1"; fi; }
 # The skills clone holds the script and a stand-in for user/install.
 skills=$root/clone
 mkdir -p "$skills/user"
+git init -q "$skills"
 cp "$src/user/cloud-setup" "$skills/user/"
 cat >"$skills/user/install" <<'EOF'
 #!/bin/sh
@@ -56,10 +57,12 @@ cat >"$bin/add-apt-repository" <<'EOF'
 echo "add-apt-repository $*" >>"$LOG"
 [ -z "${APT_FAILS:-}" ]
 EOF
-# The git stand-in reports GIT_VERSION and passes each other command to the real git.
+# The git stand-in reports GIT_VERSION, has Git LFS unless NO_LFS is set, and passes each other command
+# to the real git.
 cat >"$bin/git" <<'EOF'
 #!/bin/sh
 if [ "$*" = version ]; then echo "git version ${GIT_VERSION:-2.45.0}"; exit 0; fi
+if [ "$*" = "lfs version" ]; then [ -z "${NO_LFS:-}" ]; exit; fi
 exec "$REAL_GIT" "$@"
 EOF
 chmod +x "$bin/mise-stub" "$bin/curl" "$bin/apt-get" "$bin/add-apt-repository" "$bin/git"
@@ -107,8 +110,16 @@ for repo in aeon skills kesk trmn; do
 done
 check 'gaux trusts its mise.toml and installs the tools that it pins' \
   'grep -qx "gaux mise trust -q" "$LOG" && grep -qx "gaux mise install -q --locked" "$LOG"'
-check 'the ssh client is installed' 'grep -qx "apt-get install -y -qq openssh-client" "$LOG"'
+check 'the system packages of aeon are installed' \
+  'grep -qx "apt-get install -y -qq git-lfs openssh-client zsh" "$LOG"'
 check 'aeon gets its archive tags' '[ "$(git -C "$workdir/aeon" tag --list "archive/*")" = archive/old ]'
+check 'aeon installs its pre-push hook' 'grep -qx "aeon mise run gate:install-hook" "$LOG"'
+for repo in skills trmn; do
+  check "$repo turns on its git hooks" \
+    '[ "$(git -C "$workdir/$repo" config core.hooksPath)" = "$workdir/$repo/.githooks" ]'
+done
+check 'the clone turns on its git hooks' '[ "$(git -C "$skills" config core.hooksPath)" = "$skills/.githooks" ]'
+check 'the clone installs its tools' 'grep -qx "clone mise install -q" "$LOG"'
 check 'kesk runs its own setup task' 'grep -qx "kesk mise run setup" "$LOG"'
 check 'trmn installs the locked packages' 'grep -qx "trmn mise exec -- pnpm install --frozen-lockfile" "$LOG"'
 
@@ -123,8 +134,20 @@ check 'trmn still installs its packages after user/install' \
 
 # A failed apt-get gives a warning, and the steps after it still run.
 check 'run with a failing apt-get exits 0' '(APT_FAILS=1; export APT_FAILS; run "$home")'
-check 'a failed ssh install is reported' 'grep -q "cannot install the ssh client" "$root/out"'
+check 'a failed package install is reported' 'grep -q "cannot install git-lfs, the ssh client and zsh" "$root/out"'
 check 'kesk still runs its setup task after apt-get' 'grep -qx "kesk mise run setup" "$LOG"'
+
+# Without Git LFS, the hook of aeon refuses each push, so the setup does not install it.
+check 'run without Git LFS exits 0' '(NO_LFS=1; export NO_LFS; run "$home")'
+check 'a missing Git LFS is reported' 'grep -q "git-lfs is missing" "$root/out"'
+check 'aeon gets no hook without Git LFS' '! grep -q "gate:install-hook" "$LOG"'
+
+# A failed hook install gives a warning, and the steps after it still run.
+check 'run with a failing hook install exits 0' \
+  '(MISE_FAILS_ON="run gate:install-hook"; export MISE_FAILS_ON; run "$home")'
+check 'a failed hook install is reported' 'grep -q "cannot install the pre-push hook of aeon" "$root/out"'
+check 'trmn still installs its packages after the hook' \
+  'grep -qx "trmn mise exec -- pnpm install --frozen-lockfile" "$LOG"'
 
 # kesk gets git 2.45 or later from the git-core PPA, and the browsers of reel.
 check 'run with git 2.45 exits 0' 'run "$home"'
@@ -145,12 +168,18 @@ check 'run with a failing browser install exits 0' \
     export MISE_FAILS_ON; run "$home")'
 check 'a failed browser install is reported' 'grep -q "cannot install the browsers of reel" "$root/out"'
 
-# Without labs/gaux, its tools and the ssh client are skipped.
+# Without labs/gaux, its tools are skipped.
 mv "$workdir/aeon/labs" "$root/labs"
 check 'run without labs/gaux exits 0' 'run "$home"'
 check 'gaux tools are skipped' '! grep -q "^gaux " "$LOG"'
-check 'the ssh client is skipped' '! grep -q "^apt-get " "$LOG"'
 mv "$root/labs" "$workdir/aeon/labs"
+
+# Without aeon, its system packages and its hook are skipped.
+mv "$workdir/aeon" "$root/aeon"
+check 'run without aeon exits 0' 'run "$home"'
+check 'the system packages of aeon are skipped' '! grep -q "^apt-get " "$LOG"'
+check 'the hook of aeon is skipped' '! grep -q "gate:install-hook" "$LOG"'
+mv "$root/aeon" "$workdir/aeon"
 
 # A missing repo is skipped.
 rm -rf "$workdir/trmn"
