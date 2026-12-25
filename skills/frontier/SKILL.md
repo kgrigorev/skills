@@ -27,8 +27,8 @@ of the fetch: ready for an agent, no open blocker and not taken. Otherwise, say 
 fails. With no argument, ask for the ticket set.
 
 The repo's `AGENTS.md` names the check command and the rules for pushes and weaker verification.
-Before every push, run `git fetch` and `git status`. Once a PR exists, `gh pr view <PR> --json
-state -q .state` must print `OPEN`.
+Before every push, run `git fetch` and `git status`. Once a PR exists,
+`gh api 'repos/{owner}/{repo}/pulls/<PR>' -q .state` must print `open`.
 
 ## Steps
 
