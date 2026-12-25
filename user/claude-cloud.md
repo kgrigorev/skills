@@ -20,8 +20,11 @@
   `origin/main` in a checkout where `git rev-parse --is-shallow-repository` prints `true`, run
   `git fetch -q --unshallow origin`. Without the full history, the merge stops with
   "refusing to merge unrelated histories".
-- **Branch after a merge:** the cloud gives the session one branch name and does not accept a
-  force push. After a merge, the **Push** rule of `user/AGENTS.md` applies also to that branch.
+- **Session branch:** the VM holds one session, so do its own work in the main checkout, on the
+  session branch, also where a repo or a skill asks for a worktree or a new branch. Open PRs and
+  stack layers keep their own branches. The stop hook compares a branch with its remote. Keep the
+  base fresh as **Start** of `user/AGENTS.md` says. After a merge, its **Push** rule applies.
+- **Cleanup:** skip `prune-merged`. It uses GraphQL, and the cloud deletes the VM.
 - **Briefs for a new session:** save the brief in the session scratchpad, not in a different
   folder of `$TMPDIR` or in a repo. Then send it to me with `SendUserFile`. A new session runs in
   a new VM and cannot read the files of this session. The app opens only the scratchpad and the
