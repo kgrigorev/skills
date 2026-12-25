@@ -64,6 +64,8 @@ codex_target=$agents
 [ ! -d "$codex" ] || link "$codex_target" "$codex/AGENTS.md"
 # Junie reads its user-level file only from ~/.junie.
 [ ! -d "$HOME/.junie" ] || link ../.agents/AGENTS.md "$HOME/.junie/AGENTS.md"
+# Antigravity reads its user-level rules from ~/.gemini.
+[ ! -d "$HOME/.gemini" ] || link ../.agents/AGENTS.md "$HOME/.gemini/AGENTS.md"
 import='@~/.agents/AGENTS.md'
 if [ ! -e "$claude/CLAUDE.md" ]; then
   mkdir -p "$claude"

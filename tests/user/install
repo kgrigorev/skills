@@ -81,10 +81,10 @@ push_skill() {
   git -C "$root/other" push -q origin main
 }
 
-# A new machine with Codex and Junie folders, and settings that hold another key, a SessionStart
+# A new machine with Codex, Junie and Gemini folders, and settings that hold another key, a SessionStart
 # hook of the user and two hooks of a repo at another path.
 home=$root/home1
-mkdir -p "$home/.codex" "$home/.junie" "$home/.claude"
+mkdir -p "$home/.codex" "$home/.junie" "$home/.gemini" "$home/.claude"
 printf '{ "theme": "dark", "name": "caf\303\251", "han": "\\u4e2d", "hooks": { "SessionStart": [ { "matcher": "startup", "hooks": [ { "type": "command", "command": "echo mine" }, { "type": "command", "command": "git -C \047/old/skills\047 pull -q --ff-only && \047/old/skills/user/install\047 >/dev/null" }, { "type": "command", "command": "\047/old/skills/user/session-start\047" } ] } ] } }\n' >"$home/.claude/settings.json"
 mkdir -p "$home/.config/git"
 printf '*.swp' >"$home/.config/git/ignore"
@@ -99,6 +99,7 @@ check 'a SKILL.md below a skill folder is not a skill' '[ ! -e "$home/.claude/sk
 check 'AGENTS.md links to user/AGENTS.md' '[ "$(readlink "$home/.agents/AGENTS.md")" = "$main/user/AGENTS.md" ]'
 check 'Codex AGENTS.md links to the shared file' '[ "$(readlink "$home/.codex/AGENTS.md")" = ../.agents/AGENTS.md ]'
 check 'Junie AGENTS.md links to the shared file' '[ "$(readlink "$home/.junie/AGENTS.md")" = ../.agents/AGENTS.md ]'
+check 'Antigravity AGENTS.md links to the shared file' '[ "$(readlink "$home/.gemini/AGENTS.md")" = ../.agents/AGENTS.md ]'
 for rule in one two; do
   check "rules/$rule.md links to the main checkout" '[ "$(readlink "$home/.claude/rules/'$rule'.md")" = "$main/user/claude-rules/'$rule'.md" ]'
 done
@@ -173,7 +174,7 @@ check 'a foreign rule link stays' '[ "$(readlink "$home/.claude/rules/two.md")" 
 check 'the other rule is linked' '[ -L "$home/.claude/rules/three.md" ]'
 check 'a different CLAUDE.md stays' '[ "$(cat "$home/.claude/CLAUDE.md")" = mine ]'
 check 'the other skills are linked' '[ -L "$home/.claude/skills/mise" ] && [ -L "$home/.agents/skills/commit" ]'
-check 'no Junie or Codex folder is made' '[ ! -e "$home/.junie" ] && [ ! -e "$home/.codex" ]'
+check 'no Junie, Codex or Gemini folder is made' '[ ! -e "$home/.junie" ] && [ ! -e "$home/.codex" ] && [ ! -e "$home/.gemini" ]'
 
 # A copy of user/AGENTS.md becomes a link.
 home=$root/home3

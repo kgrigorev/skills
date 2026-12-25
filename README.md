@@ -30,8 +30,8 @@ npx skills update
 
 To use a clone instead, so edits take effect at once, run `user/install` in it. The script links
 every skill into `~/.claude/skills` and `~/.agents/skills` (and `~/.junie/skills` when Junie is set
-up). It also links `user/AGENTS.md` as the user-wide instructions for Claude Code, Codex and Junie, links each
-`user/claude-rules/*.md` into `~/.claude/rules` (rules for Claude Code only; in a cloud session also
+up). It also links `user/AGENTS.md` as the user-wide instructions for Claude Code, Codex, Junie and
+Antigravity (when `~/.gemini` exists), links each `user/claude-rules/*.md` into `~/.claude/rules` (rules for Claude Code only; in a cloud session also
 `user/claude-cloud.md`) and each
 `user/claude-agents/*.md` into `~/.claude/agents` (agent types for Claude Code), turns
 off Claude Code's commit and PR attribution, adds `.claude/worktrees/` to git's global ignore file
@@ -41,8 +41,8 @@ exits 1. It also adds the SessionStart hook `user/session-start` to the Claude C
 start of each new session, the hook pulls the clone with `--ff-only`, runs the script again and
 tells Claude Code to load the skills again, so the session gets the skills of the remote. If the
 pull or the script fails, also because of a file that the script left in place, the session shows
-the error and starts with the skills of the clone. Codex, Junie and a resumed session do not run the
-hook: after a manual pull, run the script again. `user/AGENTS.md` holds the owner's own working
+the error and starts with the skills of the clone. Codex, Junie, Antigravity and a resumed session do
+not run the hook: after a manual pull, run the script again. `user/AGENTS.md` holds the owner's own working
 rules: put your own in it before you run the script. If you installed these skills with
 `npx skills add -g`, remove them first with `npx skills remove -g -s <name> -y`.
 
