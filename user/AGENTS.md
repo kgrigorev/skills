@@ -94,8 +94,9 @@ things stand, give one table: done, open, what each open item needs from me.
 - **Start:** run `git fetch` and `git remote set-head origin --auto`, then branch from the default
   branch that `git symbolic-ref --short refs/remotes/origin/HEAD` prints.
 - **Push:** other sessions share the checkout and the remote. Fetch and check the status immediately
-  before each push. Before a follow-up push, check that the PR is open (`gh pr view --json state`).
-  After a merge, start a new branch from the fresh default branch.
+  before each push. Before a follow-up push, check that the PR is open:
+  `gh api 'repos/{owner}/{repo}/pulls/<n>' -q .state` prints `open`. After a merge, start a new
+  branch from the fresh default branch.
 - **Cleanup:** after a merge, run `scripts/prune-merged --apply <branch>` of the `pull-request` skill
   in repos under `~/src`. Delete without asking each other branch and clean worktree whose work is on
   the default branch or was landed by a merged PR. Keep the worktrees of sessions that still run.
@@ -124,8 +125,9 @@ things stand, give one table: done, open, what each open item needs from me.
 
 # Shell
 
-- zsh: pipe exit codes are in `${pipestatus[1]}` and up. Put braces around a variable before a colon
-  (`"${sha}:path"`).
+- A pipe hides the exit code of a check that fails: start the same shell call with
+  `set -o pipefail;` (bash and zsh).
+- zsh: put braces around a variable before a colon (`"${sha}:path"`).
 - macOS has BSD tools: edit in place with `perl -pi`.
 - Search with `git grep -n` or `git ls-files`: `find .` and `grep -r .` also walk vendor folders and
   nested worktrees.

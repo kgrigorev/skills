@@ -11,7 +11,9 @@ set -eu
 repo=$(cd "$(dirname "$0")/.." && pwd -P)
 
 # The variable makes user/install link the cloud rules, also when the setup runs before a session.
-CLAUDE_CODE_REMOTE=true "$repo/user/install"
+# It downloads skills, so it can fail. user/claude-cloud.md runs it again in each session.
+CLAUDE_CODE_REMOTE=true "$repo/user/install" ||
+  echo "cloud-setup: user/install failed" >&2
 
 PATH=$HOME/.local/bin:$PATH
 # The mise version matches the one of the CI workflows.

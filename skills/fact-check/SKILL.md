@@ -18,7 +18,7 @@ context, give it the head, where the text is, and this file's path.
 
 1. **Scope.** Pin the head (a commit, a branch, or a PR's head commit) and the text to check:
    - a diff of docs from the merge base;
-   - a PR title and body, with its head commit (`headRefOid` in `gh pr view --json`);
+   - a PR title and body, with its head commit (`gh api 'repos/{owner}/{repo}/pulls/<n>' -q .head.sha`);
    - the commit messages in the range;
    - a ticket, handoff or brief: the file at the head, or the text you were given.
 
