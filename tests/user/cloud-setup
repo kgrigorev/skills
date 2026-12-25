@@ -25,6 +25,7 @@ cp "$src/user/cloud-setup" "$skills/user/"
 cat >"$skills/user/install" <<'EOF'
 #!/bin/sh
 echo "user/install remote=${CLAUDE_CODE_REMOTE:-}" >>"$LOG"
+[ -z "${INSTALL_FAILS:-}" ]
 EOF
 chmod +x "$skills/user/install"
 
@@ -113,6 +114,12 @@ check 'trmn installs the locked packages' 'grep -qx "trmn mise exec -- pnpm inst
 
 check 'second run exits 0' 'run "$home"'
 check 'mise is not installed twice' '! grep -q "^mise installer" "$LOG"'
+
+# A failed user/install gives a warning, and the steps after it still run.
+check 'run with a failing user/install exits 0' '(INSTALL_FAILS=1; export INSTALL_FAILS; run "$home")'
+check 'a failed user/install is reported' 'grep -q "user/install failed" "$root/out"'
+check 'trmn still installs its packages after user/install' \
+  'grep -qx "trmn mise exec -- pnpm install --frozen-lockfile" "$LOG"'
 
 # A failed apt-get gives a warning, and the steps after it still run.
 check 'run with a failing apt-get exits 0' '(APT_FAILS=1; export APT_FAILS; run "$home")'
