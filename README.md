@@ -66,6 +66,11 @@ The platform writes `/root/.gitconfig` with its own identity, thus commits get a
 `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL` in the
 environment variables to your identity. Git gives these variables priority over each config file.
 
+A session with several repositories does not load the hooks and the permission rules in the
+`.claude/settings.json` of each one. Select only the repositories that the task needs, and add none
+later: a session with one repository loads its hooks and its `deny` and `ask` rules, but not its
+`allow` rules.
+
 The cloud keeps a snapshot of the VM after the setup script. It runs the setup script again
 when the setup script or the allowed hosts change, or after about two days. Thus, the rule
 `user/claude-cloud.md` tells each cloud session to pull the clone and run `user/install`
