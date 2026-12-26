@@ -154,7 +154,7 @@ progress.
 **Retro**:
 A review of session transcripts that finds the usage that problems spent, such as tool errors and
 repeated reads, and proposes at most 2 fixes to the agent setup. `retro-lean` runs one for a
-session, at most once in 7 days.
+session.
 
 ## Agent roles
 
