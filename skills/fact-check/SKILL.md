@@ -12,7 +12,9 @@ Change nothing the author owns: no edits, commits or pushes in the repository un
 remote writes. Report each fix as corrected text for the author to apply. Running a command that
 writes only to a fresh temp folder, `git fetch`, and a detached worktree for the head are fine. A
 reader that did not write the text finds more: when your harness can start a subagent with a fresh
-context, give it the head, where the text is, and this file's path.
+context, give it the head, where the text is, and this file's path. One exception: check one
+commit message with a title and at most one body sentence yourself. For that message, read the
+sources, and run no command that needs approval.
 
 ## Procedure
 
