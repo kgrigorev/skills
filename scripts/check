@@ -207,6 +207,7 @@ step 'Tests'
 scripts/test-attribution
 tests/pull-request/prune-merged
 tests/settle/scripts
-tests/user/cloud-setup
+tests/user/antigravity-setup
+tests/user/claude-setup
 tests/user/install
 printf '\nAll checks passed.\n'

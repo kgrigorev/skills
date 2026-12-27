@@ -4,16 +4,16 @@
 # present is skipped, and a second run of this script changes nothing.
 # Run it from the folder that holds the checkouts. The environment's setup script is:
 #   git clone https://github.com/kgrigorev/skills /root/src/skills
-#   /root/src/skills/user/cloud-setup
+#   /root/src/skills/user/claude-setup
 # The clone fails when /root/src/skills exists, so these two lines are for a fresh VM only.
-# Usage: user/cloud-setup
+# Usage: user/claude-setup
 set -eu
 repo=$(cd "$(dirname "$0")/.." && pwd -P)
 
 # The variable makes user/install link the cloud rules, also when the setup runs before a session.
 # It downloads skills, so it can fail. user/claude-cloud.md runs it again in each session.
 CLAUDE_CODE_REMOTE=true "$repo/user/install" ||
-  echo "cloud-setup: user/install failed" >&2
+  echo "claude-setup: user/install failed" >&2
 
 PATH=$HOME/.local/bin:$PATH
 # The mise version matches the one of the CI workflows.
@@ -36,18 +36,18 @@ done
 # tags again before the first reply of each session.
 if [ -d aeon ]; then
   git -C aeon fetch -q origin 'refs/tags/archive/*:refs/tags/archive/*' ||
-    echo "cloud-setup: cannot fetch the archive tags of aeon" >&2
+    echo "claude-setup: cannot fetch the archive tags of aeon" >&2
 fi
 # aeon needs git-lfs for its pre-push hook, the ssh client for the gaux tests and zsh for the coln tests.
 if [ -d aeon ]; then
   { apt-get update -qq && apt-get install -y -qq git-lfs openssh-client zsh; } ||
-    echo "cloud-setup: cannot install git-lfs, the ssh client and zsh" >&2
+    echo "claude-setup: cannot install git-lfs, the ssh client and zsh" >&2
   # The hook runs the gate, then Git LFS. Without git-lfs it refuses each push.
   if git lfs version >/dev/null 2>&1; then
     (cd aeon && mise run gate:install-hook) ||
-      echo "cloud-setup: cannot install the pre-push hook of aeon" >&2
+      echo "claude-setup: cannot install the pre-push hook of aeon" >&2
   else
-    echo "cloud-setup: git-lfs is missing, so aeon gets no pre-push hook" >&2
+    echo "claude-setup: git-lfs is missing, so aeon gets no pre-push hook" >&2
   fi
 fi
 # The gaux check of aeon needs the tools that labs/gaux pins.
@@ -64,9 +64,9 @@ if [ -d kesk ]; then
   (cd kesk && mise run setup)
   if ! git version | awk '{ split($3, v, "."); exit !(v[1] > 2 || (v[1] == 2 && v[2] >= 45)) }'; then
     { add-apt-repository -y ppa:git-core/ppa && apt-get install -y -qq git; } ||
-      echo "cloud-setup: cannot install Git 2.45 or later" >&2
+      echo "claude-setup: cannot install Git 2.45 or later" >&2
   fi
   (cd kesk && mise exec -- pnpm --filter reel exec playwright install --with-deps chromium firefox webkit) ||
-    echo "cloud-setup: cannot install the browsers of reel" >&2
+    echo "claude-setup: cannot install the browsers of reel" >&2
 fi
 if [ -d trmn ]; then (cd trmn && mise exec -- pnpm install --frozen-lockfile); fi

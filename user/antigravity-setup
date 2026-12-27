@@ -1,0 +1,106 @@
+#!/bin/sh
+# Sets up an Antigravity remote VM after the environment cloned its repos: the user's skills and
+# rules, mise (persisted in ~/.bashrc), and the tools and packages of the repos that are present.
+# A repo that is not present is skipped, and a second run of this script changes nothing.
+# Run it from the folder that holds the checkouts (for example /home/antigravity/kgrigorev), or
+# invoke it from /home/antigravity/env-setup.sh to persist across new conversations.
+# Usage: user/antigravity-setup
+set -eu
+repo=$(cd "$(dirname "$0")/.." && pwd -P)
+
+# Run user/install without CLAUDE_CODE_REMOTE so it links ~/.gemini/AGENTS.md and ~/.agents/skills
+# without linking Claude-only cloud rules.
+CLAUDE_CODE_REMOTE='' "$repo/user/install" ||
+  echo "antigravity-setup: user/install failed" >&2
+
+PATH=$HOME/.local/bin:$PATH
+# The mise version matches the one of the CI workflows.
+if ! command -v mise >/dev/null 2>&1; then
+  installer=$(mktemp)
+  trap 'rm -f "$installer"' EXIT
+  curl -fsSL https://mise.run >"$installer"
+  MISE_VERSION=v2026.11.8 sh "$installer"
+fi
+
+# Non-interactive shells launched by Antigravity source ~/.bashrc via BASH_ENV.
+# Remove Ubuntu's default early-return guard and persist ~/.local/bin on PATH once.
+bashrc=$HOME/.bashrc
+if [ -f "$bashrc" ]; then
+  tmp=$(mktemp)
+  awk '
+    /^case \$- in$/ { skip = 1; next }
+    skip && /^esac$/ { skip = 0; next }
+    !skip { print }
+  ' "$bashrc" >"$tmp"
+  if ! cmp -s "$tmp" "$bashrc"; then
+    cat "$tmp" >"$bashrc"
+  fi
+  rm -f "$tmp"
+fi
+# shellcheck disable=SC2016 # keep $HOME and $PATH literal in ~/.bashrc
+path_line='export PATH="$HOME/.local/bin:$PATH"'
+if [ ! -f "$bashrc" ] || ! grep -qxF "$path_line" "$bashrc"; then
+  printf '%s\n' "$path_line" >>"$bashrc"
+fi
+
+# Use sudo when running as a non-root user.
+as_root() {
+  if [ "$(id -u)" -eq 0 ]; then
+    "$@"
+  elif command -v sudo >/dev/null 2>&1; then
+    sudo "$@"
+  else
+    "$@"
+  fi
+}
+
+# These are folders of the current directory. A "skills" folder there can differ from the clone
+# in $repo.
+for name in "$repo" aeon skills kesk trmn; do
+  [ -d "$name" ] || continue
+  (cd "$name" && mise trust -q && mise install -q)
+done
+
+# aeon checks that its archive tags exist and needs full history for merge-base checks in its gate.
+if [ -d aeon ]; then
+  if [ "$(git -C aeon rev-parse --is-shallow-repository 2>/dev/null || echo false)" = true ]; then
+    git -C aeon fetch -q --unshallow origin ||
+      echo "antigravity-setup: cannot unshallow aeon" >&2
+  fi
+  git -C aeon fetch -q origin 'refs/tags/archive/*:refs/tags/archive/*' ||
+    echo "antigravity-setup: cannot fetch the archive tags of aeon" >&2
+fi
+# aeon needs git-lfs for its pre-push hook, the ssh client for the gaux tests and zsh for the coln tests.
+if [ -d aeon ]; then
+  if ! git lfs version >/dev/null 2>&1 || ! command -v ssh >/dev/null 2>&1 || ! command -v zsh >/dev/null 2>&1; then
+    { as_root env DEBIAN_FRONTEND=noninteractive apt-get update -qq &&
+      as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git-lfs openssh-client zsh; } ||
+      echo "antigravity-setup: cannot install git-lfs, the ssh client and zsh" >&2
+  fi
+  # The hook runs the gate, then Git LFS. Without git-lfs it refuses each push.
+  if git lfs version >/dev/null 2>&1; then
+    (cd aeon && mise run gate:install-hook) ||
+      echo "antigravity-setup: cannot install the pre-push hook of aeon" >&2
+  else
+    echo "antigravity-setup: git-lfs is missing, so aeon gets no pre-push hook" >&2
+  fi
+fi
+# The gaux check of aeon needs the tools that labs/gaux pins.
+if [ -d aeon/labs/gaux ]; then (cd aeon/labs/gaux && mise trust -q && mise install -q --locked); fi
+# These repos keep their hooks in .githooks. A session can also push from the clone in $repo.
+for dir in "$repo" "$PWD/skills" "$PWD/trmn"; do
+  if [ -d "$dir" ]; then git -C "$dir" config core.hooksPath "$dir/.githooks"; fi
+done
+# kesk's own task installs its packages and turns on its pre-push hook. reel's capture needs Git
+# 2.45 or later, and Ubuntu may have an older one, so the git-core PPA gives a newer one.
+if [ -d kesk ]; then
+  (cd kesk && mise run setup)
+  if ! git version | awk '{ split($3, v, "."); exit !(v[1] > 2 || (v[1] == 2 && v[2] >= 45)) }'; then
+    { as_root add-apt-repository -y ppa:git-core/ppa &&
+      as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git; } ||
+      echo "antigravity-setup: cannot install Git 2.45 or later" >&2
+  fi
+  (cd kesk && mise exec -- pnpm --filter reel exec playwright install --with-deps chromium firefox webkit) ||
+    echo "antigravity-setup: cannot install the browsers of reel" >&2
+fi
+if [ -d trmn ]; then (cd trmn && mise exec -- pnpm install --frozen-lockfile); fi

@@ -1,12 +1,12 @@
 #!/bin/sh
-# Tests user/cloud-setup against temporary checkouts and stand-ins for mise, curl, apt-get,
+# Tests user/claude-setup against temporary checkouts and stand-ins for mise, curl, apt-get,
 # add-apt-repository and the git version.
 # Needs git.
-# Usage: tests/user/cloud-setup   (KEEP=1 keeps the temporary directory)
+# Usage: tests/user/claude-setup   (KEEP=1 keeps the temporary directory)
 # shellcheck disable=SC2016 # check() evaluates its second argument, so it stays unexpanded
 set -eu
 src=$(cd "$(dirname "$0")/../.." && pwd -P)
-root=$(mktemp -d "${TMPDIR:-/tmp}/test-cloud-setup.XXXXXX")
+root=$(mktemp -d "${TMPDIR:-/tmp}/test-claude-setup.XXXXXX")
 root=$(cd "$root" && pwd -P)
 trap '[ -n "${KEEP:-}" ] || rm -rf "$root"' EXIT
 trap 'exit 130' HUP INT TERM
@@ -22,7 +22,7 @@ check() { if eval "$2"; then ok "$1"; else fail "$1"; fi; }
 skills=$root/clone
 mkdir -p "$skills/user"
 git init -q "$skills"
-cp "$src/user/cloud-setup" "$skills/user/"
+cp "$src/user/claude-setup" "$skills/user/"
 cat >"$skills/user/install" <<'EOF'
 #!/bin/sh
 echo "user/install remote=${CLAUDE_CODE_REMOTE:-}" >>"$LOG"
@@ -94,7 +94,7 @@ mkdir -p "$workdir/aeon/labs/gaux"
 # and a mise that is on PATH only when the home folder has one.
 run() {
   : >"$LOG"
-  (cd "$workdir" && HOME=$1 PATH="$bin:/usr/bin:/bin" "$skills/user/cloud-setup") >"$root/out" 2>&1
+  (cd "$workdir" && HOME=$1 PATH="$bin:/usr/bin:/bin" "$skills/user/claude-setup") >"$root/out" 2>&1
 }
 LOG=$root/log
 export LOG

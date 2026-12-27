@@ -53,14 +53,21 @@ in the cloud VM, put these two lines in the setup script of the cloud environmen
 
 ```sh
 git clone https://github.com/kgrigorev/skills /root/src/skills
-/root/src/skills/user/cloud-setup
+/root/src/skills/user/claude-setup
 ```
 
-`user/cloud-setup` runs `user/install`, installs mise, and installs the tools and packages of each
+`user/claude-setup` runs `user/install`, installs mise, and installs the tools and packages of each
 of your repos that the session has. When the session has kesk and the VM's git is older than 2.45,
 it also adds the git-core PPA as an apt source and installs git from it for the whole VM. The
 environment settings do not live in git, so the script body lives here and the environment holds
 only these two lines and your git identity.
+
+For Antigravity remote sessions, run `user/antigravity-setup` from the directory that holds the
+checkouts (for example `/home/antigravity/kgrigorev`). It runs `user/install` without
+`CLAUDE_CODE_REMOTE=true`, installs `mise` and adds `~/.local/bin` to `~/.bashrc`, uses `sudo`
+for `apt-get` when non-root, unshallows `aeon` and fetches its `archive/*` tags, and installs the
+tools and git hooks of each repo present. To persist it for a project, call it from
+`/home/antigravity/env-setup.sh`.
 
 The platform writes `/root/.gitconfig` with its own identity, thus commits get an AI author. Set
 `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL` in the
