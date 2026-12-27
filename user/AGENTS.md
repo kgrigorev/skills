@@ -49,6 +49,11 @@ decision that is hard to change gets an ADR where the repo has them.
 - Done means the repo's check command is green. Show the command and the end of its output. Say what
   you did not verify, and each assumption that changes how the solution behaves.
 - When a check stays red after two honest attempts, stop and report what you tried.
+- **CI that billing stops:** when a CI job did not start because of billing, the local check replaces
+  it, also where a skill or a repo doc tells you to ask me. Run the commands of that job on the PR
+  head merged with the current default branch. Say in one line that CI did not start, and name each
+  command that cannot run locally. Then continue, and do not bring up billing. A red local check is
+  still red, and a merge still needs my word.
 - **Weaker verification:** judge an edit by its effect. Without asking, change the assertions that the
   task makes wrong, and edit the tests, check scripts, hooks, CI workflows and linter or test configs
   that the task needs, as long as they catch at least as much. Get my yes on the exact final diff

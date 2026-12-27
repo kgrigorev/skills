@@ -31,7 +31,8 @@ Then ask the owner, in one message, only for what their words do not give yet:
   `git diff --name-only --no-renames --diff-filter=MD origin/<base>...origin/<head.ref> -- <test paths>`
   lists.
 - **CI:** when each failing check says that its job did not start, whether to merge on the local
-  check. When GitHub still refuses the merge after a yes, give the owner its message.
+  check, unless the owner's rules already let the local check replace that job. When GitHub still
+  refuses the merge, give the owner its message.
 
 Review and fix while you wait: a question stops only the fix that it is about and the merge. **Merge
 nothing while a question has no answer, or has a no.**

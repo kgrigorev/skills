@@ -96,9 +96,10 @@ appears.
 
 If a check finishes in a few seconds with an annotation starting `The job was not started`, it
 never ran; report it as blocked, not as a test failure. Read the annotations of a run with its
-`id`: `gh api repos/{owner}/{repo}/check-runs/<id>/annotations`. Done when every required check
-passes; report a not-started check as blocked, never as a pass or test failure. A `completed` run
-with another conclusion failed: stop and report it.
+`id`: `gh api repos/{owner}/{repo}/check-runs/<id>/annotations`. When the owner's rules let the
+local check replace such a run, a green local check counts in its place. Done when
+every required check passes or is replaced; report any other not-started check as blocked, never as
+a pass or test failure. A `completed` run with another conclusion failed: stop and report it.
 
 The required approvals are the highest `required_approving_review_count` of a `pull_request` rule
 and of the classic `required_pull_request_reviews`. Read the reviews:
