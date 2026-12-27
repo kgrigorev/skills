@@ -91,8 +91,9 @@ Before every push, run `git fetch` and `git status`. Once a PR exists,
    code or tests, SQL, config and agent text included, gets later rounds of its own, at most 2.
    Done when the last round reports no Critical and no Important finding and no such commit came
    after it, or when "Rounds" below stops you.
-6. **Ship:** run `git rebase --autosquash <base>`, where `<base>` is the pushed claim commit, or
-   the branch point when the claim pushed nothing. The rebase changes only local commits, so no
+6. **Ship:** run `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash <base>`, where `<base>` is
+   the pushed claim commit, or the branch point when the claim pushed nothing. Keep the `-i`: Git
+   before 2.44 ignores `--autosquash` without it. The rebase changes only local commits, so no
    push needs `--force`. Open the PR with the `pull-request` skill: one PR for the ticket, at any
    size, or mark the draft PR from step 3 as ready. When you split the ticket into a stack, the
    draft PR is the bottom PR. Done when
