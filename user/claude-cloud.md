@@ -14,7 +14,11 @@
   output, do this also for each skill that it names.
 - **GitHub:** `gh issue`, `gh pr` and `gh api graphql` use GraphQL, which the cloud refuses with a
   403. Use `gh api` REST calls, also where a doc or a skill names one of them; `GITHUB.md` of the
-  `pull-request` skill has the calls for PRs. Claim an issue with
+  `pull-request` skill has the calls for PRs. Where a skill or a doc writes `{owner}/{repo}`, write
+  the literal names: `gh` fills them from the current folder, so in a session with several repos a
+  comment can reach the same number in a different repo with no error. For the same reason, run
+  `git` and the scripts of a skill in a checkout of the PR's repo. Mark a draft PR as ready with
+  `gh api -X POST repos/<owner>/<repo>/pulls/<n>/ccr/ready_for_review`. Claim an issue with
   `gh api -X POST repos/<owner>/<repo>/issues/<n>/assignees -f "assignees[]=<login>"`. To find an
   open PR that closes issue `<n>`, list `repos/<owner>/<repo>/pulls?state=open&per_page=100` and
   select the PRs whose body has a closing keyword followed by `#<n>`. This reads at most 100 open
