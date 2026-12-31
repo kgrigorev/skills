@@ -39,6 +39,18 @@
   minutes. Give `git push` a timeout of 10 minutes. After a timeout, read the remote branch before
   you push again. The hook of `skills` refuses a branch name that starts with `claude/`: rename the
   branch before the first push there.
+- **Root user:** the session runs as root, and root ignores file permissions. Thus a test that
+  expects a refused read or write fails here. When a check fails on such a test, put this prefix
+  before the check command and before `git push`, because the pre-push hook runs the check. All
+  tests still run, unchanged:
+  `setpriv --bounding-set=-dac_override,-dac_read_search --inh-caps=-dac_override,-dac_read_search`.
+- **Docker:** no Docker daemon runs at the start of a session, and an idle VM stops and loses its
+  running programs. Before each container suite, run `docker version`. When it shows no server, run
+  `dockerd -p /var/run/docker.pid` as a background command, because `service docker start` fails on
+  a `ulimit` line. The home folder is `/root`, which most images also have. When a suite checks that
+  a container cannot see the home folder of the host, give it an empty one:
+  `mise exec -- env HOME="$(mktemp -d)" <test command>`. Use a test command without `mise`, such as
+  `pnpm ...`, because a second `mise` finds no tools in the empty folder and installs them again.
 - **Cleanup:** skip `prune-merged`. It uses GraphQL, and the cloud deletes the VM.
 - **Briefs for a new session:** save the brief in the session scratchpad, not in a different
   folder of `$TMPDIR` or in a repo. Then send it to me with `SendUserFile`. A new session runs in
