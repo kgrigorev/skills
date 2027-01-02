@@ -19,6 +19,7 @@ and other compatible harnesses.
 | `recommend` | Red-teams a recommendation, plan, brief or review verdict against five tests before it is sent, and names the strongest alternative. |
 | `retro-lean` | Reviews a session and proposes at most 2 fixes that do not make the agent setup longer. |
 | `archive-project` | Moves a finished repository to an archive repository, verifies it, then retires the original after confirmation. |
+| `prune` | Prunes merged branches and worktrees in every repository under a folder, on the remote too when asked. |
 
 ## Install
 

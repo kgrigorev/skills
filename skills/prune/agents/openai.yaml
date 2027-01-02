@@ -1,0 +1,3 @@
+interface:
+  display_name: "Prune"
+  short_description: "Prune merged branches and worktrees in all repos of a folder"
