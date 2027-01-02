@@ -17,9 +17,9 @@
 - User setup: `user/AGENTS.md` holds the owner's user-wide instructions. `user/install` links
   them and every skill into the home folder; `tests/user/install` tests it, and `scripts/check`
   runs that test.
-  `README.md` (Claude Code cloud sessions) gives the setup script of a cloud environment and the
-  steps that the cloud does not run. Read it before you change `user/install`, `user/cloud-setup`,
-  `user/claude-rules` or `user/claude-cloud.md`.
+  `README.md` (Claude Code cloud sessions, Antigravity remote sessions) gives the setup script of a
+  cloud environment and the steps that the cloud does not run. Read it before you change
+  `user/install`, `user/cloud-setup`, `user/claude-rules` or `user/claude-cloud.md`.
   `user/claude-rules` holds the rules for Claude Code only. `user/install` links them into
   `~/.claude/rules`, and `~/.claude/CLAUDE.md` keeps only the import line. In a cloud session
   it also links `user/claude-cloud.md`, the rules that only such a session needs.
