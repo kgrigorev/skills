@@ -23,6 +23,8 @@ as_root() {
   if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo env DEBIAN_FRONTEND=noninteractive "$@"; fi
 }
 
+# user/install links the rules of Antigravity only when this folder exists, and a fresh VM can lack it.
+[ -n "$claude" ] || mkdir -p "$HOME/.gemini"
 # The variable makes user/install link the Claude Code cloud rules, also when the setup runs before
 # a session. It downloads skills, so it can fail. user/claude-cloud.md runs it again in each session.
 CLAUDE_CODE_REMOTE=$claude "$repo/user/install" ||
@@ -56,13 +58,14 @@ done
 
 # aeon checks that its archive tags exist, and its gate needs a merge base. A cloud clone can have no
 # tags and a short history. The repo is private and the build of Claude Code has no GitHub login, so
-# this fetch can fail. user/claude-cloud.md fetches both again in a session.
+# this fetch can fail. In Claude Code, user/claude-cloud.md fetches both again in a session. Antigravity
+# does not load that file, so there the owner runs this script again (README.md).
 if [ -d aeon ]; then
   unshallow=
   [ "$(git -C aeon rev-parse --is-shallow-repository)" != true ] || unshallow=--unshallow
   # shellcheck disable=SC2086 # $unshallow is one flag or nothing
   git -C aeon fetch -q $unshallow origin 'refs/tags/archive/*:refs/tags/archive/*' ||
-    echo "cloud-setup: cannot fetch the archive tags of aeon" >&2
+    echo "cloud-setup: cannot fetch the archive tags of aeon or its full history" >&2
 fi
 # aeon needs git-lfs for its pre-push hook, the ssh client for the gaux tests and zsh for the coln tests.
 if [ -d aeon ]; then

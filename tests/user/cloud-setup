@@ -26,6 +26,8 @@ cp "$src/user/cloud-setup" "$skills/user/"
 cat >"$skills/user/install" <<'EOF'
 #!/bin/sh
 echo "user/install remote=${CLAUDE_CODE_REMOTE:-}" >>"$LOG"
+# The real script links the rules of Antigravity only when this folder exists.
+[ ! -d "$HOME/.gemini" ] || echo "user/install links the Antigravity rules" >>"$LOG"
 [ -z "${INSTALL_FAILS:-}" ]
 EOF
 chmod +x "$skills/user/install"
@@ -137,6 +139,7 @@ check 'trmn installs the locked packages' 'grep -qx "trmn mise exec -- pnpm inst
 
 check 'root needs no sudo' '! grep -q "^sudo " "$LOG"'
 check 'the .bashrc of the user is left alone' '[ ! -e "$home/.bashrc" ]'
+check 'no Antigravity folder is made' '[ ! -e "$home/.gemini" ]'
 
 check 'second run exits 0' 'run "$home"'
 check 'mise is not installed twice' '! grep -q "^mise installer" "$LOG"'
@@ -205,6 +208,7 @@ check 'a missing repo is skipped' '! grep -q "^trmn " "$LOG"'
 git -C "$workdir/aeon" remote set-url origin "$root/missing"
 check 'run without a login exits 0' 'run "$home"'
 check 'a failed tag fetch is reported' 'grep -q "cannot fetch the archive tags of aeon" "$root/out"'
+check 'the report also names the full history' 'grep -q "aeon or its full history" "$root/out"'
 check 'kesk still runs its setup task' 'grep -qx "kesk mise run setup" "$LOG"'
 
 # On Antigravity the clone is one of the checkouts, the user is not root, and the start folder and
@@ -232,6 +236,8 @@ EOF
 cp "$home3/.bashrc" "$root/bashrc"
 check 'antigravity: run exits 0' '(GIT_VERSION=2.43.0; export GIT_VERSION; run_antigravity "$home3")'
 check 'antigravity: user/install runs without the cloud variable' '[ "$(sed -n 1p "$LOG")" = "user/install remote=" ]'
+check 'antigravity: user/install links the rules in a fresh home folder' \
+  'grep -qx "user/install links the Antigravity rules" "$LOG"'
 for repo in aeon skills kesk trmn; do
   check "antigravity: $repo installs its tools from any start folder" 'grep -qx "$repo mise install -q" "$LOG"'
 done

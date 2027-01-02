@@ -105,8 +105,16 @@ set the setup script of the environment to one line, with the folder that holds 
 
 It does the same work as in Claude Code, for the repos next to this one. It does not link the cloud
 rules of Claude Code, it uses `sudo` when the user is not root, and it puts `~/.local/bin` on `PATH`
-in `~/.bashrc`, so that each shell that reads this file finds mise. Each new conversation starts in a
-fresh VM and runs the setup again.
+in `~/.bashrc`, so that each shell that reads this file finds mise. It also creates `~/.gemini`, so
+that `user/install` links the rules there. Each new conversation starts in a fresh VM and runs the
+setup again.
+
+Add the four Git identity variables of the section above to the environment variables of the
+project, so that commits get your identity.
+
+A failed step can leave something out or stop the setup, and nothing in the conversation tries it
+again. Then run the same setup line in the terminal of the conversation. For example, when aeon did
+not get its archive tags, its `mise run layout:check` fails until you do this.
 
 ## Contributing
 
