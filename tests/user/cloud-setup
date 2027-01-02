@@ -1,12 +1,12 @@
 #!/bin/sh
-# Tests user/claude-setup against temporary checkouts and stand-ins for mise, curl, apt-get,
-# add-apt-repository and the git version.
+# Tests user/cloud-setup against temporary checkouts and stand-ins for mise, curl, apt-get,
+# add-apt-repository, sudo, the user id and the git version.
 # Needs git.
-# Usage: tests/user/claude-setup   (KEEP=1 keeps the temporary directory)
+# Usage: tests/user/cloud-setup   (KEEP=1 keeps the temporary directory)
 # shellcheck disable=SC2016 # check() evaluates its second argument, so it stays unexpanded
 set -eu
 src=$(cd "$(dirname "$0")/../.." && pwd -P)
-root=$(mktemp -d "${TMPDIR:-/tmp}/test-claude-setup.XXXXXX")
+root=$(mktemp -d "${TMPDIR:-/tmp}/test-cloud-setup.XXXXXX")
 root=$(cd "$root" && pwd -P)
 trap '[ -n "${KEEP:-}" ] || rm -rf "$root"' EXIT
 trap 'exit 130' HUP INT TERM
@@ -22,7 +22,7 @@ check() { if eval "$2"; then ok "$1"; else fail "$1"; fi; }
 skills=$root/clone
 mkdir -p "$skills/user"
 git init -q "$skills"
-cp "$src/user/claude-setup" "$skills/user/"
+cp "$src/user/cloud-setup" "$skills/user/"
 cat >"$skills/user/install" <<'EOF'
 #!/bin/sh
 echo "user/install remote=${CLAUDE_CODE_REMOTE:-}" >>"$LOG"
@@ -57,6 +57,17 @@ cat >"$bin/add-apt-repository" <<'EOF'
 echo "add-apt-repository $*" >>"$LOG"
 [ -z "${APT_FAILS:-}" ]
 EOF
+# The user is root unless FAKE_UID is set. The sudo stand-in logs its command, then runs it.
+cat >"$bin/id" <<'EOF'
+#!/bin/sh
+[ "$*" = -u ] || exit 1
+echo "${FAKE_UID:-0}"
+EOF
+cat >"$bin/sudo" <<'EOF'
+#!/bin/sh
+echo "sudo $*" >>"$LOG"
+"$@"
+EOF
 # The git stand-in reports GIT_VERSION, has Git LFS unless NO_LFS is set, and passes each other command
 # to the real git.
 cat >"$bin/git" <<'EOF'
@@ -65,7 +76,7 @@ if [ "$*" = version ]; then echo "git version ${GIT_VERSION:-2.45.0}"; exit 0; f
 if [ "$*" = "lfs version" ]; then [ -z "${NO_LFS:-}" ]; exit; fi
 exec "$REAL_GIT" "$@"
 EOF
-chmod +x "$bin/mise-stub" "$bin/curl" "$bin/apt-get" "$bin/add-apt-repository" "$bin/git"
+chmod +x "$bin/mise-stub" "$bin/curl" "$bin/apt-get" "$bin/add-apt-repository" "$bin/id" "$bin/sudo" "$bin/git"
 export MISE_STUB="$bin/mise-stub"
 REAL_GIT=$(command -v git)
 export REAL_GIT
@@ -77,6 +88,7 @@ seed=$root/seed
 git init -q -b main "$seed"
 git -C "$seed" commit -q --allow-empty -m init
 git -C "$seed" tag archive/old
+git -C "$seed" commit -q --allow-empty -m second
 git -C "$seed" remote add origin "$origin"
 git -C "$seed" push -q origin main archive/old
 workdir=$root/work
@@ -94,7 +106,7 @@ mkdir -p "$workdir/aeon/labs/gaux"
 # and a mise that is on PATH only when the home folder has one.
 run() {
   : >"$LOG"
-  (cd "$workdir" && HOME=$1 PATH="$bin:/usr/bin:/bin" "$skills/user/claude-setup") >"$root/out" 2>&1
+  (cd "$workdir" && HOME=$1 PATH="$bin:/usr/bin:/bin" "$skills/user/cloud-setup") >"$root/out" 2>&1
 }
 LOG=$root/log
 export LOG
@@ -122,6 +134,9 @@ check 'the clone turns on its git hooks' '[ "$(git -C "$skills" config core.hook
 check 'the clone installs its tools' 'grep -qx "clone mise install -q" "$LOG"'
 check 'kesk runs its own setup task' 'grep -qx "kesk mise run setup" "$LOG"'
 check 'trmn installs the locked packages' 'grep -qx "trmn mise exec -- pnpm install --frozen-lockfile" "$LOG"'
+
+check 'root needs no sudo' '! grep -q "^sudo " "$LOG"'
+check 'the .bashrc of the user is left alone' '[ ! -e "$home/.bashrc" ]'
 
 check 'second run exits 0' 'run "$home"'
 check 'mise is not installed twice' '! grep -q "^mise installer" "$LOG"'
@@ -191,6 +206,64 @@ git -C "$workdir/aeon" remote set-url origin "$root/missing"
 check 'run without a login exits 0' 'run "$home"'
 check 'a failed tag fetch is reported' 'grep -q "cannot fetch the archive tags of aeon" "$root/out"'
 check 'kesk still runs its setup task' 'grep -qx "kesk mise run setup" "$LOG"'
+
+# On Antigravity the clone is one of the checkouts, the user is not root, and the start folder and
+# CLAUDE_CODE_REMOTE say nothing about the VM.
+vm=$root/vm
+mkdir "$vm"
+cp -R "$skills" "$vm/skills"
+git -C "$vm/skills" config --unset core.hooksPath
+git clone -q --depth 1 --no-tags "file://$origin" "$vm/aeon"
+for repo in kesk trmn; do git init -q "$vm/$repo"; done
+run_antigravity() {
+  : >"$LOG"
+  (cd "$root" && HOME=$1 PATH="$bin:/usr/bin:/bin" CLAUDE_CODE_REMOTE=true FAKE_UID=1000 \
+    "$vm/skills/user/cloud-setup" antigravity) >"$root/out" 2>&1
+}
+home3=$root/home3
+mkdir "$home3"
+# The guard ends the file in a non-interactive shell, as in the .bashrc of Ubuntu.
+cat >"$home3/.bashrc" <<'EOF'
+case $- in
+  *i*) ;;
+  *) return ;; esac
+export KEPT=1
+EOF
+cp "$home3/.bashrc" "$root/bashrc"
+check 'antigravity: run exits 0' '(GIT_VERSION=2.43.0; export GIT_VERSION; run_antigravity "$home3")'
+check 'antigravity: user/install runs without the cloud variable' '[ "$(sed -n 1p "$LOG")" = "user/install remote=" ]'
+for repo in aeon skills kesk trmn; do
+  check "antigravity: $repo installs its tools from any start folder" 'grep -qx "$repo mise install -q" "$LOG"'
+done
+check 'antigravity: the system packages of aeon are installed with sudo' \
+  'grep -qx "sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git-lfs openssh-client zsh" "$LOG"'
+check 'antigravity: the git-core PPA is added with sudo' \
+  'grep -qx "sudo env DEBIAN_FRONTEND=noninteractive add-apt-repository -y ppa:git-core/ppa" "$LOG"'
+check 'antigravity: git is installed with sudo' \
+  'grep -qx "sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git" "$LOG"'
+check 'antigravity: a shallow aeon gets its full history' \
+  '[ "$(git -C "$vm/aeon" rev-list --count origin/main)" -eq 2 ]'
+check 'antigravity: a shallow aeon gets its archive tags' \
+  '[ "$(git -C "$vm/aeon" tag --list "archive/*")" = archive/old ]'
+check 'antigravity: a non-interactive shell that reads ~/.bashrc finds mise' \
+  '[ "$(HOME=$home3 BASH_ENV=$home3/.bashrc PATH=/usr/bin:/bin bash -c "command -v mise")" = "$home3/.local/bin/mise" ]'
+check 'antigravity: ~/.bashrc keeps its lines' 'sed 1d "$home3/.bashrc" | cmp -s - "$root/bashrc"'
+cp "$home3/.bashrc" "$root/bashrc"
+check 'antigravity: second run exits 0' 'run_antigravity "$home3"'
+check 'antigravity: second run leaves ~/.bashrc as it is' 'cmp -s "$home3/.bashrc" "$root/bashrc"'
+rm "$home3/.bashrc"
+check 'antigravity: run without ~/.bashrc exits 0' 'run_antigravity "$home3"'
+check 'antigravity: a missing ~/.bashrc is written' 'grep -q "/.local/bin" "$home3/.bashrc"'
+
+# A folder without the checkouts is reported, and so is an unknown argument.
+check 'a folder with repos gives no warning' '! grep -q "no aeon, kesk or trmn" "$root/out"'
+rm -rf "$vm/aeon" "$vm/kesk" "$vm/trmn"
+check 'antigravity: run without repos exits 0' 'run_antigravity "$home3"'
+check 'a folder without repos is reported' 'grep -q "no aeon, kesk or trmn in $vm" "$root/out"'
+: >"$LOG"
+check 'an unknown argument gives a non-zero exit' \
+  '! (cd "$workdir" && HOME=$home PATH="$bin:/usr/bin:/bin" "$skills/user/cloud-setup" other) >"$root/out" 2>&1'
+check 'an unknown argument runs no step' '[ ! -s "$LOG" ] && grep -q "^usage: " "$root/out"'
 
 # A failing step stops the script with an error.
 check 'a failing step gives a non-zero exit' '! (MISE_FAILS_ON="install -q"; export MISE_FAILS_ON; run "$home")'

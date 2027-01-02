@@ -1,0 +1,98 @@
+#!/bin/sh
+# Sets up a Claude Code or Antigravity cloud VM after the environment cloned its repos: the user's
+# skills and rules, mise, and the tools and packages of the repos that are present. A repo that is
+# not present is skipped, and a second run of this script changes nothing.
+# Claude Code: run it from the folder that holds the checkouts. The environment's setup script is:
+#   git clone https://github.com/kgrigorev/skills /root/src/skills
+#   /root/src/skills/user/cloud-setup
+# The clone fails when /root/src/skills exists, so these two lines are for a fresh VM only.
+# Antigravity: this repo is one of the checkouts, and the script finds the other ones next to it.
+# Usage: user/cloud-setup [antigravity]
+set -eu
+case "$#:${1:-}" in
+  0:) claude=true ;;
+  1:antigravity) claude= ;;
+  *) echo 'usage: user/cloud-setup [antigravity]' >&2; exit 2 ;;
+esac
+repo=$(cd "$(dirname "$0")/.." && pwd -P)
+[ -n "$claude" ] || cd "$repo/.."
+[ -d aeon ] || [ -d kesk ] || [ -d trmn ] || echo "cloud-setup: no aeon, kesk or trmn in $PWD" >&2
+
+# The Claude Code VM runs the setup as root. Another user needs sudo, which drops the environment.
+as_root() {
+  if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo env DEBIAN_FRONTEND=noninteractive "$@"; fi
+}
+
+# The variable makes user/install link the Claude Code cloud rules, also when the setup runs before
+# a session. It downloads skills, so it can fail. user/claude-cloud.md runs it again in each session.
+CLAUDE_CODE_REMOTE=$claude "$repo/user/install" ||
+  echo "cloud-setup: user/install failed" >&2
+
+PATH=$HOME/.local/bin:$PATH
+# The mise version matches the one of the CI workflows.
+if ! command -v mise >/dev/null 2>&1; then
+  installer=$(mktemp)
+  trap 'rm -f "$installer"' EXIT
+  curl -fsSL https://mise.run >"$installer"
+  MISE_VERSION=v2026.11.8 sh "$installer"
+fi
+
+# A shell that reads ~/.bashrc finds mise. The line goes first, because the .bashrc of Ubuntu stops
+# early in a non-interactive shell.
+# shellcheck disable=SC2016 # the shell that reads ~/.bashrc expands the line
+path_line='export PATH="$HOME/.local/bin:$PATH"'
+if [ -z "$claude" ] && ! grep -qxF "$path_line" "$HOME/.bashrc" 2>/dev/null; then
+  lines=
+  if [ -f "$HOME/.bashrc" ]; then lines=$(cat "$HOME/.bashrc"); fi
+  printf '%s\n' "$path_line" "$lines" >"$HOME/.bashrc"
+fi
+
+# These are folders of the current directory. A "skills" folder there can differ from the clone
+# in $repo.
+for name in "$repo" aeon skills kesk trmn; do
+  [ -d "$name" ] || continue
+  (cd "$name" && mise trust -q && mise install -q)
+done
+
+# aeon checks that its archive tags exist, and its gate needs a merge base. A cloud clone can have no
+# tags and a short history. The repo is private and the build of Claude Code has no GitHub login, so
+# this fetch can fail. user/claude-cloud.md fetches both again in a session.
+if [ -d aeon ]; then
+  unshallow=
+  [ "$(git -C aeon rev-parse --is-shallow-repository)" != true ] || unshallow=--unshallow
+  # shellcheck disable=SC2086 # $unshallow is one flag or nothing
+  git -C aeon fetch -q $unshallow origin 'refs/tags/archive/*:refs/tags/archive/*' ||
+    echo "cloud-setup: cannot fetch the archive tags of aeon" >&2
+fi
+# aeon needs git-lfs for its pre-push hook, the ssh client for the gaux tests and zsh for the coln tests.
+if [ -d aeon ]; then
+  { as_root apt-get update -qq && as_root apt-get install -y -qq git-lfs openssh-client zsh; } ||
+    echo "cloud-setup: cannot install git-lfs, the ssh client and zsh" >&2
+  # The hook runs the gate, then Git LFS. Without git-lfs it refuses each push.
+  if git lfs version >/dev/null 2>&1; then
+    (cd aeon && mise run gate:install-hook) ||
+      echo "cloud-setup: cannot install the pre-push hook of aeon" >&2
+  else
+    echo "cloud-setup: git-lfs is missing, so aeon gets no pre-push hook" >&2
+  fi
+fi
+# The gaux check of aeon needs the tools that labs/gaux pins.
+if [ -d aeon/labs/gaux ]; then (cd aeon/labs/gaux && mise trust -q && mise install -q --locked); fi
+# These repos keep their hooks in .githooks. A session can also push from the clone in $repo.
+for dir in "$repo" "$PWD/skills" "$PWD/trmn"; do
+  if [ -d "$dir" ]; then git -C "$dir" config core.hooksPath "$dir/.githooks"; fi
+done
+# kesk's own task installs its packages and turns on its pre-push hook. reel's capture needs Git
+# 2.45 or later, and the VM's Ubuntu has an older one, so the git-core PPA gives a newer one.
+# `mise run reel:e2e` runs Chromium, Firefox and WebKit; reel's pinned Playwright installs them with
+# their system libraries.
+if [ -d kesk ]; then
+  (cd kesk && mise run setup)
+  if ! git version | awk '{ split($3, v, "."); exit !(v[1] > 2 || (v[1] == 2 && v[2] >= 45)) }'; then
+    { as_root add-apt-repository -y ppa:git-core/ppa && as_root apt-get install -y -qq git; } ||
+      echo "cloud-setup: cannot install Git 2.45 or later" >&2
+  fi
+  (cd kesk && mise exec -- pnpm --filter reel exec playwright install --with-deps chromium firefox webkit) ||
+    echo "cloud-setup: cannot install the browsers of reel" >&2
+fi
+if [ -d trmn ]; then (cd trmn && mise exec -- pnpm install --frozen-lockfile); fi
