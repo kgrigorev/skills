@@ -97,10 +97,10 @@ session and make sure that:
 ### Antigravity remote sessions
 
 Attach this repo to the project together with the repos that you work on. In the project settings,
-set the setup script of the environment to one line, with the folder that holds your checkouts:
+set the setup script of the environment to one line, with the GitHub owner of this repo:
 
 ```sh
-/home/antigravity/<folder>/skills/user/cloud-setup antigravity
+/home/antigravity/<owner>/skills/user/cloud-setup antigravity
 ```
 
 It does the same work as in Claude Code, for the repos next to this one. It does not link the cloud
